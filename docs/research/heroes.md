@@ -25,7 +25,8 @@ A = magic, B = attack, C = jump. B+C together = back attack. Double-tap left or 
 | Fastest fall | 6.0 | | | `001D04` |
 
 Derived (likely): a standing jump lasts about 48 frames and peaks about 72 px (fighter 52 frames, 85 px);
-a running jump about 68 frames, peak about 144 px.
+a running jump (falls capped at 6 px/frame) about 72 frames for the amazon, peak about 144 px; about 66 frames,
+peak about 128 px, for the fighter and dwarf. (Corrected 2026-12-03 after fight's check: the fall cap was left out.)
 
 Walk animation: 4 poses × 12 frames. Run animation: 4 poses × 7 (amazon), 8 (fighter), 4 (dwarf) frames.
 
