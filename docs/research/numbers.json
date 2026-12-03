@@ -673,5 +673,230 @@
    "source": "ROM 0068A0",
    "confidence": "confirmed"
   }
+ },
+ "enemy": {
+  "kinds": {
+   "value": {
+    "soldierA": {
+     "kind": 0,
+     "bars": [
+      2,
+      2,
+      3,
+      3,
+      3,
+      4
+     ],
+     "body": [
+      12,
+      24
+     ],
+     "score": 1
+    },
+    "soldierB": {
+     "kind": 1,
+     "bars": [
+      2,
+      2,
+      3,
+      3,
+      3,
+      4
+     ],
+     "body": [
+      10,
+      24
+     ],
+     "score": 1
+    },
+    "tallSoldier": {
+     "kind": 2,
+     "bars": [
+      4,
+      5,
+      5
+     ],
+     "body": [
+      12,
+      28
+     ],
+     "score": 1
+    },
+    "giant": {
+     "kind": 3,
+     "bars": [
+      5,
+      7,
+      7
+     ],
+     "body": [
+      12,
+      48
+     ],
+     "score": 4
+    },
+    "thrower": {
+     "kind": 4,
+     "bars": [
+      2,
+      1,
+      1
+     ],
+     "body": [
+      10,
+      24
+     ],
+     "score": 1
+    },
+    "hulk": {
+     "kind": 5,
+     "bars": [
+      7,
+      8,
+      10,
+      10,
+      10,
+      10
+     ],
+     "body": [
+      16,
+      40
+     ],
+     "score": 4
+    },
+    "smallFighter": {
+     "kind": 6,
+     "bars": [
+      2,
+      1,
+      1
+     ],
+     "body": [
+      10,
+      24
+     ],
+     "score": 1
+    },
+    "knight": {
+     "kind": 7,
+     "bars": [
+      2,
+      3,
+      5
+     ],
+     "body": [
+      12,
+      28
+     ],
+     "score": 2
+    },
+    "overlord": {
+     "kind": 8,
+     "bars": [
+      16,
+      16,
+      16
+     ],
+     "body": [
+      18,
+      48
+     ],
+     "score": 16
+    }
+   },
+   "unit": "bars by variant (8 points each), half sizes px",
+   "source": "ROM 001F22, 001F8E, 001EEE",
+   "confidence": "confirmed"
+  },
+  "easierSettingBars": {
+   "value": -1,
+   "unit": "bars (min 1)",
+   "source": "ROM 001EBC",
+   "confidence": "confirmed"
+  },
+  "walk": {
+   "value": 0.5,
+   "unit": "px/frame",
+   "source": "ROM 00517C",
+   "confidence": "confirmed"
+  },
+  "lineUpDepth": {
+   "value": 4,
+   "unit": "px",
+   "source": "ROM 00614E",
+   "confidence": "confirmed"
+  },
+  "dashSpeed": {
+   "value": 5.0,
+   "unit": "px/frame",
+   "source": "ROM 0055B0",
+   "confidence": "confirmed"
+  },
+  "dashOvershoot": {
+   "value": 88,
+   "unit": "px",
+   "source": "ROM 005592",
+   "confidence": "confirmed"
+  },
+  "giantAttackRange": {
+   "value": 72,
+   "unit": "px",
+   "source": "ROM 00537C",
+   "confidence": "confirmed"
+  },
+  "giantGrabRange": {
+   "value": 34,
+   "unit": "px",
+   "source": "ROM 005384",
+   "confidence": "confirmed"
+  },
+  "throwerThrowRange": {
+   "value": [
+    80,
+    159
+   ],
+   "unit": "px",
+   "source": "ROM 0053BC",
+   "confidence": "confirmed"
+  },
+  "hulkRanges": {
+   "value": {
+    "swing": 50,
+    "longSwing": 100
+   },
+   "unit": "px",
+   "source": "ROM 005414",
+   "confidence": "confirmed"
+  },
+  "knightLeapRange": {
+   "value": [
+    118,
+    149
+   ],
+   "unit": "px",
+   "source": "ROM 0054D8",
+   "confidence": "confirmed"
+  },
+  "overlordCastEvery": {
+   "value": 180,
+   "unit": "frames",
+   "source": "ROM 005450",
+   "confidence": "confirmed"
+  },
+  "scoreModeMultiplier": {
+   "value": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "unit": "by game mode",
+   "source": "ROM 001EF8",
+   "confidence": "confirmed"
+  }
  }
 }
