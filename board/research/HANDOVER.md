@@ -1,7 +1,6 @@
 # research handover
-Status: heroes done; magic next.
-- heroes.md + numbers.json (hero, move, rules). Attack choice at 000876, frame data at hero +0E tables (frames.py), scripts at 072F46 (anim.py).
-- Health is bars (+4A) + points (+4B): 16/bar heroes, 8/bar enemies (009096). rom.md corrected.
-- ROM in scratch: re-download from Drive id 1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q if gone.
-- Open: hero id to role mapping (check hero select), throw landing damage, down-stab (looks absent).
-- Magic leads: cast at 000AF6, block FF2E4E, level-up while holding A at 00ED7A (20 frames per level), pot cap 001A68.
+Status: all 9 topics done; waiting for a new NEXT list.
+- Files: rom.md, heroes.md, magic.md, mounts.md, enemies.md, bosses.md, stages.md, rules.md, modes.md, numbers.json; tools m68k.py, gg.py, anim.py, frames.py, types.py, stages.py.
+- ROM in scratch (re-download Drive id 1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q; the connector saves it to a file).
+- Key RAM: FF07E6 stage, FF078A difficulty, FF078C magic setting (1 = choose, default), FF078D life, FF07CA duel flags.
+- Open: enemy/boss attack scripts and timings, thief drops, actors 20/21/75, duel line-ups and pots, grade thresholds, magic option labels.
