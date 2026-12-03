@@ -85,7 +85,7 @@ Shared by every kind:
 - The Overlord (kind 8) does not use this table (one idle script); its moves run from its own code (`bosses.md`).
 
 ## Open
-- The thrower's weapon (actor `20`), the Overlord's part (actor `21`), actor `75`: see `bosses.md` once done.
+- The thrower's weapon (actor `20`), the Overlord's orb (actor `21`), actor `75`: see `bosses.md`.
 - Which variant each stage loads is worked out in `bosses.md` for the boss waves only.
 
 ## Test cases

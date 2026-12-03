@@ -13,22 +13,43 @@ Difficulty: easy = level 0, normal = 1, hard = 2 (RAM `FF078A`); easy also takes
 | 3 | 3 tall soldiers (+1 on normal/hard) | 5 each | strongest tall-soldier variant |
 | 4 | **Two giants** with a scripted entrance | 7 each | the stage's last lock is empty; the pair comes from the scroll list with the boss music |
 | 5 | Normal/hard: **two hulks** (boss slots). Easy: one hulk + 3 soldiers | hulks 10, soldiers 3 | a thief runs through first |
-| 6 | Normal/hard: 3 tall soldiers + hulk (boss slot); all: a special hulk-body actor `75` | tall 5, hulk 10 | actor `75` shares the hulk's body; its health and moves: **to confirm** |
-| 7 | **The Overlord** (final boss) | 16 | casts magic hitting both heroes for 8; may call a linked part (actor `21`) every 180 frames |
+| 6 | Normal/hard: 3 tall soldiers + hulk (boss slot) | tall 5, hulk 10 | a hulk-body scenery figure (actor `75`) stands in until the hulk appears |
+| 7 | **The Overlord** (final boss) | 16 | every 180 frames: casts (8 to each hero) or lobs an orb that becomes a knight |
 
-## Boss behaviour
-Bosses use the same kind behaviour as regular enemies of their kind (`enemies.md`):
-- Giant: attacks inside 72 px, grabs and throws inside 34 px (hero not riding). Power 8 on every hit.
-- Hulk: lined up under 100 px; swing under 50, long swing (96 px reach) from 50–99. Power 8.
-- Overlord: sweep under 100 px (106 px reach, power 8); every 180 frames, more often near the middle of the screen,
-  either calls its linked part or casts magic (8 points to each hero; both heroes' controls freeze while it plays).
-- Boss slots (6–7) are separate from the 4 regular enemy slots, so a boss wave can have up to 6 enemies.
+## Boss behaviour and timings (confirmed unless marked)
+Bosses run the same brain and scripts as their kind (`enemies.md`, "Attack scripts and timings"); boss waves load
+strong variants, so the faster timings apply.
+| Boss | Moves (variant 0 timing; stronger variants faster) |
+| --- | --- |
+| Giant | big swing: hit at 13 for 5 frames (8, 80 px, knockdown), 28 total (20 on its fast variant); grab under 34 px: grab box out at once for 24 frames, 70 total, then the throw |
+| Hulk | long swing 50–99 px: hit at 19 for 5 (8, 96 px), 34 total; close swing under 50: hit at 16 for 6 (8, 58 px), 34 total (26/23 on its fast variant) |
+| Knights (with the hulk) | double cut 50/43/34, low thrust 26/19/14, triple cut 56 |
+| Overlord | see below |
 
-## Open
-- Actor `75` (stage 6) and actor `21` (the Overlord's part): health, attacks.
-- Exact boss attack timings (scripts not dumped yet).
+- **Hulk and Overlord brace against charges** (`0062D8`): when a hero runs or dash-attacks at them face to face, they
+  set a counter flag (what it triggers: likely a block or counter-hit, **to confirm**).
+
+### The Overlord (`0050DE` brain, `00542C` choice, `00267A`, `007B8E`, `0059B6`)
+- Sits still until the ending sequence lets it act (`FF3F1C`).
+- Under 100 px and lined up: its close attack (frame data has a sweep pose: power 8, 106 px reach, very tall box;
+  how its pose is set: **to confirm**, it does not use the shared script table).
+- Every **180 frames** (more often while it stands near the middle of the screen) it either:
+  - **summons**: holds an orb above itself (actor `21`, 24 px in front, 112 px up), then lobs it: 3 px/frame sideways,
+    3 px/frame up, gravity 0.25. **Where the orb lands, a knight appears** (actor type `17`). Or
+  - **casts**: a spell that hits **both heroes for 8 points**; controls freeze while it plays.
+  Which one depends on a flag it sets after 25 tries in range (`$97`).
+- When its last bar goes, it falls slowly (half gravity) and the ending begins (`005B58`, `005C0E`).
+
+## Actors 20, 21, 75 (confirmed)
+| Actor | What it is | Numbers |
+| --- | --- | --- |
+| `20` | The thrower's weapon. Made when the throw starts and held in the thrower's hand (moves with each throw pose); released on the throw's 6th step (frame 108, 92 or 70 by variant). | Flies straight at **3 px/frame**, no gravity. Hits a hero it touches through the pickup-touch test: knockdown; damage power **0 found** (knockdown only: **likely**, to confirm). |
+| `21` | The Overlord's summoning orb. | Lobbed 3 sideways / 3 up, gravity 0.25; turns into a knight on landing. |
+| `75` | A stage-6 scenery stand-in with the hulk's body in one fixed pose, with its own music cue. It vanishes when the real hulk enters a boss slot. | No attacks. Types `76` and `77` are the same idea with knight bodies (standing figures in stages 2–4). |
 
 ## Test cases
 1. Stage 4 on normal: two giants of 7 bars each arrive together with the boss music.
 2. Stage 5 on easy: one hulk (10 − 1 = 9 bars) and three soldiers (3 − 1 = 2 bars).
 3. Overlord fight: 180 frames pass with the Overlord near the middle: it casts; each hero loses 8 points.
+4. The Overlord lobs an orb from height 112: it lands about 40 frames later (up 3, gravity 0.25) about 120 px away, and a knight appears there.
+5. A thrower releases its weapon at frame 108 (variant 0): it travels 3 px/frame until it touches a hero or leaves the screen.
