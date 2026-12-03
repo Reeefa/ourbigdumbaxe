@@ -38,7 +38,12 @@ Drawn from the owner's headshots of three real people, in barbarian clothes like
 | --- | --- | --- |
 | Heroes: stand (2-pose breathe, 30 frames each), walk (4 × 12) | `stand0-1`, `walk0-3` | `game/art/heroes.js` |
 
-Previews: `docs/art/heroes.png` (5×, with palettes), `docs/art/heroes-stand.png`, `docs/art/heroes-walk.gif`.
+| Title screen: Mike (sword raised), Joe (casting, sword lowered), Cretched (axe ready), facing the viewer, 144×192 each, clear background | one picture each | `game/art/title/mike.png`, `joe.png`, `cretched.png` |
+
+Title pictures are drawn by `tools/art/title.mjs` at about 140 px tall so faces have room for detail.
+They keep the look (outline, light from the upper left, shade bands) but aren't held to 15 colours.
+
+Previews: `docs/art/title-heroes.png` (3×, on a dusk sky), `docs/art/heroes.png` (5×, with palettes), `docs/art/heroes-stand.png`, `docs/art/heroes-walk.gif`.
 
 ## Borrowed
 Checked `Games\_library\ART-INDEX.md` (2026-12-02). Nothing fits: the 16×16 pixel enemies are

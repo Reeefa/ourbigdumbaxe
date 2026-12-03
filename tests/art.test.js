@@ -34,3 +34,12 @@ for (const [id, hero] of Object.entries(HEROES)) {
     }
   });
 }
+
+import { readFileSync } from "node:fs";
+test("title-screen heroes exist as 144x192 PNGs", () => {
+  for (const id of ["mike", "joe", "cretched"]) {
+    const b = readFileSync(new URL(`../game/art/title/${id}.png`, import.meta.url));
+    assert.equal(b.toString("latin1", 1, 4), "PNG");
+    assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [144, 192]);
+  }
+});

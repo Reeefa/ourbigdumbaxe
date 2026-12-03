@@ -25,6 +25,31 @@ export class Pix {
     }
     for (const [x, y, c] of out) this.set(x, y, c);
   }
+  // Bigger pictures: a shade band `band` px wide on the back/bottom edge (darkest at the very edge
+  // if `deep`), a 1 px light edge on the front/top, and optional inner line `sep`.
+  // flip = light from the left instead (for front views lit from the upper left).
+  paintBand(mask, { base, shade, light = base, deep = 0, sep = 0, band = 2, flip = false }) {
+    const out = [];
+    const L = flip ? 1 : -1;
+    const run = (x, y, dx, dy, max) => { let n = 0; while (n <= max && mask.has(`${x + dx * (n + 1)},${y + dy * (n + 1)}`)) n++; return n; };
+    for (const k of mask) {
+      const [x, y] = k.split(",").map(Number);
+      const back = Math.min(run(x, y, L, 0, band), run(x, y, 0, 1, band));
+      const front = Math.min(run(x, y, -L, 0, 1), run(x, y, 0, -1, 1));
+      let c = base;
+      if (back === 0 && deep) c = deep;
+      else if (back < band) c = shade;
+      else if (front === 0) c = light;
+      if (sep) for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]])
+        if (!mask.has(`${x + dx},${y + dy}`) && this.get(x + dx, y + dy)) { c = sep; break; }
+      out.push([x, y, c]);
+    }
+    for (const [x, y, c] of out) this.set(x, y, c);
+  }
+  line(x1, y1, x2, y2, c) {
+    const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1);
+    for (let i = 0; i <= n; i++) this.set(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, c);
+  }
   // Clear-edged outline round everything drawn, in colour c (only on empty pixels).
   outline(c) {
     const add = [];
