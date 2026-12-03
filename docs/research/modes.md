@@ -19,7 +19,7 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 - The hero starts with **10 bars** (16 points each) and **health carries over** from round to round.
 - After the last round the hero's remaining health is added to the points; the score screen follows.
 - **Two players**: both start with 10 bars and fight each other (versus flag `FF07CA` bit 0).
-- Which enemies appear in each round: **to confirm**. Pots in the duel: a spell is available (both players can cast).
+- Which enemies appear in each round, and whether duel fighters get pots: **to confirm**.
 
 ## Test cases
 1. Two players: player 1's slash overlaps player 2: no damage.
