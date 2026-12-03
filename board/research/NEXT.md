@@ -5,7 +5,7 @@ Starts now. Brief: docs/SESSIONS.md §2. ROM: Drive file id 1Zw58A2hKMeCasPwfLzx
 - [x] Magic: pots, levels per hero, choosing how many to spend, damage, who it hits (`magic.md`).
 - [x] Mounts: the three beasts, their attacks, knocking riders off (`mounts.md`).
 - [x] Enemies: each type's health, damage, patterns (`enemies.md`).
-- [ ] Bosses (`bosses.md`).
+- [x] Bosses (`bosses.md`).
 - [ ] Stages: order, screen locks, waves, thieves and pickups (`stages.md`).
 - [ ] Lives, health bars, continues, scoring, difficulty (`rules.md`).
 - [ ] Two players together and the duel mode (`modes.md`).
