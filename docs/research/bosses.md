@@ -33,11 +33,12 @@ strong variants, so the faster timings apply.
 - Sits still until the ending sequence lets it act (`FF3F1C`).
 - Under 100 px and lined up: its close attack (frame data has a sweep pose: power 8, 106 px reach, very tall box;
   how its pose is set: **to confirm**, it does not use the shared script table).
-- Every **180 frames** (more often while it stands near the middle of the screen) it either:
+- Every **180 frames** (counter `$9C`) it either:
   - **summons**: holds an orb above itself (actor `21`, 24 px in front, 112 px up), then lobs it: 3 px/frame sideways,
     3 px/frame up, gravity 0.25. **Where the orb lands, a knight appears** (actor type `17`). Or
   - **casts**: a spell that hits **both heroes for 8 points**; controls freeze while it plays.
-  Which one depends on a flag it sets after 25 tries in range (`$97`).
+  Which one: it summons after 25 frames standing near the middle of the screen with the heroes over 100 px away,
+  otherwise it casts (flag `$97`; **likely**).
 - When its last bar goes, it falls slowly (half gravity) and the ending begins (`005B58`, `005C0E`).
 
 ## Actors 20, 21, 75 (confirmed)
@@ -51,5 +52,5 @@ strong variants, so the faster timings apply.
 1. Stage 4 on normal: two giants of 7 bars each arrive together with the boss music.
 2. Stage 5 on easy: one hulk (10 − 1 = 9 bars) and three soldiers (3 − 1 = 2 bars).
 3. Overlord fight: 180 frames pass with the Overlord near the middle: it casts; each hero loses 8 points.
-4. The Overlord lobs an orb from height 112: it lands about 40 frames later (up 3, gravity 0.25) about 120 px away, and a knight appears there.
+4. The Overlord lobs an orb from height 112: it lands about 44 frames later (up 3, gravity 0.25) about 130 px away, and a knight appears there.
 5. A thrower releases its weapon at frame 108 (variant 0): it travels 3 px/frame until it touches a hero or leaves the screen.

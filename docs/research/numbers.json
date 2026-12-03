@@ -1376,5 +1376,46 @@
    "source": "ROM 00A128",
    "confidence": "confirmed"
   }
+ },
+ "bossMoves": {
+  "overlordEvery": {
+   "value": 180,
+   "unit": "frames",
+   "source": "ROM 005450",
+   "confidence": "confirmed"
+  },
+  "orb": {
+   "value": {
+    "x": 3.0,
+    "up": 3.0,
+    "gravity": 0.25,
+    "startHeight": 112,
+    "becomes": "knight"
+   },
+   "unit": "px/frame",
+   "source": "ROM 007B92, 007BE0",
+   "confidence": "confirmed"
+  },
+  "overlordSpellPower": {
+   "value": 8,
+   "unit": "points to each hero",
+   "source": "ROM 009058",
+   "confidence": "confirmed"
+  },
+  "thrownWeapon": {
+   "value": {
+    "speed": 3.0,
+    "gravity": 0,
+    "releaseFrame": [
+     108,
+     92,
+     70
+    ],
+    "power": 0
+   },
+   "unit": "px/frame, frames by variant",
+   "source": "ROM 006C9A",
+   "confidence": "confirmed (power 0: likely)"
+  }
  }
 }
