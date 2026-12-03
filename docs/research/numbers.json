@@ -941,6 +941,258 @@
    "unit": "by stage 1-7",
    "source": "ROM 001EF8",
    "confidence": "confirmed"
+  },
+  "attackTimings": {
+   "value": {
+    "soldierA": {
+     "doubleSwing": {
+      "hits": [
+       [
+        38,
+        8
+       ],
+       [
+        62,
+        8
+       ]
+      ],
+      "total": [
+       85,
+       85,
+       46,
+       65,
+       46,
+       85
+      ]
+     }
+    },
+    "soldierB": {
+     "doubleSwing": {
+      "hits": [
+       [
+        22,
+        8
+       ],
+       [
+        46,
+        8
+       ]
+      ],
+      "total": [
+       69,
+       69,
+       38,
+       54,
+       38,
+       54
+      ]
+     }
+    },
+    "tallSoldier": {
+     "doubleSwing": {
+      "hits": [
+       [
+        21,
+        5
+       ],
+       [
+        44,
+        5
+       ]
+      ],
+      "total": [
+       61,
+       46,
+       61
+      ]
+     },
+     "backHit": {
+      "hits": [
+       [
+        12,
+        6
+       ]
+      ],
+      "total": [
+       34,
+       27,
+       22
+      ]
+     },
+     "doubleBackHit": {
+      "hits": [
+       [
+        12,
+        6
+       ],
+       [
+        30,
+        6
+       ]
+      ],
+      "total": [
+       52,
+       42,
+       34
+      ]
+     }
+    },
+    "giant": {
+     "bigSwing": {
+      "hits": [
+       [
+        13,
+        5
+       ]
+      ],
+      "total": [
+       28,
+       20,
+       28
+      ]
+     },
+     "grab": {
+      "hits": [
+       [
+        0,
+        24
+       ]
+      ],
+      "total": [
+       70
+      ]
+     }
+    },
+    "thrower": {
+     "doubleSwipe": {
+      "hits": [
+       [
+        19,
+        6
+       ],
+       [
+        49,
+        6
+       ]
+      ],
+      "total": [
+       67,
+       85,
+       85
+      ]
+     },
+     "throw": {
+      "hits": [
+       [
+        108,
+        12
+       ]
+      ],
+      "total": [
+       120,
+       102,
+       78
+      ]
+     },
+     "quickSwipe": {
+      "hits": [
+       [
+        22,
+        10
+       ]
+      ],
+      "total": [
+       32,
+       40,
+       32
+      ]
+     }
+    },
+    "hulk": {
+     "longSwing": {
+      "hits": [
+       [
+        19,
+        5
+       ]
+      ],
+      "total": [
+       34
+      ]
+     },
+     "closeSwing": {
+      "hits": [
+       [
+        16,
+        6
+       ]
+      ],
+      "total": [
+       34
+      ]
+     }
+    },
+    "knight": {
+     "doubleCut": {
+      "hits": [
+       [
+        9,
+        7
+       ],
+       [
+        26,
+        7
+       ]
+      ],
+      "total": [
+       50,
+       43,
+       34
+      ]
+     },
+     "lowThrust": {
+      "hits": [
+       [
+        7,
+        12
+       ]
+      ],
+      "total": [
+       26,
+       19,
+       14
+      ]
+     },
+     "tripleCut": {
+      "hits": [
+       [
+        8,
+        5
+       ],
+       [
+        23,
+        5
+       ],
+       [
+        41,
+        5
+       ]
+      ],
+      "total": [
+       56
+      ]
+     }
+    }
+   },
+   "unit": "hits = [start frame, active frames] for variant 0; total by variant",
+   "source": "ROM 07EE64 scripts",
+   "confidence": "confirmed"
+  },
+  "flinchFrames": {
+   "value": 15,
+   "unit": "frames",
+   "source": "ROM 07EE64 anims 6-8",
+   "confidence": "confirmed"
   }
  },
  "stage": {
