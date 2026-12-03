@@ -5,4 +5,4 @@ Open items from your last pass, in the order fight needs them. Same format: tabl
 - [x] Thieves: what each drops (pots, food) and when.
 - [x] Actors 20, 21 and 75: what they are.
 - [x] Duel line-ups per round.
-- [ ] End rating thresholds (the grade shown at the end).
+- [x] End rating thresholds (the grade shown at the end).
