@@ -59,6 +59,27 @@ export class Pix {
     }
     for (const [x, y] of add) this.set(x, y, c);
   }
+  // A copy turned by `deg` (clockwise on screen) round (cx, cy), nearest pixel.
+  rotate(deg, cx, cy) {
+    const out = new Pix(this.w, this.h), a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      const dx = x - cx, dy = y - cy;
+      const v = this.get(Math.round(cx + dx * c + dy * s), Math.round(cy - dx * s + dy * c));
+      if (v) out.p[y * this.w + x] = v;
+    }
+    return out;
+  }
+  // Moved by (dx, dy).
+  shift(dx, dy) {
+    const out = new Pix(this.w, this.h);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const v = this.get(x - dx, y - dy); if (v) out.p[y * this.w + x] = v; }
+    return out;
+  }
+  bounds() {
+    let x0 = this.w, y0 = this.h, x1 = -1, y1 = -1;
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.p[y * this.w + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, y0, x1, y1 };
+  }
   rows(chars) { // palette indexes as text rows, "." for clear
     const out = [];
     for (let y = 0; y < this.h; y++) {

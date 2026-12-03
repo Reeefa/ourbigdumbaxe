@@ -1,11 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { HEROES, SIZE, FOOT, ANIM } from "../game/art/heroes.js";
 
 const LETTERS = ".ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+// same decoding as game/art/sprites.js (that file needs a browser canvas, so it isn't imported)
+const unpack = (row) => { const o = []; for (const [, n, ch] of row.matchAll(/(\d*)([.A-Z])/g)) for (let i = 0; i < (n ? +n : 1); i++) o.push(LETTERS.indexOf(ch)); return o; };
+const roles = ["amazon", "dwarf", "fighter"];
 
 test("three heroes, one for each role", () => {
-  assert.deepEqual(Object.values(HEROES).map((h) => h.role).sort(), ["amazon", "dwarf", "fighter"]);
+  assert.deepEqual(Object.values(HEROES).map((h) => h.role).sort(), roles);
+});
+
+test("every animation names frames that exist for every hero", () => {
+  for (const [name, a] of Object.entries(ANIM)) {
+    for (const hero of Object.values(HEROES)) {
+      const list = Array.isArray(a.frames) ? a.frames : a.frames[hero.role];
+      assert.ok(list?.length, `${name}: no frames for ${hero.role}`);
+      for (const f of list) assert.ok(hero.frames[f], `${name}: missing ${f}`);
+      if (a.hit !== undefined) assert.ok(a.hit < list.length);
+    }
+  }
 });
 
 for (const [id, hero] of Object.entries(HEROES)) {
@@ -13,29 +28,31 @@ for (const [id, hero] of Object.entries(HEROES)) {
     assert.ok(hero.palette.length <= 15, `${hero.palette.length} colours`);
     for (const c of hero.palette) assert.match(c, /^#[0-9a-f]{6}$/);
   });
-  test(`${id}: every animation frame exists, is ${SIZE.w}x${SIZE.h} and uses its palette`, () => {
-    for (const a of Object.values(ANIM)) for (const f of a.frames) {
-      const rows = hero.frames[f];
-      assert.ok(rows, `missing ${f}`);
-      assert.equal(rows.length, SIZE.h);
-      for (const r of rows) {
-        assert.equal(r.length, SIZE.w);
-        for (const ch of r) assert.ok(LETTERS.indexOf(ch) <= hero.palette.length, `${f}: bad letter ${ch}`);
+  test(`${id}: every frame fits ${SIZE.w}x${SIZE.h}, rows are whole and use its palette`, () => {
+    for (const [f, fr] of Object.entries(hero.frames)) {
+      assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= SIZE.w && fr.y + fr.rows.length <= SIZE.h, `${f}: out of the frame`);
+      for (const r of fr.rows) {
+        const px = unpack(r);
+        assert.equal(px.length, fr.w, `${f}: row length`);
+        for (const n of px) assert.ok(n >= 0 && n <= hero.palette.length, `${f}: bad colour`);
       }
     }
   });
-  test(`${id}: feet rest on the ground point in every frame`, () => {
-    for (const [f, rows] of Object.entries(hero.frames)) {
-      let bottom = -1;
-      rows.forEach((r, y) => { if (/[^.]/.test(r)) bottom = y; });
-      assert.equal(bottom, FOOT.y + 1, `${f}: lowest pixel row ${bottom}`); // +1 for the outline
-      const row = rows[FOOT.y];
-      assert.ok(/[^.]/.test(row.slice(FOOT.x - 8, FOOT.x + 10)), `${f}: no foot near x ${FOOT.x}`);
+  test(`${id}: feet (or the body, lying down) rest on the ground line in every ground frame`, () => {
+    for (const [f, fr] of Object.entries(hero.frames)) {
+      if (!fr.ground) continue;
+      assert.equal(fr.y + fr.rows.length - 1, FOOT.y + 1, `${f}: lowest row`); // +1 for the outline
+    }
+  });
+  test(`${id}: standing feet are under the ground point`, () => {
+    for (const f of ["stand0", "walk0", "slash1", "win0"]) {
+      const fr = hero.frames[f], px = unpack(fr.rows[FOOT.y - fr.y]);
+      const near = px.slice(Math.max(0, FOOT.x - 10 - fr.x), FOOT.x + 12 - fr.x);
+      assert.ok(near.some((n) => n), `${f}: no foot near x ${FOOT.x}`);
     }
   });
 }
 
-import { readFileSync } from "node:fs";
 test("title-screen heroes exist as 144x192 PNGs", () => {
   for (const id of ["mike", "joe", "cretched"]) {
     const b = readFileSync(new URL(`../game/art/title/${id}.png`, import.meta.url));
