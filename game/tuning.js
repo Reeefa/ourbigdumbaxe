@@ -1,0 +1,131 @@
+// Gameplay numbers. The baseline is the original's spec (owner's rule 1), from
+// docs/research/numbers.json; the owner tunes from here by feel. Every number has a line in
+// docs/TUNING.md saying where it came from. Frames are at 60 per second; speeds in px per frame.
+// Each session changes only its own groups (docs/SESSIONS.md); a new group goes at the end under a
+// comment with the session's name.
+
+export const tuning = {
+  // hero: Movement: walking, running, jumping, the dash.
+  hero: {
+    walkX: 1.25,
+    walkDepth: 0.75,
+    run: {"amazon":4,"fighter":4,"dwarf":4.5},
+    runTapWindow: 20,
+    jumpLaunch: {"amazon":6,"fighter":6.5,"dwarf":6},
+    runJumpLaunch: {"amazon":8.5,"fighter":8,"dwarf":8},
+    airSteer: 1.5,
+    gravity: 0.25,
+    maxFall: 6,
+    dashHop: {"amazon":28,"fighter":10,"dwarf":10},
+    dashFrames: 20,
+    dashBounce: {"up":1.5,"backOfRun":0.25},
+    walkAnim: {"poses":4,"frames":12},
+    runAnimFrames: {"amazon":7,"fighter":8,"dwarf":4},
+  },
+
+  // move: Attacks: ranges, the combo string, each move's frames, hit box and power.
+  move: {
+    rangeClose: 22,
+    rangeReach: 42,
+    grabDepth: 8,
+    comboWindow: 60,
+    comboHitsBeforeFinisher: 3,
+    finisherIfTargetPointsBelow: 3,
+    chainFromStep: 4,
+    moves: {"slash":{"frames":{"amazon":19,"fighter":19,"dwarf":19},"box":{"amazon":[22,40,18,24],"fighter":[28,40,20,24],"dwarf":[32,20,20,20]},"power":2,"type":1},"jab":{"frames":{"amazon":8,"fighter":11,"dwarf":16},"box":{"amazon":[28,36,20,36],"fighter":[36,40,20,24],"dwarf":[34,20,24,12]},"power":2,"type":1},"comboHit":{"frames":{"amazon":16,"fighter":16,"dwarf":16},"box":{"amazon":[12,48,16,16],"fighter":[24,52,16,20],"dwarf":[30,36,16,10]},"power":2,"type":3},"finisher":{"frames":{"amazon":23,"fighter":23,"dwarf":23},"box":{"amazon":[7,36,24,8],"fighter":[28,40,28,8],"dwarf":[32,40,22,10]},"power":4,"type":4},"heavySwing":{"frames":{"amazon":15,"fighter":15,"dwarf":15},"box":{"amazon":[32,30,24,8],"fighter":[24,36,28,8],"dwarf":[36,28,24,12]},"power":{"amazon":4,"fighter":2,"dwarf":4},"type":4},"grab":{"frames":{"amazon":52,"fighter":52,"dwarf":52},"box":{"amazon":[16,20,20,24],"fighter":[16,20,30,24],"dwarf":[20,20,24,24]},"power":4,"type":5},"jumpAttack":{"box":{"amazon":[20,40,24,32],"fighter":[28,36,24,32],"dwarf":[28,32,24,36]},"power":6,"type":4},"dashAttack":{"box":{"amazon":[30,16,12,8],"fighter":[20,24,8,24],"dwarf":[28,20,10,18]},"power":4,"type":4},"dashJumpThrust":{"box":{"amazon":[8,16,8,20],"fighter":[12,16,6,16],"dwarf":[8,12,12,18]},"power":12,"type":4},"backAttack":{"power":6,"type":4,"note":"amazon: leap, hits front and behind; fighter: spin then short jump; dwarf: behind then front"}},
+    throwFlight: {"x":3.25,"up":4},
+  },
+
+  // magic: Pots and spells.
+  magic: {
+    potCap: {"amazon":8,"fighter":5,"dwarf":4},
+    pickupPots: 1,
+    power: {"amazon":[4,6,8,12,20,28,36,48],"fighter":[4,6,8,16,24],"dwarf":[4,8,12,20]},
+    spendAllByDefault: false,
+    chooseFirstStep: 20,
+    chooseNextStep: 10,
+    enemySpellPower: 8,
+    stage1StartPots: 1,
+  },
+
+  // mount: The three beasts and riding them.
+  mount: {
+    health: {"bars":3,"points":6},
+    power: 8,
+    tailBeast: {"frames":19,"hitBox":[-32,32,24,26],"turnsFirst":true},
+    breathBeast: {"frames":33,"reach":[76,92,108],"halfHeight":10},
+    sweepBeast: {"frames":26,"hitBox":[-52,4,24,12],"bothSides":true},
+    mountFrames: 20,
+    mountNeedsSameHeight: true,
+    riderHitDamage: 0,
+    idleWait: 300,
+    leaveAfterKnockoffs: 3,
+    runAwaySpeed: 4,
+    riddenJumpLaunch: 3.5,
+  },
+
+  // enemy: Enemy kinds, health by variant, ranges.
+  enemy: {
+    kinds: {"soldierA":{"kind":0,"bars":[2,2,3,3,3,4],"body":[12,24],"score":1},"soldierB":{"kind":1,"bars":[2,2,3,3,3,4],"body":[10,24],"score":1},"tallSoldier":{"kind":2,"bars":[4,5,5],"body":[12,28],"score":1},"giant":{"kind":3,"bars":[5,7,7],"body":[12,48],"score":4},"thrower":{"kind":4,"bars":[2,1,1],"body":[10,24],"score":1},"hulk":{"kind":5,"bars":[7,8,10,10,10,10],"body":[16,40],"score":4},"smallFighter":{"kind":6,"bars":[2,1,1],"body":[10,24],"score":1},"knight":{"kind":7,"bars":[2,3,5],"body":[12,28],"score":2},"overlord":{"kind":8,"bars":[16,16,16],"body":[18,48],"score":16}},
+    easierSettingBars: -1,
+    walk: 0.5,
+    lineUpDepth: 4,
+    dashSpeed: 5,
+    dashOvershoot: 88,
+    giantAttackRange: 72,
+    giantGrabRange: 34,
+    throwerThrowRange: [80,159],
+    hulkRanges: {"swing":50,"longSwing":100},
+    knightLeapRange: [118,149],
+    overlordCastEvery: 180,
+    scoreStageMultiplier: [1,1,2,2,3,3,3,3],
+  },
+
+  // stage: Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (rule 2).
+  stage: {
+    spawnWhenCameraPlus: 320,
+    maxRegularEnemies: 4,
+    bossSlots: 2,
+    stageEndDelay: 60,
+    thiefSpeeds: [1.25,1.375,1.5],
+    sleepingThiefWait: 600,
+    foodHeal: {"bars":1,"refillBar":true},
+    pickupPopUp: 7,
+  },
+
+  // score: Rules of the run: lives, health, continues, scoring, difficulty.
+  score: {
+    deathBlinkFrames: 125,
+    respawnHealthBonus: 3,
+    respawnInvincibleFrames: 120,
+    livesOnContinue: 3,
+    startCredits: 3,
+    healthPointsPerBar: {"hero":16,"enemy":8},
+    knockdownFlight: {"x":2,"up":4},
+    flinchFrames: 12,
+    startLives: 3,
+    lifeOption: {"choices":[3,4,5],"default":3},
+    difficulty: {"levels":["easy","normal","hard"],"default":"normal"},
+    continues: 3,
+    magicFinishMultiplier: 3,
+    strength: {"perKill":10,"barBonus":{"3":200,"4":100,"5":0}},
+  },
+
+  // mode: Two players and the duel.
+  mode: {
+    friendlyFire: false,
+    duelRounds: 15,
+    duelEnemyBars: [2,2,4,2,3,2,4,7,5,5,3,5,7,5,8],
+    duelHeroBars: 10,
+  },
+
+  // boss: Boss line-ups are our own (rule 2). Strength curve to match: docs/research/bosses.md.
+  boss: {
+  },
+
+  // ui: Owned by ui.
+  ui: {
+  },
+};
+
+export default tuning;

@@ -1,0 +1,166 @@
+# Axe tuning
+
+Where every number in `game/tuning.js` came from. Baseline = the original's spec (owner's rule 1),
+taken from `docs/research/numbers.json` on 2026-12-02. When the owner tunes a number by feel, change
+it in `tuning.js` and change its line here: "Owner, <date>, was <old>".
+
+## hero
+
+Movement: walking, running, jumping, the dash.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| walkX | `1.25` | px/frame | Research: ROM 073004 | confirmed |
+| walkDepth | `0.75` | px/frame | Research: ROM 073004 | confirmed |
+| run | `{"amazon":4,"fighter":4,"dwarf":4.5}` | px/frame | Research: ROM 00133C row 0 | confirmed |
+| runTapWindow | `20` | frames | Research: ROM 000678 | confirmed |
+| jumpLaunch | `{"amazon":6,"fighter":6.5,"dwarf":6}` | px/frame | Research: ROM 00133C row 1 | confirmed |
+| runJumpLaunch | `{"amazon":8.5,"fighter":8,"dwarf":8}` | px/frame | Research: ROM 00133C row 2 | confirmed |
+| airSteer | `1.5` | px/frame | Research: ROM 00133C row 3 | confirmed |
+| gravity | `0.25` | px/frame^2 | Research: ROM 001D04 | confirmed (same for jumps: likely) |
+| maxFall | `6` | px/frame | Research: ROM 001D04 | confirmed |
+| dashHop | `{"amazon":28,"fighter":10,"dwarf":10}` | px | Research: ROM 00133C row 4 | confirmed |
+| dashFrames | `20` | frames | Research: ROM 000BCC | confirmed |
+| dashBounce | `{"up":1.5,"backOfRun":0.25}` | px/frame | Research: ROM 000CB2 | confirmed |
+| walkAnim | `{"poses":4,"frames":12}` | frames | Research: ROM 072FD0 | confirmed |
+| runAnimFrames | `{"amazon":7,"fighter":8,"dwarf":4}` | frames per pose | Research: ROM 072F22 | confirmed |
+
+- `dashBounce`: Back speed = run speed x backOfRun.
+
+## move
+
+Attacks: ranges, the combo string, each move's frames, hit box and power.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| rangeClose | `22` | px | Research: ROM 001282 | confirmed |
+| rangeReach | `42` | px | Research: ROM 001282 | confirmed |
+| grabDepth | `8` | px | Research: ROM 0008DE | confirmed |
+| comboWindow | `60` | frames | Research: ROM 001258 | confirmed |
+| comboHitsBeforeFinisher | `3` | hits | Research: ROM 000916 | confirmed |
+| finisherIfTargetPointsBelow | `3` | points | Research: ROM 00090E | confirmed |
+| chainFromStep | `4` | animation step (5th) | Research: ROM 00095A | confirmed |
+| moves | (see tuning.js) | see heroes.md | Research: ROM scripts 072F46, frame data 05689A/0573FA/057F32 | confirmed |
+| throwFlight | `{"x":3.25,"up":4}` | px/frame | Research: ROM 000EEE | confirmed |
+
+## magic
+
+Pots and spells.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| potCap | `{"amazon":8,"fighter":5,"dwarf":4}` | pots | Research: ROM 001A68 | confirmed |
+| pickupPots | `1` | pots | Research: ROM 001A80 | confirmed |
+| power | (see tuning.js) | points by pots spent | Research: ROM 007CC6 | confirmed |
+| spendAllByDefault | `false` |  | Research: ROM 00ED0E, 000200 | confirmed |
+| chooseFirstStep | `20` | frames | Research: ROM 00ED80 | confirmed |
+| chooseNextStep | `10` | frames | Research: ROM 00EDB6 | confirmed |
+| enemySpellPower | `8` | points to each hero | Research: ROM 009058 | confirmed |
+| stage1StartPots | `1` | pots | Research: ROM 00A46A (stage 1 only) | confirmed |
+
+- `spendAllByDefault`: Default is hold to choose the level; an option spends all pots.
+- `targets`: Spells hit every enemy in play, never the other player.
+
+## mount
+
+The three beasts and riding them.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| health | `{"bars":3,"points":6}` | bars + points (8 per bar) | Research: ROM 0021A0, 00251A | confirmed |
+| power | `8` | points | Research: ROM frame data 0597A2, 05B24A | confirmed |
+| tailBeast | `{"frames":19,"hitBox":[-32,32,24,26],"turnsFirst":true}` | frames, box behind = negative centre | Research: ROM 00681A | confirmed |
+| breathBeast | `{"frames":33,"reach":[76,92,108],"halfHeight":10}` | frames, px | Research: ROM 006824 | confirmed |
+| sweepBeast | `{"frames":26,"hitBox":[-52,4,24,12],"bothSides":true}` | frames, px | Research: ROM 006846 | confirmed |
+| mountFrames | `20` | frames | Research: ROM 0010B8 | confirmed |
+| mountNeedsSameHeight | `true` |  | Research: ROM 001504 | confirmed |
+| riderHitDamage | `0` | points (rider knocked off instead) | Research: ROM 00186A | confirmed |
+| idleWait | `300` | frames | Research: ROM 00692C | confirmed |
+| leaveAfterKnockoffs | `3` | knock-offs | Research: ROM 0066E2 | confirmed |
+| runAwaySpeed | `4` | px/frame | Research: ROM 006708 | confirmed |
+| riddenJumpLaunch | `3.5` | px/frame | Research: ROM 0068A0 | confirmed |
+
+## enemy
+
+Enemy kinds, health by variant, ranges.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| kinds | (see tuning.js) | bars by variant (8 points each), half sizes px | Research: ROM 001F22, 001F8E, 001EEE | confirmed |
+| easierSettingBars | `-1` | bars (min 1) | Research: ROM 001EBC | confirmed |
+| walk | `0.5` | px/frame | Research: ROM 00517C | confirmed |
+| lineUpDepth | `4` | px | Research: ROM 00614E | confirmed |
+| dashSpeed | `5` | px/frame | Research: ROM 0055B0 | confirmed |
+| dashOvershoot | `88` | px | Research: ROM 005592 | confirmed |
+| giantAttackRange | `72` | px | Research: ROM 00537C | confirmed |
+| giantGrabRange | `34` | px | Research: ROM 005384 | confirmed |
+| throwerThrowRange | `[80,159]` | px | Research: ROM 0053BC | confirmed |
+| hulkRanges | `{"swing":50,"longSwing":100}` | px | Research: ROM 005414 | confirmed |
+| knightLeapRange | `[118,149]` | px | Research: ROM 0054D8 | confirmed |
+| overlordCastEvery | `180` | frames | Research: ROM 005450 | confirmed |
+| scoreStageMultiplier | `[1,1,2,2,3,3,3,3]` | by stage 1-7 | Research: ROM 001EF8 | confirmed |
+
+## stage
+
+Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (rule 2).
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| spawnWhenCameraPlus | `320` | px (camera left edge + 320 reaches trigger) | Research: ROM 00AF62 | confirmed |
+| maxRegularEnemies | `4` | actors | Research: ROM 00B238 | confirmed |
+| bossSlots | `2` | actors | Research: ROM 00B2BE | confirmed |
+| stageEndDelay | `60` | frames | Research: ROM 00ADD6 | confirmed |
+| thiefSpeeds | `[1.25,1.375,1.5]` | px/frame | Research: ROM 003844, 0038C4, 0038AA | confirmed |
+| sleepingThiefWait | `600` | frames | Research: ROM 0038F6 | confirmed |
+| foodHeal | `{"bars":1,"refillBar":true}` |  | Research: ROM 001A4E | confirmed |
+| pickupPopUp | `7` | px/frame | Research: ROM 002842 | confirmed |
+
+- `lockPositions`: The original's lock positions are reference only: our stages have our own layout (rule 2).
+
+## score
+
+Rules of the run: lives, health, continues, scoring, difficulty.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| deathBlinkFrames | `125` | frames | Research: ROM 001010 (25 steps x 5 frames) | confirmed |
+| respawnHealthBonus | `3` | bar units | Research: ROM 001038 | confirmed |
+| respawnInvincibleFrames | `120` | frames | Research: ROM 00106C | confirmed |
+| livesOnContinue | `3` | lives | Research: ROM 00A66E | confirmed |
+| startCredits | `3` | credits | Research: ROM 00C526 | confirmed |
+| healthPointsPerBar | `{"hero":16,"enemy":8}` | points | Research: ROM 009096 | confirmed |
+| knockdownFlight | `{"x":2,"up":4}` | px/frame | Research: ROM 000D1A | confirmed |
+| flinchFrames | `12` | frames | Research: ROM 072EC6 | confirmed |
+| startLives | `3` | lives | Research: ROM 00036A | confirmed |
+| lifeOption | `{"choices":[3,4,5],"default":3}` | bars per life (default 3) | Research: ROM 00D488, 000200 | confirmed |
+| difficulty | `{"levels":["easy","normal","hard"],"default":"normal"}` | default normal | Research: ROM 00D474, 000200 | confirmed |
+| continues | `3` | continues (4 credits) | Research: ROM 00C526 + public guide | confirmed |
+| magicFinishMultiplier | `3` |  | Research: ROM 00656E, 005BFA | confirmed |
+| strength | `{"perKill":10,"barBonus":{"3":200,"4":100,"5":0}}` |  | Research: ROM 00ABDE | confirmed |
+
+- `respawnHealthBonus`: Respawn health = the life option's bars + this.
+- `magicFinishMultiplier`: Score for a beaten enemy = kind value x stage multiplier (enemy.scoreStageMultiplier) x this if magic finished it.
+- `strength`: End rating = kills x perKill / max(deaths, 1) + barBonus for the life option.
+
+## mode
+
+Two players and the duel.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| friendlyFire | `false` |  | Research: ROM 001582 callers | confirmed |
+| duelRounds | `15` | rounds | Research: ROM 00A3CC | confirmed |
+| duelEnemyBars | `[2,2,4,2,3,2,4,7,5,5,3,5,7,5,8]` | bars (8 points) by round | Research: ROM 00E63C | confirmed |
+| duelHeroBars | `10` | bars (16 points), carried over between rounds | Research: ROM 00A128 | confirmed |
+
+## boss
+
+Boss line-ups are our own (rule 2). Strength curve to match: docs/research/bosses.md.
+
+(none yet)
+
+## ui
+
+Owned by ui.
+
+(none yet)
