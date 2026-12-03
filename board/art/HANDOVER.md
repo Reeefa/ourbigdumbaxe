@@ -1,5 +1,5 @@
 # art: handover
-Status: heroes' stand and walk (two passes) and title-screen heroes done on branch art (b819e99); next is every pose in fight's list.
+Status: every hero pose in fight's list done on branch art (289544a); next is soldier A, soldier B and the thrower.
 - Heroes per the owner: Mike (fighter, white cap + glasses), Joe (amazon role, no glasses), Cretched (dwarf, horned helmet, sash, short trimmed beard).
-- Sprites: edit tools/art/heroes.mjs, run it and tools/art/preview.py. Title art: tools/art/title.mjs. Tests in tests/art.test.js.
-- Fight's pose list is in board/art/inbox/read/ (2026-12-03T06-28-31-fight.md).
+- Poses are rows in POSES in tools/art/heroes.mjs; run it, then tools/art/preview.py. Frames 96x80, feet (48, 76). Title art: tools/art/title.mjs. Tests in tests/art.test.js.
+- Enemy poses for soldier A/B and the thrower are in fight's note (board/art/inbox/read/2026-12-03T06-28-31-fight.md). Reuse the hero rig: enemies can be new entries in a similar table.
