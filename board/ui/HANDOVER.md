@@ -1,5 +1,5 @@
 # ui handover
-Status: controls done (game/input.js, branch ui, 85d74b6); next is tools/screens.mjs.
-- input.js: pure reader + device assignment + key/pad/touch mapping are tested; createInput() wires the browser. Touch buttons styled in style.css (.touch-pad).
-- Not mounted in app.js yet; the menus item mounts it and adds the layout option.
-- Headless Chrome is at /usr/bin/google-chrome with Python Playwright; use it for the screens tool.
+Status: controls and screens tool done (branch ui, d4abbbd); next is title, hero select, mode select, options.
+- tools/screens.mjs: add a scene per new screen; run it before every push.
+- Art's title heroes are on branch art (b819e99): game/art/title/*.png, 144x192, draw pixelated at whole-number scales. Use them in hero select once merged to main.
+- input.js still not mounted in app.js; the menus item mounts it, with the button layout option.
