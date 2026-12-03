@@ -125,6 +125,7 @@ export const tuning = {
 
   // ui: Owned by ui.
   ui: {
+    stickDeadZone: 0.5,
   },
 };
 

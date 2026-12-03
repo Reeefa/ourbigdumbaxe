@@ -163,4 +163,6 @@ Boss line-ups are our own (rule 2). Strength curve to match: docs/research/bosse
 
 Owned by ui.
 
-(none yet)
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| stickDeadZone | `0.5` | share of a full stick push | Our own: the original has a digital pad; a stick counts as that way past half | ours |
