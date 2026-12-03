@@ -20,6 +20,72 @@
    "unit": "pots",
    "source": "ROM 00A46A",
    "confidence": "confirmed"
+  },
+  "pickupPots": {
+   "value": 1,
+   "unit": "pots",
+   "source": "ROM 001A80",
+   "confidence": "confirmed"
+  },
+  "power": {
+   "value": {
+    "amazon": [
+     4,
+     6,
+     8,
+     12,
+     20,
+     28,
+     36,
+     48
+    ],
+    "fighter": [
+     4,
+     6,
+     8,
+     16,
+     24
+    ],
+    "dwarf": [
+     4,
+     8,
+     12,
+     20
+    ]
+   },
+   "unit": "points by pots spent",
+   "source": "ROM 007CC6",
+   "confidence": "confirmed"
+  },
+  "normalSpendsAll": {
+   "value": true,
+   "unit": "",
+   "source": "ROM 00ED3A",
+   "confidence": "confirmed"
+  },
+  "chooseFirstStep": {
+   "value": 20,
+   "unit": "frames",
+   "source": "ROM 00ED80",
+   "confidence": "confirmed"
+  },
+  "chooseNextStep": {
+   "value": 10,
+   "unit": "frames",
+   "source": "ROM 00EDB6",
+   "confidence": "confirmed"
+  },
+  "targets": {
+   "value": "all enemies in play (types below 50), never the other player",
+   "unit": "",
+   "source": "ROM 008FF2",
+   "confidence": "confirmed"
+  },
+  "enemySpellPower": {
+   "value": 8,
+   "unit": "points to each hero",
+   "source": "ROM 009058",
+   "confidence": "confirmed"
   }
  },
  "rules": {
