@@ -71,7 +71,12 @@ enemy health codes `FF0986/0A2A/0ACE/0B72/0C16` = slots 2–6 +`4A`.
 | `FF0770` | cheat/level-select flags (1 = 8 credits, 2 = level select) | confirmed (public codes) |
 | `FF078D` | "Life" option: health bar length setting; respawn health = this + 3 | confirmed |
 | `FF07C2–07C5` | sound request queue (4 slots; routine `00A49A`) | confirmed |
-| `FF07E6` | game mode (non-zero = duel) | likely |
+| `FF07E6` | stage number, 0-based (8 = duel arena) | confirmed |
+| `FF078A` | difficulty: 0 easy, 1 normal, 2 hard | likely (spawn filters and the easy bar cut use it) |
+| `FF07CA` | bit 1 = duel mode | confirmed |
+| `FF1FA2` | screen lock state (lock lists `075272`, positions `075280`) | confirmed |
+| `FF1FB8–FF1FBD` | enemy and beast colour variants loaded by the stage | confirmed |
+| `FF1FDE` | camera x (left edge) | confirmed |
 | `FF07E8` | credits | confirmed (public codes) |
 | `FF1FC2`, `FF1FCA` | player 1 / player 2 controller state | likely |
 | `FF2E4E` | magic-cast block (in progress flag, caster's hero id, pots spent, caster pointer) | confirmed |
@@ -104,7 +109,14 @@ enemy health codes `FF0986/0A2A/0ACE/0B72/0C16` = slots 2–6 +`4A`.
 | `001770–001774` | taking a hit (public invincibility codes patch here) | confirmed |
 | `0066E8–0066EA`, `006926` | beast riding: mount check, beast idle/run-away timer | confirmed |
 | `00186A` | thieves running when hit | confirmed |
-| `00A46A` | duel start: both players get 1 pot | confirmed |
+| `00A46A` | start of stage 1: both players get 1 pot | confirmed |
+| `001B88` | actor type dispatch table (`tools/types.py`) | confirmed |
+| `001E4C` | enemy setup: kind, art, health by variant (`001F22`), score value | confirmed |
+| `00AF46` | stage spawn list reader (`075264`, `tools/stages.py`) | confirmed |
+| `00AD12` | screen locks and lock waves | confirmed |
+| `001964` | pickups: pot +1, food +1 bar and refill | confirmed |
+| `007C84` | spell power table `007CC6`, scene table `007CA6` | confirmed |
+| `008FF2` | spell hits enemies (or both heroes for an enemy spell) | confirmed |
 | `00A49A` | play a sound (queue) | confirmed |
 | `00A66E` | continue: lives given on continue (3) | confirmed |
 | `00C526` | credits at start (3) | confirmed |

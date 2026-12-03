@@ -18,7 +18,7 @@ and the variant decides its health. Names below are working names by size and be
 | 8 | Overlord (final boss kind) | 18 × 48 | 16, 16, 16 | 16 |
 
 - Each bar starts full (8 points). On the easier setting enemies get **one bar fewer** (never below 1) (`001EAC`). confirmed.
-- Score value × a mode multiplier (1, 1, 2, 2, 3, 3, 3, 3 by game mode, `001EF8`) is the score per hit (see `rules.md`). confirmed.
+- Score value × a stage multiplier (×1, ×1, ×2, ×2, ×3, ×3, ×3 for stages 1–7, `001EF8`) is the score per hit (see `rules.md`). confirmed.
 - Variants: kinds 0, 1, 5 share one variant slot (6 variants); kinds 2, 3 another (3); 4, 6 another (3); 7, 8 another (3) (`00B04E`).
 
 ## Attacks (confirmed, frame data; reach = centre + half width in front)
@@ -49,7 +49,7 @@ and the variant decides its health. Names below are working names by size and be
 - **Overlord (8)**: under 100 px → sweep. Every **180 frames** it may summon a linked part (actor `21`) or cast
   **magic that hits both heroes for 8** (see `magic.md`), more often when it is near the screen centre.
 - Enemies can mount free beasts by walking to them (see `mounts.md`).
-- Randomness comes from one shared random routine (`00E3C2`); none in the duel's fixed fights (`FF077C`).
+- Randomness comes from one shared random routine (`00E3C2`); it is switched off when flag `FF077C` is set (likely the attract demo, which also forces normal difficulty).
 
 ## Getting hit
 Same rules as heroes (`heroes.md`): flinch 12 frames for light hits, knocked down by type 4, magic knocks down.

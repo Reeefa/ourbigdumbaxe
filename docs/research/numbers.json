@@ -15,12 +15,6 @@
    "source": "ROM 001A68",
    "confidence": "confirmed (hero mapping likely)"
   },
-  "duelStartPots": {
-   "value": 1,
-   "unit": "pots",
-   "source": "ROM 00A46A",
-   "confidence": "confirmed"
-  },
   "pickupPots": {
    "value": 1,
    "unit": "pots",
@@ -85,6 +79,12 @@
    "value": 8,
    "unit": "points to each hero",
    "source": "ROM 009058",
+   "confidence": "confirmed"
+  },
+  "stage1StartPots": {
+   "value": 1,
+   "unit": "pots",
+   "source": "ROM 00A46A (stage 1 only)",
    "confidence": "confirmed"
   }
  },
@@ -883,7 +883,7 @@
    "source": "ROM 005450",
    "confidence": "confirmed"
   },
-  "scoreModeMultiplier": {
+  "scoreStageMultiplier": {
    "value": [
     1,
     1,
@@ -894,9 +894,149 @@
     3,
     3
    ],
-   "unit": "by game mode",
+   "unit": "by stage 1-7",
    "source": "ROM 001EF8",
    "confidence": "confirmed"
   }
+ },
+ "stage": {
+  "spawnWhenCameraPlus": {
+   "value": 320,
+   "unit": "px (camera left edge + 320 reaches trigger)",
+   "source": "ROM 00AF62",
+   "confidence": "confirmed"
+  },
+  "maxRegularEnemies": {
+   "value": 4,
+   "unit": "actors",
+   "source": "ROM 00B238",
+   "confidence": "confirmed"
+  },
+  "bossSlots": {
+   "value": 2,
+   "unit": "actors",
+   "source": "ROM 00B2BE",
+   "confidence": "confirmed"
+  },
+  "lockPositions": {
+   "value": {
+    "1": [
+     336,
+     576,
+     784,
+     1088,
+     1248,
+     1408,
+     1744
+    ],
+    "2": [
+     288,
+     400,
+     760,
+     944,
+     1152,
+     1376,
+     1520,
+     1760
+    ],
+    "3": [
+     224,
+     352,
+     560,
+     672,
+     736,
+     864,
+     1136,
+     1264
+    ],
+    "4": [
+     224,
+     416,
+     656,
+     928,
+     1152,
+     1392,
+     1568,
+     1728
+    ],
+    "5": [
+     224,
+     336,
+     448,
+     608,
+     832,
+     1056,
+     1184,
+     1408
+    ],
+    "6": [
+     272,
+     336,
+     704,
+     1056,
+     1152,
+     1312,
+     1472,
+     1760
+    ],
+    "7": [
+     160
+    ]
+   },
+   "unit": "px (camera left edge)",
+   "source": "ROM 075280",
+   "confidence": "confirmed (original layouts: structure only, ours differ)"
+  },
+  "stageEndDelay": {
+   "value": 60,
+   "unit": "frames",
+   "source": "ROM 00ADD6",
+   "confidence": "confirmed"
+  },
+  "thiefSpeeds": {
+   "value": [
+    1.25,
+    1.375,
+    1.5
+   ],
+   "unit": "px/frame",
+   "source": "ROM 003844, 0038C4, 0038AA",
+   "confidence": "confirmed"
+  },
+  "sleepingThiefWait": {
+   "value": 600,
+   "unit": "frames",
+   "source": "ROM 0038F6",
+   "confidence": "confirmed"
+  },
+  "foodHeal": {
+   "value": {
+    "bars": 1,
+    "refillBar": true
+   },
+   "unit": "",
+   "source": "ROM 001A4E",
+   "confidence": "confirmed"
+  },
+  "pickupPopUp": {
+   "value": 7.0,
+   "unit": "px/frame",
+   "source": "ROM 002842",
+   "confidence": "confirmed"
+  }
+ },
+ "boss": {
+  "value": {
+   "1": "giant 5 + soldiers",
+   "2": "hulk 7 + knights 5",
+   "3": "tall soldiers 5 x3-4",
+   "4": "two giants 7",
+   "5": "two hulks 10 (easy: one hulk + soldiers)",
+   "6": "tall soldiers 5 + hulk 10, actor 75",
+   "7": "overlord 16"
+  },
+  "unit": "bars on normal",
+  "source": "ROM 075272 / 0752B0 with variant replay",
+  "confidence": "confirmed"
  }
 }

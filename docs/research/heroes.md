@@ -104,12 +104,12 @@ separate stab on fallen enemies; the dash-jump thrust is the move that fills tha
 | --- | --- |
 | Light hit (type 1) | flinch, 12 frames |
 | Combo hit (type 3) | flinch, 12 frames |
-| Knocked down (type 4) | thrown back 2 px/frame (3 in one mode), up 4 px/frame, lies down about 250 frames at most |
+| Knocked down (type 4) | thrown back 2 px/frame (3 in stage 7), up 4 px/frame, lies down about 250 frames at most |
 | Thrown (type 5) | see Grab and throw |
 
 ## Losing a life and respawn (confirmed, `000FE8`, `0005F0`)
 125-frame death blink, then lives − 1; respawn with health = Life option + 3 bars, a full bar of points,
-**120 frames** invincible (180 frames in one other path, `0011E4`).
+**120 frames** invincible (180 frames after some knockdowns, `0011E4`).
 
 ## Test cases (inputs and expected results)
 1. Hold right for 60 frames from x = 100: x = 175 (1.25 × 60).

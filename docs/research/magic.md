@@ -10,7 +10,7 @@ Hero roles as in `heroes.md` (0 amazon, 1 fighter, 2 dwarf: **likely**).
 | Levels of magic | 8 | 5 | 4 | one level per pot (confirmed, tables below) |
 
 - A pickup adds **1 pot** unless already at the cap (`001A80`). confirmed.
-- Duel mode: each player starts with 1 pot (`00A46A`). confirmed.
+- At the start of stage 1 both players get 1 pot (`00A46A`, only when the stage number is 0). confirmed.
 - Where pots come from (thieves) is in `stages.md`.
 
 ## Casting (confirmed, `00ED00–00EDCC`, `000AF6–000B46`)
