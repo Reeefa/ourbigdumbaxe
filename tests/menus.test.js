@@ -1,0 +1,50 @@
+// Menus: the plain logic in game/screens/menus.js and roster.js.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { OPTIONS, defaultOptions, cleanOptions, stepOption, optionText, buildSettings, MODES, wrap } from "../game/screens/menus.js";
+import { HEROES, magicPots } from "../game/screens/roster.js";
+import tuning from "../game/tuning.js";
+
+test("options start at the original's defaults (from tuning)", () => {
+  assert.deepEqual(defaultOptions(), { difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" });
+  assert.equal(OPTIONS.find((o) => o.key === "bars").values.join(), tuning.score.lifeOption.choices.join());
+});
+
+test("a broken or old save falls back option by option", () => {
+  assert.deepEqual(cleanOptions(null), defaultOptions());
+  assert.deepEqual(cleanOptions({ difficulty: "hard", bars: 9, magic: "nope", layout: 4, extra: 1 }),
+    { difficulty: "hard", bars: 3, magic: "choose", layout: 4, touch: "auto" });
+});
+
+test("options step both ways and wrap", () => {
+  let o = defaultOptions();
+  o = stepOption(o, "difficulty", 1); assert.equal(o.difficulty, "hard");
+  o = stepOption(o, "difficulty", 1); assert.equal(o.difficulty, "easy");
+  o = stepOption(o, "layout", -1); assert.equal(o.layout, 5);
+  assert.equal(optionText("magic", "spendAll"), "Spend all");
+  assert.equal(optionText("layout", 0), "Magic, attack, jump");
+});
+
+test("settings for each mode", () => {
+  const options = defaultOptions();
+  assert.deepEqual(buildSettings({ mode: "story", picks: ["joe"], options }),
+    { mode: "story", players: 1, versus: false, heroes: [{ id: "joe", role: "amazon" }], ...options });
+  const two = buildSettings({ mode: "together", picks: ["mike", "cretched"], options });
+  assert.deepEqual([two.mode, two.players, two.heroes.map((h) => h.role)], ["story", 2, ["fighter", "dwarf"]]);
+  const ladder = buildSettings({ mode: "duel", versus: false, picks: ["mike", "joe"], options });
+  assert.deepEqual([ladder.mode, ladder.players, ladder.versus, ladder.heroes.length], ["duel", 1, false, 1]);
+  const vs = buildSettings({ mode: "duel", versus: true, picks: ["mike", "mike"], options });
+  assert.deepEqual([vs.players, vs.versus], [2, true]);
+  assert.deepEqual(JSON.parse(JSON.stringify(vs)), vs, "plain JSON");
+});
+
+test("roster: three heroes, one per fight role, pots from tuning", () => {
+  assert.deepEqual(HEROES.map((h) => h.role).sort(), ["amazon", "dwarf", "fighter"]);
+  assert.deepEqual(HEROES.map(magicPots), HEROES.map((h) => tuning.magic.potCap[h.role]));
+  assert.equal(MODES.length, 3);
+});
+
+test("the highlight wraps round", () => {
+  assert.equal(wrap(0, -1, 3), 2);
+  assert.equal(wrap(2, 1, 3), 0);
+});

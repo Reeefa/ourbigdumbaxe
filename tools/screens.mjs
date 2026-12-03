@@ -27,8 +27,45 @@ export const SIZES = {
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
 };
 
+// Opens the menus (game/screens/menus.js) over the page at one screen, with real controls.
+// `then` runs in the page with the menus and input, to set up a moment (a player ready, say).
+const menus = (screen, then = "") => async (page) => {
+  await page.evaluate(async ({ screen, then }) => {
+    const { createInput } = await import("./input.js");
+    const { openMenus } = await import("./screens/menus.js");
+    const input = createInput({ players: 1 });
+    const m = openMenus({ input, prefs: null, start: screen });
+    globalThis.__screens = { input, menus: m };
+    if (then) await new Function("m", "input", then)(m, input);
+  }, { screen, then });
+  await page.waitForSelector(".menus .menu-screen");
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+};
+
+// Files that may be missing on purpose: the screen draws a stand-in until art's picture is on main.
+const OPTIONAL = [/^\/art\/title\//];
+
 // Each scene: { name, about, run(page) }. run() may throw to report it couldn't get there.
 export const SCENES = [
+  { name: "menu-title", about: "the menus' title screen", run: menus("title") },
+  { name: "menu-mode", about: "choose a mode", run: menus("mode") },
+  { name: "menu-heroes", about: "hero select, one player", run: menus("heroes") },
+  {
+    name: "menu-heroes-2p",
+    about: "hero select, two players: player 1 ready on Joe, player 2 on Cretched",
+    run: async (page) => {
+      await menus("title", `
+        document.querySelector('[data-do=play]').click();
+        document.querySelector('[data-mode=together]').click();
+        document.querySelectorAll('.hero-card')[1].click();
+      `)(page);
+      // Player 2 is on the arrow keys: one step right, through the real controls.
+      await page.keyboard.down("ArrowRight"); await sleep(80); await page.keyboard.up("ArrowRight"); await sleep(80);
+      const tags = await page.$$eval(".hero-card", (cards) => cards.map((c) => c.querySelector(".tags").textContent.trim()));
+      if (tags[1] !== "P1 ready" || tags[2] !== "P2") throw new Error(`hero select is off: ${JSON.stringify(tags)}`);
+    },
+  },
+  { name: "menu-options", about: "options", run: menus("options") },
   { name: "title", about: "the first screen", run: async (page) => { await page.waitForSelector("#title:not([hidden])"); } },
   {
     name: "touch",
@@ -93,7 +130,11 @@ async function main() {
         const context = await browser.newContext(opts);
         const page = await context.newPage();
         page.on("pageerror", (e) => problems.push(`${where}: page error: ${e.message}`));
-        page.on("console", (m) => { if (m.type() === "error") problems.push(`${where}: console: ${m.text()}`); });
+        page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) problems.push(`${where}: console: ${m.text()}`); });
+        page.on("response", (r) => {
+          const file = new URL(r.url()).pathname;
+          if (r.status() >= 400 && !OPTIONAL.some((re) => re.test(file))) problems.push(`${where}: missing ${file} (${r.status()})`);
+        });
         try {
           await page.goto(url, { waitUntil: "load" });
           await scene.run(page);

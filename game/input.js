@@ -92,7 +92,7 @@ export function assignDevices(players, padCount) {
 // Keyboard sets, by KeyboardEvent.code. Action keys are the three slots, left to right.
 export const KEYS = {
   a: { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"],
-       slots: [["KeyJ"], ["KeyK"], ["KeyL"]], start: ["Enter", "Escape"] },
+       slots: [["KeyJ"], ["KeyK"], ["KeyL"]], start: ["Enter"] },
   b: { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"],
        slots: [["Comma", "Numpad1"], ["Period", "Numpad2"], ["Slash", "Numpad3"]],
        start: ["ShiftRight", "NumpadEnter"] },
