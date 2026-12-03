@@ -1,7 +1,8 @@
 # fight handover
-Status: pose list sent to art; core movement sim on branch fight (d75ecfd), next is attacks.
-- game/sim/hero.js: hero state machine (stand, walk, run, jump, dash). Inputs are held buttons per frame; presses found by edge against h.held.
-- game/sim/world.js: world = { frame, rng, bounds, actors }. Default floor band depth 0..80 until stages bring their own.
-- Depth grows toward the viewer; "up" lowers depth. Height y grows up.
-- Dash is the movement only (hop arc to dashHop, run speed, 20 frames); its hit and bounce come with item 4.
-- Next: item 3, attacks (range choice, combo, finisher, grab and throw, boxes, damage, flinch, knockdown).
+Status: attacks done on branch fight (49e5838); next is jump, dash, dash-jump and back attacks plus the down-stab.
+- combat.js: health {bars, points, perBar}, damage() carries; applyHit() picks the reaction by hit type; stepReaction() runs hurt/knocked/thrown/down/getup/held/dead. hittable() = open states only (not lying, flying, held, getting up).
+- moves.js: chooseMove() is research's table; stepAttack() hits in tuning.move.active windows, once per target per swing; presses queue from frame 4 (chainFromStep). Grab in three phases; victim follows at holdOffset.
+- hero.js: stepHero(world, h, input) now; reaction first, then attack, then movement.
+- Inputs are still my own booleans; ui's game/input.js frames will need a small adapter when the page plays the sim (its run/back fields map to my double tap and the back attack).
+- Guessed numbers are asked of research; swap them in when it answers.
+- Next: item 4. The dash already moves; it needs its hit and bounce, then the air attacks and the back attack. The down-stab = dash-jump thrust hitting lying targets (lying() in combat.js).
