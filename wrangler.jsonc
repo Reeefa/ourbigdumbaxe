@@ -1,0 +1,21 @@
+{
+  // This game on Cloudflare. Upload with "Upload to Cloudflare.cmd".
+  // The game folder is served as static files; /api/* goes to server/worker.js,
+  // which runs online rooms (one Durable Object per room, SQLite-backed: free plan).
+  // New game.cmd sets "name" and the route below to <id>.punatic.org; check them before the first upload.
+  "name": "axe",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./game",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["GameRoom"] }
+  ]
+  ,"routes": [{ "pattern": "axe.punatic.org", "custom_domain": true }]
+}

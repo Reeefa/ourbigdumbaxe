@@ -1,0 +1,10 @@
+{
+  "version": "1.2.0",
+  "frozen": "2026-11-06",
+  "note": "Frozen copy of Games/_engine. Don't edit here: change the master, then run 'Update engine.cmd'.",
+  "files": {
+    "clock.js": "30e3d5242cf9c4b1",
+    "room.js": "37eac18f36139ebc",
+    "worker.js": "3aa191600f6d9fdc"
+  }
+}

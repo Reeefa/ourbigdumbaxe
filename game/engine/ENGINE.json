@@ -1,0 +1,19 @@
+{
+  "version": "1.2.0",
+  "frozen": "2026-11-06",
+  "note": "Frozen copy of Games/_engine. Don't edit here: change the master, then run 'Update engine.cmd'.",
+  "files": {
+    "assets.js": "7926626be163c6d4",
+    "clock.js": "30e3d5242cf9c4b1",
+    "game.js": "efd14a6dd6691263",
+    "lobby.css": "1ac180d5f05bc918",
+    "lobby.js": "ef89879823261d55",
+    "local.js": "1f9e46c3e2555841",
+    "net.js": "ef047c656c543b66",
+    "online.js": "0147b46df688f416",
+    "qr.js": "cce14d9d6a4c082b",
+    "rng.js": "ba8539cfeacda675",
+    "store.js": "812afe2eced831f9",
+    "strings.js": "d84e2be4d79e8819"
+  }
+}

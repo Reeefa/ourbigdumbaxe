@@ -1,0 +1,11 @@
+{
+  "version": "1.2.0",
+  "frozen": "2026-11-06",
+  "note": "Frozen copy of Games/_engine. Don't edit here: change the master, then run 'Update engine.cmd'.",
+  "files": {
+    "bundle.js": "0df4ec01a185cb6e",
+    "devserver.js": "2815d4e79045d4d0",
+    "testkit.js": "acd930fa93d291f1",
+    "update.js": "892c1256d4e24a2d"
+  }
+}

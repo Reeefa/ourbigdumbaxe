@@ -1,0 +1,35 @@
+:root {
+  --bg: #16130f; --panel: #221d18; --ink: #f1e9dc; --muted: #a99c8a; --line: #3d362f; --accent: #d29a3c;
+  /* the kit's lobby and chat take these */
+  --kit-bg: var(--panel); --kit-ink: var(--ink); --kit-muted: var(--muted); --kit-line: var(--line); --kit-accent: var(--accent);
+  --kit-p0: #c8553d; --kit-p1: #3d7cc8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+#app { max-width: 620px; margin: 0 auto; padding: 24px 16px 80px; }
+[hidden] { display: none !important; }
+h1 { font-size: 2.4rem; margin: 24px 0 4px; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+.menu { display: grid; gap: 10px; max-width: 360px; }
+.menu.row { display: flex; max-width: none; margin-top: 16px; }
+.online { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+#joinForm { display: flex; gap: 8px; }
+#joinForm input { flex: 1; text-transform: uppercase; letter-spacing: .15em; }
+label { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }
+button, input, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; }
+button:hover { border-color: var(--accent); }
+.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.error { color: #e0875f; min-height: 1.5em; }
+#status { font-size: 1.2rem; margin-bottom: 12px; display: flex; justify-content: space-between; gap: 8px; }
+#status .clock { color: var(--muted); font-variant-numeric: tabular-nums; }
+#status .clock.low { color: #e0875f; }
+#board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(360px, 100%); aspect-ratio: 1; }
+#board button { font-size: 3rem; font-weight: 700; padding: 0; aspect-ratio: 1; }
+#board button.p0 { color: var(--kit-p0); } #board button.p1 { color: var(--kit-p1); }
+#board button.win { background: #3a3122; border-color: var(--accent); }
+#board.locked button { cursor: default; }
+#log { color: var(--muted); font-size: .9rem; padding-left: 20px; }
+#handoff { text-align: center; padding-top: 80px; }
+.home-link { margin-top: 32px; }
+.moregames { color: var(--muted); align-self: center; }
+.moregames:hover { color: var(--accent); }

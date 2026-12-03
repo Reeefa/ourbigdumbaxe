@@ -1,0 +1,3 @@
+# Unlisted for now (LISTED = false in game/data/name.js)
+User-agent: *
+Disallow: /

@@ -1,0 +1,85 @@
+{
+ "players": [
+  {
+   "id": "p1",
+   "name": "Player 1",
+   "type": "human",
+   "team": null,
+   "seat": 0
+  },
+  {
+   "id": "p2",
+   "name": "Player 2",
+   "type": "ai",
+   "level": "normal",
+   "team": null,
+   "seat": 1
+  }
+ ],
+ "settings": {
+  "firstPlayer": "host",
+  "clock": null
+ },
+ "state": {
+  "players": [
+   {
+    "id": "p1",
+    "name": "Player 1",
+    "type": "human",
+    "team": null,
+    "seat": 0
+   },
+   {
+    "id": "p2",
+    "name": "Player 2",
+    "type": "ai",
+    "level": "normal",
+    "team": null,
+    "seat": 1
+   }
+  ],
+  "current": 1,
+  "board": [
+   null,
+   null,
+   null,
+   0,
+   1,
+   0,
+   null,
+   null,
+   null
+  ],
+  "winner": null,
+  "line": null,
+  "turn": 4,
+  "rng": 7,
+  "log": [
+   {
+    "turn": 0,
+    "msg": "Player 1 goes first."
+   },
+   {
+    "turn": 1,
+    "msg": "Player 1 marks square 6."
+   },
+   {
+    "turn": 2,
+    "msg": "Player 2 marks square 5."
+   },
+   {
+    "turn": 3,
+    "msg": "Player 1 marks square 4."
+   }
+  ],
+  "settings": {
+   "firstPlayer": "host",
+   "clock": null
+  },
+  "v": 1
+ },
+ "clock": null,
+ "handoff": null,
+ "lastHuman": "p1",
+ "savedAt": 0
+}
