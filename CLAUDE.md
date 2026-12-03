@@ -2,7 +2,7 @@
 
 A side-on belt-scroll brawler for punatic.org: a reskin of a 1991 console brawler (named in `docs/research/`, developer docs only), built on the shared kit (`Games\_engine`, kit 1.2.0, from `_engine\template`).
 Address: https://axe.punatic.org (unlisted until `LISTED = true` in `game/data/name.js`). Save id `axe`.
-Code lives in GitHub `Reeefa/our-big-dumb-axe`; `main` is the master copy and belongs to the lead. Other sessions work on their own branches; the lead merges. Cloudflare builds `main` on every push.
+Code lives in GitHub `Reeefa/ourbigdumbaxe`; `main` is the master copy and belongs to the lead. Other sessions work on their own branches; the lead merges. Cloudflare builds `main` on every push.
 
 **Read first:** `docs/SESSIONS.md` (your section), `docs/HANDOVER.md`, `docs/FEATURES.md`, the top of `UPDATES.md`. Research is in `docs/research/`. Before building anything common, read `Games\_library\CATALOG.md` on Drive (Google Drive connector, `download_file_content`) and list what you checked.
 
