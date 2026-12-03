@@ -5,6 +5,8 @@
 // "up" on the stick walks into the screen (depth goes down).
 
 import { tuning } from "../tuning.js";
+import { makeHealth, stepReaction } from "./combat.js";
+import { startAttack, stepAttack } from "./moves.js";
 
 export const ROLES = ["amazon", "fighter", "dwarf"];
 
@@ -15,8 +17,13 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1 }) {
     x, z, y: 0,                  // ground point and height
     vx: 0, vz: 0, vy: 0,
     facing,                      // 1 right, -1 left
-    state: "stand",              // stand, walk, run, jump, dash
+    state: "stand",              // stand, walk, run, jump, dash, attack, or a hit reaction (combat.js)
     t: 0,                        // frames in this state
+    body: [12, 28],              // half width, half height (guess until research has the heroes' bodies)
+    health: makeHealth(tuning.score.lifeOption.default, tuning.score.healthPointsPerBar.hero),
+    move: null,                  // the attack being played (moves.js)
+    combo: { count: 0, lastHitFrame: -1000, targetId: null, alt: false },
+    heldBy: null, lastHitBy: null, gone: false,
     runJump: false,              // this jump started from a run
     tap: { dir: 0, frame: -1000 }, // last sideways press, for the double tap
     held: { dirX: 0, attack: false, jump: false, magic: false },
@@ -28,8 +35,8 @@ const NO_INPUT = { left: false, right: false, up: false, down: false, attack: fa
 function setState(h, state) { h.state = state; h.t = 0; }
 
 // One frame for one hero. `input` is { left, right, up, down, attack, jump, magic } (held this frame).
-export function stepHero(h, input = NO_INPUT, frame, bounds) {
-  const T = tuning.hero;
+export function stepHero(world, h, input = NO_INPUT) {
+  const T = tuning.hero, frame = world.frame, bounds = world.bounds;
   const inp = { ...NO_INPUT, ...input };
   const dirX = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
   const dirZ = (inp.down ? 1 : 0) - (inp.up ? 1 : 0);
@@ -46,7 +53,11 @@ export function stepHero(h, input = NO_INPUT, frame, bounds) {
     h.tap = { dir: dirX, frame };
   }
 
-  const grounded = h.state === "stand" || h.state === "walk" || h.state === "run";
+  const busy = stepReaction(world, h);
+
+  if (!busy && h.state === "attack") stepAttack(world, h, pressed, dirX);
+
+  const grounded = !busy && (h.state === "stand" || h.state === "walk" || h.state === "run");
   if (grounded) {
     if (doubleTap) { h.facing = dirX; if (h.state !== "run") setState(h, "run"); }
     if (h.state === "run" && dirX !== h.facing) setState(h, dirX || dirZ ? "walk" : "stand");
@@ -60,6 +71,10 @@ export function stepHero(h, input = NO_INPUT, frame, bounds) {
       setState(h, "jump");
     } else if (pressed.attack && h.state === "run") {
       setState(h, "dash");
+    } else if (pressed.attack) {
+      if (dirX) h.facing = dirX;
+      startAttack(world, h);
+      stepAttack(world, h, { attack: false }, dirX);
     } else {
       if (dirX) h.facing = dirX;
       const speed = h.state === "run" ? T.run[h.role] : T.walkX;
@@ -86,7 +101,7 @@ export function stepHero(h, input = NO_INPUT, frame, bounds) {
     h.y = k >= n ? 0 : (4 * T.dashHop[h.role] * k * (n - k)) / (n * n);
     if (k >= n) { h.vx = 0; setState(h, dirX || dirZ ? "walk" : "stand"); }
     else h.t = k;
-  } else {
+  } else if (!busy && h.state !== "attack") {
     h.x += h.vx; h.z += h.vz;
     h.t++;
   }

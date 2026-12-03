@@ -34,6 +34,11 @@ export const tuning = {
     chainFromStep: 4,
     moves: {"slash":{"frames":{"amazon":19,"fighter":19,"dwarf":19},"box":{"amazon":[22,40,18,24],"fighter":[28,40,20,24],"dwarf":[32,20,20,20]},"power":2,"type":1},"jab":{"frames":{"amazon":8,"fighter":11,"dwarf":16},"box":{"amazon":[28,36,20,36],"fighter":[36,40,20,24],"dwarf":[34,20,24,12]},"power":2,"type":1},"comboHit":{"frames":{"amazon":16,"fighter":16,"dwarf":16},"box":{"amazon":[12,48,16,16],"fighter":[24,52,16,20],"dwarf":[30,36,16,10]},"power":2,"type":3},"finisher":{"frames":{"amazon":23,"fighter":23,"dwarf":23},"box":{"amazon":[7,36,24,8],"fighter":[28,40,28,8],"dwarf":[32,40,22,10]},"power":4,"type":4},"heavySwing":{"frames":{"amazon":15,"fighter":15,"dwarf":15},"box":{"amazon":[32,30,24,8],"fighter":[24,36,28,8],"dwarf":[36,28,24,12]},"power":{"amazon":4,"fighter":2,"dwarf":4},"type":4},"grab":{"frames":{"amazon":52,"fighter":52,"dwarf":52},"box":{"amazon":[16,20,20,24],"fighter":[16,20,30,24],"dwarf":[20,20,24,24]},"power":4,"type":5},"jumpAttack":{"box":{"amazon":[20,40,24,32],"fighter":[28,36,24,32],"dwarf":[28,32,24,36]},"power":6,"type":4},"dashAttack":{"box":{"amazon":[30,16,12,8],"fighter":[20,24,8,24],"dwarf":[28,20,10,18]},"power":4,"type":4},"dashJumpThrust":{"box":{"amazon":[8,16,8,20],"fighter":[12,16,6,16],"dwarf":[8,12,12,18]},"power":12,"type":4},"backAttack":{"power":6,"type":4,"note":"amazon: leap, hits front and behind; fighter: spin then short jump; dwarf: behind then front"}},
     throwFlight: {"x":3.25,"up":4},
+    active: {"slash":{"amazon":[8,3],"fighter":[8,3],"dwarf":[3,13]},"jab":{"amazon":[1,5],"fighter":[4,3],"dwarf":[6,3]},"comboHit":{"amazon":[3,9],"fighter":[3,9],"dwarf":[3,9]},"finisher":{"amazon":[5,12],"fighter":[5,12],"dwarf":[5,12]},"heavySwing":{"amazon":[2,11],"fighter":[2,11],"dwarf":[2,11]},"grab":{"amazon":[0,12],"fighter":[0,12],"dwarf":[0,12]}},
+    hitDepth: 12,
+    grabPhases: [12,20,20],
+    holdOffset: 16,
+    throwPower: 0,
   },
 
   // magic: Pots and spells.
@@ -109,6 +114,9 @@ export const tuning = {
     continues: 3,
     magicFinishMultiplier: 3,
     strength: {"perKill":10,"barBonus":{"3":200,"4":100,"5":0}},
+    lieFrames: 60,
+    getUpFrames: 20,
+    knockdownFlightStage7: 3,
   },
 
   // mode: Two players and the duel.
