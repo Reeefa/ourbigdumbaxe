@@ -3,11 +3,18 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-Started 2026-12-02 from the kit template (three in a row, kit 1.2.0). Name, save id `axe`, address axe.punatic.org (unlisted) set. Rules, turn routine, sessions and FEATURES list in place. No game code yet: waits for the owner's "go".
+2026-12-02: research's first pass is on main (all topics: `docs/research/`, `numbers.json`). `game/tuning.js` holds the original's numbers as the baseline (rule 1); `docs/TUNING.md` says where each came from. No game code yet; the game is still the template's three in a row.
 
 ## Sessions
-- research: starts now (spec from the ROM on Drive and public sources).
-- fight, art, ui: wait for the owner's go and research's first tables.
+- fight: starts now: pose list to art, then the core sim (movement, attacks, health, first stage).
+- ui: starts now: controls, screens tool, menus, HUD, sound list.
+- art: starts now: the look, the three heroes, then fight's poses.
+- research: second pass (enemy and boss timings, thief drops, duel line-ups, grades).
+
+## Spec points
+- The original has no separate down-stab on fallen enemies; the running-jump downward thrust fills that box (research's guess, to confirm).
+- Magic defaults to hold to choose the level, with a spend-all option.
+- 7 stages, plus a duel ladder of 15 rounds.
 
 ## Borrowed from other games
 | What | From | Date |
