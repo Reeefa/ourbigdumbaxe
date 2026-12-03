@@ -570,5 +570,108 @@
    "source": "ROM 000EEE",
    "confidence": "confirmed"
   }
+ },
+ "mount": {
+  "health": {
+   "value": {
+    "bars": 3,
+    "points": 6
+   },
+   "unit": "bars + points (8 per bar)",
+   "source": "ROM 0021A0, 00251A",
+   "confidence": "confirmed"
+  },
+  "power": {
+   "value": 8,
+   "unit": "points",
+   "source": "ROM frame data 0597A2, 05B24A",
+   "confidence": "confirmed"
+  },
+  "tailBeast": {
+   "value": {
+    "frames": 19,
+    "hitBox": [
+     -32,
+     32,
+     24,
+     26
+    ],
+    "turnsFirst": true
+   },
+   "unit": "frames, box behind = negative centre",
+   "source": "ROM 00681A",
+   "confidence": "confirmed"
+  },
+  "breathBeast": {
+   "value": {
+    "frames": 33,
+    "reach": [
+     76,
+     92,
+     108
+    ],
+    "halfHeight": 10
+   },
+   "unit": "frames, px",
+   "source": "ROM 006824",
+   "confidence": "confirmed"
+  },
+  "sweepBeast": {
+   "value": {
+    "frames": 26,
+    "hitBox": [
+     -52,
+     4,
+     24,
+     12
+    ],
+    "bothSides": true
+   },
+   "unit": "frames, px",
+   "source": "ROM 006846",
+   "confidence": "confirmed"
+  },
+  "mountFrames": {
+   "value": 20,
+   "unit": "frames",
+   "source": "ROM 0010B8",
+   "confidence": "confirmed"
+  },
+  "mountNeedsSameHeight": {
+   "value": true,
+   "unit": "",
+   "source": "ROM 001504",
+   "confidence": "confirmed"
+  },
+  "riderHitDamage": {
+   "value": 0,
+   "unit": "points (rider knocked off instead)",
+   "source": "ROM 00186A",
+   "confidence": "confirmed"
+  },
+  "idleWait": {
+   "value": 300,
+   "unit": "frames",
+   "source": "ROM 00692C",
+   "confidence": "confirmed"
+  },
+  "leaveAfterKnockoffs": {
+   "value": 3,
+   "unit": "knock-offs",
+   "source": "ROM 0066E2",
+   "confidence": "confirmed"
+  },
+  "runAwaySpeed": {
+   "value": 4.0,
+   "unit": "px/frame",
+   "source": "ROM 006708",
+   "confidence": "confirmed"
+  },
+  "riddenJumpLaunch": {
+   "value": 3.5,
+   "unit": "px/frame",
+   "source": "ROM 0068A0",
+   "confidence": "confirmed"
+  }
  }
 }
