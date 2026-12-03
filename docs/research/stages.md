@@ -46,12 +46,27 @@ Waves inside locks (beyond what the scroll list spawns):
 | 6 | locks 2 and 3: thief drops then 2 waves; lock 8: boss wave |
 | 7 | lock 1: the Overlord |
 
-## Thieves (confirmed, types `52–58`, `003836–0039A0`)
-- Thieves run across the screen: 1.25, 1.375 or 1.5 px/frame depending on type (half speed in a bonus scene, `FF3F20`).
-- Two thief types sit still (asleep) for **600 frames** (10 s), then run off; they also run once no enemies are left.
-- Hitting a thief makes it drop items. Items: **magic pot**, **meat**, **bread** (public Action Replay notes confirm
-  the item ids 0, 1, 2 at `+12` of the dropped actor). Which thief drops what, and how many: **to confirm**.
-- Thieves are in the scroll lists of stages 1 (5 thieves), 2 (3) and inside locks in stages 5 and 6.
+## Thieves and item carriers (confirmed unless marked)
+Items are **pots**, **meat** and **bread** (item ids 0, 1, 2 at `+12` of the dropped actor; public Action Replay notes agree).
+
+### During stages
+- The **small enemy of kind 4** (actor type `0A`, the "thrower") carries **2 pots** (`0020CC`, item id 0). Each time it
+  is **knocked down** it drops one (`005B04`, `005DA2`, drop code `005FF4`), until it has none.
+- Actor types `52–58` run across the screen (1.25, 1.375 or 1.5 px/frame; two of them sit asleep for 600 frames
+  first). They never test hits, so they cannot be struck: they are scenery runners (likely the thieves seen fleeing).
+
+### Camps between stages (`00B712`, table `07EDF4`)
+After stages 1–4 the heroes rest at a camp and thieves come for their sacks. Each thief carries set items:
+| After stage | Thieves | Items carried |
+| --- | --- | --- |
+| 1 | 2 | 1 pot; 1 pot |
+| 2 | 3 | 1 pot; 2 pots; 1 meat |
+| 3 | 3 | 2 pots; 1 meat; 1 bread |
+| 4 | 4 | 1 pot; 1 pot; 2 bread; 1 meat |
+- Hitting a camp thief makes it drop one item per hit (**likely**: confirmed for the in-stage carrier; the camp
+  thief's hit state checks its item count `006F02`). With nothing left it runs off at **2.5 px/frame**.
+- The camp ends when all thieves are gone or after **1500 frames** (25 s) (`00B7B4`).
+- No camp after stages 5 and 6.
 
 ## Pickups (confirmed, actor `28`, collect at `001964`)
 - A dropped item pops up (up 7 px/frame) and drifts 0.5 px/frame until it lands.
@@ -67,3 +82,5 @@ Waves inside locks (beyond what the scroll list spawns):
 4. Hero at full health (cap) picks up meat: bars stay, current bar refills.
 5. Fighter with 5 pots picks up a pot: stays 5.
 6. Easy difficulty: records marked "normal-and-hard" never spawn.
+7. A kind-4 enemy is knocked down twice: two pots drop; a third knockdown drops nothing.
+8. Camp after stage 2: three thieves carrying 1 pot, 2 pots and 1 meat.

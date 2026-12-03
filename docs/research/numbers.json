@@ -1319,6 +1319,56 @@
    "unit": "px/frame",
    "source": "ROM 002842",
    "confidence": "confirmed"
+  },
+  "carrierDrops": {
+   "value": {
+    "kind": "thrower (type 0A)",
+    "items": 2,
+    "item": "pot",
+    "when": "each knockdown"
+   },
+   "unit": "",
+   "source": "ROM 0020CC, 005FF4",
+   "confidence": "confirmed"
+  },
+  "camps": {
+   "value": {
+    "1": [
+     "pot",
+     "pot"
+    ],
+    "2": [
+     "pot",
+     "pot x2",
+     "meat"
+    ],
+    "3": [
+     "pot x2",
+     "meat",
+     "bread"
+    ],
+    "4": [
+     "pot",
+     "pot",
+     "bread x2",
+     "meat"
+    ]
+   },
+   "unit": "items per thief, camp after stage n",
+   "source": "ROM 07EDF4",
+   "confidence": "confirmed"
+  },
+  "campMaxFrames": {
+   "value": 1500,
+   "unit": "frames",
+   "source": "ROM 00B7B4",
+   "confidence": "confirmed"
+  },
+  "emptyThiefFlee": {
+   "value": 2.5,
+   "unit": "px/frame",
+   "source": "ROM 006F22",
+   "confidence": "confirmed"
   }
  },
  "boss": {
