@@ -1,0 +1,15 @@
+{
+  "_about": "The original's gameplay numbers. Each: value, unit, source (ROM address or public source), confidence (confirmed, likely, guess). Frames are at 60 per second. Hero ids: 0 amazon, 1 fighter, 2 dwarf (likely).",
+  "rom": { "crc32": "725E0A18", "sha1": "31f12a21af018cdf88b3f2170af5389b84fba7e7" },
+  "magic": {
+    "potCap": { "value": { "amazon": 8, "fighter": 5, "dwarf": 4 }, "unit": "pots", "source": "ROM 001A68", "confidence": "confirmed (hero mapping likely)" },
+    "duelStartPots": { "value": 1, "unit": "pots", "source": "ROM 00A46A", "confidence": "confirmed" }
+  },
+  "rules": {
+    "deathBlinkFrames": { "value": 125, "unit": "frames", "source": "ROM 001010 (25 steps x 5 frames)", "confidence": "confirmed" },
+    "respawnHealth": { "value": "lifeOption + 3", "unit": "bar units", "source": "ROM 001038", "confidence": "confirmed" },
+    "respawnInvincibleFrames": { "value": 120, "unit": "frames", "source": "ROM 00106C", "confidence": "confirmed" },
+    "livesOnContinue": { "value": 3, "unit": "lives", "source": "ROM 00A66E", "confidence": "confirmed" },
+    "startCredits": { "value": 3, "unit": "credits", "source": "ROM 00C526", "confidence": "confirmed" }
+  }
+}

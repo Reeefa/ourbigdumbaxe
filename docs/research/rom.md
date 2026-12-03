@@ -1,0 +1,108 @@
+# The original's ROM: identity and where things live
+
+Research notes only (rule 2: numbers and tables come into the game, nothing of the original's art, text or levels).
+The ROM itself is never committed. Source: the owner's Drive file `Golden Axe II (World).zip`
+(id `1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q`), read 2026-12-02.
+
+Confidence: **confirmed** = read from the ROM's code or matched by public cheat addresses;
+**likely** = strong reading, not yet cross-checked; **guess** = best guess.
+
+## Identity (confirmed)
+| Field | Value |
+| --- | --- |
+| File in zip | `Golden Axe II (World).md`, 524,288 bytes (4 Mbit), plain binary (not interleaved) |
+| CRC32 | `725E0A18` |
+| MD5 | `2cd3573172961fa52f622f14ccff4e1a` |
+| SHA-1 | `31f12a21af018cdf88b3f2170af5389b84fba7e7` |
+| Header | `SEGA MEGA DRIVE`, (C)SEGA 1991.OCT, serial `GM 00001122-00`, regions `JUE`, controls `J` |
+| Header checksum | `4C69`, matches the computed sum (good dump) |
+| Reset vector | SP `FF0766`, PC `072B80` |
+
+## Memory map of the ROM (confirmed by code density)
+| Range | What |
+| --- | --- |
+| `000000–00FFFF` | Game logic, with small data tables between routines (all the gameplay numbers so far are here) |
+| `010000–06FFFF` | Graphics and sprite data (not used by us) |
+| `070000–075FFF` | System block: reset entry at `072B80`, sound/start-up code |
+| `076000–07FFFF` | More data (graphics, sound) |
+
+Sprite pointer tables (e.g. `001D54`, 12 pointers into `04xxxx–05xxxx`) point at art; they matter only for animation frame counts.
+
+## RAM: the object slot (confirmed)
+Every actor (both heroes, every enemy, beasts) is a slot of **`0xA4` (164) bytes**. Slot 0 (player 1) starts at `FF07F4`,
+slot 1 (player 2) at `FF0898`, then enemies at `FF093C`, `FF09E0`, `FF0A84`, `FF0B28`, `FF0BCC`, `FF0C70`, `FF0D14`, …
+Public cheat addresses land exactly on these: P1 health `FF083E` = slot0+`4A`, P2 health `FF08E2` = slot1+`4A`,
+enemy health codes `FF0986/0A2A/0ACE/0B72/0C16` = slots 2–6 +`4A`.
+
+| Offset | Size | Meaning | Confidence |
+| --- | --- | --- | --- |
+| `+00` | b | object type | likely |
+| `+01`, `+03`, `+05` | b | flag bytes (bit 7 of `+01` = shown; bit 2 of `+05` = out of lives) | likely |
+| `+0A` | w | position (copied when grabbing; set to `0120` when a magic scene starts) | likely |
+| `+0E` | l | pointer to per-hero data (set from table `003DC0`) | likely |
+| `+12` | b | animation/pose id | likely |
+| `+16` | w | animation speed/step (from table at `001D44` by `+47`) | guess |
+| `+4A` | b | health (bar units) | confirmed |
+| `+4B` | b | invincibility timer after a hit | likely |
+| `+82` | b | state-entered flags (bit 1 = "first frame of this state") | likely |
+| `+83` | b | hero id (0, 1, 2) or 3 for "not a hero" | confirmed |
+| `+88` | b | death/respawn phase | confirmed |
+| `+89` | b | frame counter inside a phase | confirmed |
+| `+8A` | b | step counter (death blink) | confirmed |
+| `+8C` | b | lives | confirmed |
+| `+8E` | b | magic pots held | confirmed |
+| `+94` | w | respawn invincibility timer (frames) | confirmed |
+| `+99` | b | pots chosen to spend on this cast | confirmed |
+| `+9C` | b | death count | likely |
+
+## RAM: globals
+| Address | Meaning | Confidence |
+| --- | --- | --- |
+| `FF0770` | cheat/level-select flags (1 = 8 credits, 2 = level select) | confirmed (public codes) |
+| `FF078D` | "Life" option: health bar length setting; respawn health = this + 3 | confirmed |
+| `FF07C2–07C5` | sound request queue (4 slots; routine `00A49A`) | confirmed |
+| `FF07E6` | game mode (non-zero = duel) | likely |
+| `FF07E8` | credits | confirmed (public codes) |
+| `FF1FC2`, `FF1FCA` | player 1 / player 2 controller state | likely |
+| `FF2E4E` | magic-cast block (in progress flag, caster's hero id, pots spent, caster pointer) | confirmed |
+| `FF1FC5` | continue-screen timer | confirmed (public codes) |
+
+## Routines and tables found so far
+| ROM address | What | Confidence |
+| --- | --- | --- |
+| `000716` | look up a per-hero entry: word offset table indexed by hero id | confirmed |
+| `000AF6–000B46` | casting magic: copies hero id and pots chosen to `FF2E4E`, subtracts them from pots | confirmed |
+| `000F5E` | grabbed/thrown setup: per-hero pose table at `000FB0`, a 4×3 table of offsets at `000FB4` (by hero id × the other actor) | likely |
+| `000FE4` | death voice per hero id (4 bytes) | confirmed |
+| `000FE8–00108A` | losing a life and respawning (numbers below) | confirmed |
+| `001020/105E` | lives decrement (`subq #1,+8C`) | confirmed |
+| `001A68` | picking up a pot: cap per hero | confirmed |
+| `002236` | per-hero offset tables at `00227A` (heroes) and `002322` (type `18`) | likely |
+| `003D7C` | per-hero setup table at `003DC0`, 6 bytes each (pointer + byte) | confirmed |
+| `0050E0`, `001246`, `0050DE` | enemy "decide to attack" code (public "enemies don't fight back" codes patch here) | confirmed |
+| `00166A`, `001692` | hit test and damage (public "hit from anywhere" / "one-hit kills" patch here) | confirmed |
+| `001770–001774` | taking a hit (public invincibility codes patch here) | confirmed |
+| `0066E8–0066EA`, `006926` | beast riding: mount check, beast idle/run-away timer | confirmed |
+| `00186A` | thieves running when hit | confirmed |
+| `00A46A` | duel start: both players get 1 pot | confirmed |
+| `00A49A` | play a sound (queue) | confirmed |
+| `00A66E` | continue: lives given on continue (3) | confirmed |
+| `00C526` | credits at start (3) | confirmed |
+| `00C5B6` | level select check on the options screen | confirmed |
+| `00EDC8` | magic level up while holding the button (`addq #1`) | confirmed |
+
+## First numbers (also in `numbers.json`)
+- Pot cap: hero 0 holds up to **8**, hero 1 up to **5**, hero 2 up to **4** (code `001A68`). confirmed.
+  Hero ids to roles: 0 = amazon, 1 = fighter, 2 = dwarf is **likely** (matches public "max magic" codes); confirm when reading hero select.
+- Losing a life: death blink of 25 steps × 5 frames = **125 frames**; then lives − 1. confirmed.
+- Respawn: health = Life option + 3; **120 frames** (2 s at 60 Hz) of invincibility. confirmed.
+- Continue: **3** lives; start: **3** credits. confirmed.
+
+## Tools (in `docs/research/tools/`)
+- `m68k.py ROM START [N]`: small 68000 disassembler (common instructions).
+- `gg.py ROM CODE…`: decodes public Game Genie codes to ROM address and shows the original word, used to find routines fast.
+The ROM is kept outside the repo (a scratch folder); run the tools with `python3 -I`.
+
+## Public sources used
+- Game Genie and Action Replay code lists: almarsguides.com, Golden Axe II pages (Game Genie, Action Replay).
+- TCRF, Golden Axe II (Genesis): level select, Mega Play arcade timer (8 min per level).
