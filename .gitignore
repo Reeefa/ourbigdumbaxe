@@ -2,3 +2,4 @@ node_modules/
 .wrangler/
 # the offline single file (Build offline file.cmd); it's rebuilt from the code
 /*.html
+__pycache__/
