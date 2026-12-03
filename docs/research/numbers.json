@@ -1,15 +1,508 @@
 {
-  "_about": "The original's gameplay numbers. Each: value, unit, source (ROM address or public source), confidence (confirmed, likely, guess). Frames are at 60 per second. Hero ids: 0 amazon, 1 fighter, 2 dwarf (likely).",
-  "rom": { "crc32": "725E0A18", "sha1": "31f12a21af018cdf88b3f2170af5389b84fba7e7" },
-  "magic": {
-    "potCap": { "value": { "amazon": 8, "fighter": 5, "dwarf": 4 }, "unit": "pots", "source": "ROM 001A68", "confidence": "confirmed (hero mapping likely)" },
-    "duelStartPots": { "value": 1, "unit": "pots", "source": "ROM 00A46A", "confidence": "confirmed" }
+ "_about": "The original's gameplay numbers. Each: value, unit, source (ROM address or public source), confidence (confirmed, likely, guess). Frames are at 60 per second. Hero ids: 0 amazon, 1 fighter, 2 dwarf (likely). Speeds in px/frame (ROM stores 8.8 fixed point). Boxes: [centreX in front, centreY up, halfW, halfH] facing forward.",
+ "rom": {
+  "crc32": "725E0A18",
+  "sha1": "31f12a21af018cdf88b3f2170af5389b84fba7e7"
+ },
+ "magic": {
+  "potCap": {
+   "value": {
+    "amazon": 8,
+    "fighter": 5,
+    "dwarf": 4
+   },
+   "unit": "pots",
+   "source": "ROM 001A68",
+   "confidence": "confirmed (hero mapping likely)"
   },
-  "rules": {
-    "deathBlinkFrames": { "value": 125, "unit": "frames", "source": "ROM 001010 (25 steps x 5 frames)", "confidence": "confirmed" },
-    "respawnHealth": { "value": "lifeOption + 3", "unit": "bar units", "source": "ROM 001038", "confidence": "confirmed" },
-    "respawnInvincibleFrames": { "value": 120, "unit": "frames", "source": "ROM 00106C", "confidence": "confirmed" },
-    "livesOnContinue": { "value": 3, "unit": "lives", "source": "ROM 00A66E", "confidence": "confirmed" },
-    "startCredits": { "value": 3, "unit": "credits", "source": "ROM 00C526", "confidence": "confirmed" }
+  "duelStartPots": {
+   "value": 1,
+   "unit": "pots",
+   "source": "ROM 00A46A",
+   "confidence": "confirmed"
   }
+ },
+ "rules": {
+  "deathBlinkFrames": {
+   "value": 125,
+   "unit": "frames",
+   "source": "ROM 001010 (25 steps x 5 frames)",
+   "confidence": "confirmed"
+  },
+  "respawnHealth": {
+   "value": "lifeOption + 3",
+   "unit": "bar units",
+   "source": "ROM 001038",
+   "confidence": "confirmed"
+  },
+  "respawnInvincibleFrames": {
+   "value": 120,
+   "unit": "frames",
+   "source": "ROM 00106C",
+   "confidence": "confirmed"
+  },
+  "livesOnContinue": {
+   "value": 3,
+   "unit": "lives",
+   "source": "ROM 00A66E",
+   "confidence": "confirmed"
+  },
+  "startCredits": {
+   "value": 3,
+   "unit": "credits",
+   "source": "ROM 00C526",
+   "confidence": "confirmed"
+  },
+  "healthPointsPerBar": {
+   "value": {
+    "hero": 16,
+    "enemy": 8
+   },
+   "unit": "points",
+   "source": "ROM 009096",
+   "confidence": "confirmed"
+  },
+  "knockdownFlight": {
+   "value": {
+    "x": 2.0,
+    "up": 4.0
+   },
+   "unit": "px/frame",
+   "source": "ROM 000D1A",
+   "confidence": "confirmed"
+  },
+  "flinchFrames": {
+   "value": 12,
+   "unit": "frames",
+   "source": "ROM 072EC6",
+   "confidence": "confirmed"
+  }
+ },
+ "hero": {
+  "walkX": {
+   "value": 1.25,
+   "unit": "px/frame",
+   "source": "ROM 073004",
+   "confidence": "confirmed"
+  },
+  "walkDepth": {
+   "value": 0.75,
+   "unit": "px/frame",
+   "source": "ROM 073004",
+   "confidence": "confirmed"
+  },
+  "run": {
+   "value": {
+    "amazon": 4.0,
+    "fighter": 4.0,
+    "dwarf": 4.5
+   },
+   "unit": "px/frame",
+   "source": "ROM 00133C row 0",
+   "confidence": "confirmed"
+  },
+  "runTapWindow": {
+   "value": 20,
+   "unit": "frames",
+   "source": "ROM 000678",
+   "confidence": "confirmed"
+  },
+  "jumpLaunch": {
+   "value": {
+    "amazon": 6.0,
+    "fighter": 6.5,
+    "dwarf": 6.0
+   },
+   "unit": "px/frame",
+   "source": "ROM 00133C row 1",
+   "confidence": "confirmed"
+  },
+  "runJumpLaunch": {
+   "value": {
+    "amazon": 8.5,
+    "fighter": 8.0,
+    "dwarf": 8.0
+   },
+   "unit": "px/frame",
+   "source": "ROM 00133C row 2",
+   "confidence": "confirmed"
+  },
+  "airSteer": {
+   "value": 1.5,
+   "unit": "px/frame",
+   "source": "ROM 00133C row 3",
+   "confidence": "confirmed"
+  },
+  "gravity": {
+   "value": 0.25,
+   "unit": "px/frame^2",
+   "source": "ROM 001D04",
+   "confidence": "confirmed (same for jumps: likely)"
+  },
+  "maxFall": {
+   "value": 6.0,
+   "unit": "px/frame",
+   "source": "ROM 001D04",
+   "confidence": "confirmed"
+  },
+  "dashHop": {
+   "value": {
+    "amazon": 28,
+    "fighter": 10,
+    "dwarf": 10
+   },
+   "unit": "px",
+   "source": "ROM 00133C row 4",
+   "confidence": "confirmed"
+  },
+  "dashFrames": {
+   "value": 20,
+   "unit": "frames",
+   "source": "ROM 000BCC",
+   "confidence": "confirmed"
+  },
+  "dashBounce": {
+   "value": {
+    "up": 1.5,
+    "back": "runSpeed/4"
+   },
+   "unit": "px/frame",
+   "source": "ROM 000CB2",
+   "confidence": "confirmed"
+  },
+  "walkAnim": {
+   "value": {
+    "poses": 4,
+    "frames": 12
+   },
+   "unit": "frames",
+   "source": "ROM 072FD0",
+   "confidence": "confirmed"
+  },
+  "runAnimFrames": {
+   "value": {
+    "amazon": 7,
+    "fighter": 8,
+    "dwarf": 4
+   },
+   "unit": "frames per pose",
+   "source": "ROM 072F22",
+   "confidence": "confirmed"
+  }
+ },
+ "move": {
+  "rangeClose": {
+   "value": 22,
+   "unit": "px",
+   "source": "ROM 001282",
+   "confidence": "confirmed"
+  },
+  "rangeReach": {
+   "value": 42,
+   "unit": "px",
+   "source": "ROM 001282",
+   "confidence": "confirmed"
+  },
+  "grabDepth": {
+   "value": 8,
+   "unit": "px",
+   "source": "ROM 0008DE",
+   "confidence": "confirmed"
+  },
+  "comboWindow": {
+   "value": 60,
+   "unit": "frames",
+   "source": "ROM 001258",
+   "confidence": "confirmed"
+  },
+  "comboHitsBeforeFinisher": {
+   "value": 3,
+   "unit": "hits",
+   "source": "ROM 000916",
+   "confidence": "confirmed"
+  },
+  "finisherIfTargetPointsBelow": {
+   "value": 3,
+   "unit": "points",
+   "source": "ROM 00090E",
+   "confidence": "confirmed"
+  },
+  "chainFromStep": {
+   "value": 4,
+   "unit": "animation step (5th)",
+   "source": "ROM 00095A",
+   "confidence": "confirmed"
+  },
+  "moves": {
+   "value": {
+    "slash": {
+     "frames": {
+      "amazon": 19,
+      "fighter": 19,
+      "dwarf": 19
+     },
+     "box": {
+      "amazon": [
+       22,
+       40,
+       18,
+       24
+      ],
+      "fighter": [
+       28,
+       40,
+       20,
+       24
+      ],
+      "dwarf": [
+       32,
+       20,
+       20,
+       20
+      ]
+     },
+     "power": 2,
+     "type": 1
+    },
+    "jab": {
+     "frames": {
+      "amazon": 8,
+      "fighter": 11,
+      "dwarf": 16
+     },
+     "box": {
+      "amazon": [
+       28,
+       36,
+       20,
+       36
+      ],
+      "fighter": [
+       36,
+       40,
+       20,
+       24
+      ],
+      "dwarf": [
+       34,
+       20,
+       24,
+       12
+      ]
+     },
+     "power": 2,
+     "type": 1
+    },
+    "comboHit": {
+     "frames": {
+      "amazon": 16,
+      "fighter": 16,
+      "dwarf": 16
+     },
+     "box": {
+      "amazon": [
+       12,
+       48,
+       16,
+       16
+      ],
+      "fighter": [
+       24,
+       52,
+       16,
+       20
+      ],
+      "dwarf": [
+       30,
+       36,
+       16,
+       10
+      ]
+     },
+     "power": 2,
+     "type": 3
+    },
+    "finisher": {
+     "frames": {
+      "amazon": 23,
+      "fighter": 23,
+      "dwarf": 23
+     },
+     "box": {
+      "amazon": [
+       7,
+       36,
+       24,
+       8
+      ],
+      "fighter": [
+       28,
+       40,
+       28,
+       8
+      ],
+      "dwarf": [
+       32,
+       40,
+       22,
+       10
+      ]
+     },
+     "power": 4,
+     "type": 4
+    },
+    "heavySwing": {
+     "frames": {
+      "amazon": 15,
+      "fighter": 15,
+      "dwarf": 15
+     },
+     "box": {
+      "amazon": [
+       32,
+       30,
+       24,
+       8
+      ],
+      "fighter": [
+       24,
+       36,
+       28,
+       8
+      ],
+      "dwarf": [
+       36,
+       28,
+       24,
+       12
+      ]
+     },
+     "power": {
+      "amazon": 4,
+      "fighter": 2,
+      "dwarf": 4
+     },
+     "type": 4
+    },
+    "grab": {
+     "frames": {
+      "amazon": 52,
+      "fighter": 52,
+      "dwarf": 52
+     },
+     "box": {
+      "amazon": [
+       16,
+       20,
+       20,
+       24
+      ],
+      "fighter": [
+       16,
+       20,
+       30,
+       24
+      ],
+      "dwarf": [
+       20,
+       20,
+       24,
+       24
+      ]
+     },
+     "power": 4,
+     "type": 5
+    },
+    "jumpAttack": {
+     "box": {
+      "amazon": [
+       20,
+       40,
+       24,
+       32
+      ],
+      "fighter": [
+       28,
+       36,
+       24,
+       32
+      ],
+      "dwarf": [
+       28,
+       32,
+       24,
+       36
+      ]
+     },
+     "power": 6,
+     "type": 4
+    },
+    "dashAttack": {
+     "box": {
+      "amazon": [
+       30,
+       16,
+       12,
+       8
+      ],
+      "fighter": [
+       20,
+       24,
+       8,
+       24
+      ],
+      "dwarf": [
+       28,
+       20,
+       10,
+       18
+      ]
+     },
+     "power": 4,
+     "type": 4
+    },
+    "dashJumpThrust": {
+     "box": {
+      "amazon": [
+       8,
+       16,
+       8,
+       20
+      ],
+      "fighter": [
+       12,
+       16,
+       6,
+       16
+      ],
+      "dwarf": [
+       8,
+       12,
+       12,
+       18
+      ]
+     },
+     "power": 12,
+     "type": 4
+    },
+    "backAttack": {
+     "power": 6,
+     "type": 4,
+     "note": "amazon: leap, hits front and behind; fighter: spin then short jump; dwarf: behind then front"
+    }
+   },
+   "unit": "see heroes.md",
+   "source": "ROM scripts 072F46, frame data 05689A/0573FA/057F32",
+   "confidence": "confirmed"
+  },
+  "throwFlight": {
+   "value": {
+    "x": 3.25,
+    "up": 4.0
+   },
+   "unit": "px/frame",
+   "source": "ROM 000EEE",
+   "confidence": "confirmed"
+  }
+ }
 }

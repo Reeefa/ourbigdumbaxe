@@ -41,9 +41,19 @@ enemy health codes `FF0986/0A2A/0ACE/0B72/0C16` = slots 2–6 +`4A`.
 | `+0A` | w | position (copied when grabbing; set to `0120` when a magic scene starts) | likely |
 | `+0E` | l | pointer to per-hero data (set from table `003DC0`) | likely |
 | `+12` | b | animation/pose id | likely |
+| `+08`, `+0A`, `+0C` | w | x, depth, height (whole pixels; fractions in `+2A–2C`) | confirmed |
 | `+16` | w | animation speed/step (from table at `001D44` by `+47`) | guess |
+| `+18`, `+1E`, `+24` | w | speed: sideways, depth, up (8.8 fixed point px/frame) | confirmed |
+| `+26`, `+28` | w | vertical acceleration (gravity −0.25) and fastest fall | confirmed |
+| `+02` low 3 bits | b | attack type of the current pose (0 none, 1 hit, 3 combo hit, 4 knockdown, 5 grab) | confirmed |
+| `+4C` | b | reaction to the last hit taken | confirmed |
+| `+4E`, `+4F` | b | frames since last hit landed (combo window 60), hit counter | confirmed |
+| `+50` | b | power of the current pose | confirmed |
+| `+5A`, `+5B`, `+5C` | b, b, l | animation step, frames left in step, script pointer | confirmed |
+| `+60` | l | last actor hit | confirmed |
+| `+85` | b | hero state (1 attack, 2 jump, 3 back attack, 4 magic, 8 run, 9 jump attack, 10 dash attack, 11 hit, 14 grab, 15 thrown) | confirmed |
 | `+4A` | b | health (bar units) | confirmed |
-| `+4B` | b | invincibility timer after a hit | likely |
+| `+4B` | b | points left in the current health bar (16 per bar for heroes, 8 for enemies) | confirmed |
 | `+82` | b | state-entered flags (bit 1 = "first frame of this state") | likely |
 | `+83` | b | hero id (0, 1, 2) or 3 for "not a hero" | confirmed |
 | `+88` | b | death/respawn phase | confirmed |
@@ -72,6 +82,16 @@ enemy health codes `FF0986/0A2A/0ACE/0B72/0C16` = slots 2–6 +`4A`.
 | --- | --- | --- |
 | `000716` | look up a per-hero entry: word offset table indexed by hero id | confirmed |
 | `000AF6–000B46` | casting magic: copies hero id and pots chosen to `FF2E4E`, subtracts them from pots | confirmed |
+| `00049C` | copies the pad into `FF0408` for the hero updating (held, pressed) | confirmed |
+| `000800`, tables `000820` / `00084A` | hero state jump table (on foot / riding) | confirmed |
+| `00068A` | walking: per-hero walk table `072FFE` (by pad direction) | confirmed |
+| `000726` | animation script stepper: (pose, frames) pairs, `FF` ends | confirmed |
+| `001282` | sideways range check used to pick attacks (22 / 42 px) | confirmed |
+| `00133C` | per-hero speeds: run, jump, running jump, air steer, dash hop | confirmed |
+| `0015E2–0018AC` | hit test between body and hit boxes, then damage | confirmed |
+| `004768` | per-pose frame data: body box, attack type, hit box, power, knockdown flag | confirmed |
+| `009096` | damage: bars and points | confirmed |
+| `00E236` | pad read: P1 held `FF0772` pressed `FF0773`, P2 `FF0778` / `FF0779` | confirmed |
 | `000F5E` | grabbed/thrown setup: per-hero pose table at `000FB0`, a 4×3 table of offsets at `000FB4` (by hero id × the other actor) | likely |
 | `000FE4` | death voice per hero id (4 bytes) | confirmed |
 | `000FE8–00108A` | losing a life and respawning (numbers below) | confirmed |
@@ -100,6 +120,7 @@ enemy health codes `FF0986/0A2A/0ACE/0B72/0C16` = slots 2–6 +`4A`.
 
 ## Tools (in `docs/research/tools/`)
 - `m68k.py ROM START [N]`: small 68000 disassembler (common instructions).
+- `anim.py ROM TABLE [N]`: dumps animation scripts. `frames.py ROM TABLE POSE…`: dumps per-pose boxes and power.
 - `gg.py ROM CODE…`: decodes public Game Genie codes to ROM address and shows the original word, used to find routines fast.
 The ROM is kept outside the repo (a scratch folder); run the tools with `python3 -I`.
 
