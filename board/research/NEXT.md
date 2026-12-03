@@ -7,5 +7,5 @@ Starts now. Brief: docs/SESSIONS.md §2. ROM: Drive file id 1Zw58A2hKMeCasPwfLzx
 - [x] Enemies: each type's health, damage, patterns (`enemies.md`).
 - [x] Bosses (`bosses.md`).
 - [x] Stages: order, screen locks, waves, thieves and pickups (`stages.md`).
-- [ ] Lives, health bars, continues, scoring, difficulty (`rules.md`).
+- [x] Lives, health bars, continues, scoring, difficulty (`rules.md`).
 - [ ] Two players together and the duel mode (`modes.md`).
