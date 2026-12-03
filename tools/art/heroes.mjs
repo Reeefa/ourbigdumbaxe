@@ -16,7 +16,7 @@ const SKIN = { skin: "#f0b48c", skinS: "#c27e5e", skinL: "#ffd2b0" };
 const HEROES = {
   mike: {
     role: "fighter", colors: {
-      ...SKIN, line: "#1c1018",
+      ...SKIN, skinD: "=bootS", line: "#1c1018",
       cap: "#efe8d8", capS: "#b8ad98", logo: "=bootS",
       beard: "#c08a62", beardS: "#8e5e44",
       glass: "=line",
@@ -28,7 +28,7 @@ const HEROES = {
   },
   joe: {
     role: "amazon", colors: {
-      ...SKIN, line: "#1c1018",
+      ...SKIN, skinD: "=bootS", line: "#1c1018",
       hair: "#8c7a68", hairS: "#5e5044",
       beard: "#a8988a", beardS: "=hairS",
       eye: "=cape",
@@ -41,7 +41,7 @@ const HEROES = {
   },
   cretched: {
     role: "dwarf", colors: {
-      ...SKIN, line: "#1c1018",
+      ...SKIN, skinD: "=boot", line: "#1c1018",
       helm: "#9aa6b4", helmS: "#5c6676",
       horn: "#e8dcc0", hornS: "=beardL",
       beard: "#8a7462", beardS: "#5a4a3e", beardL: "#b8a490",
@@ -77,7 +77,9 @@ function draw(id, pose) {
   const idx = (n) => names.indexOf(real(n)) + 1;
   const px = new Pix(W, H);
   const P = (m, n, s = n + "S", l = n + "L") => px.paint(m, idx(n), C[s] ? idx(s) : idx(n), C[l] ? idx(l) : idx(n));
-  const sword = (gx, gy, a, len, w) => swordAt(px, idx, gx, gy, a, len, w);
+  const sword = (gx, gy, a, len, w, shine) => swordAt(px, idx, gx, gy, a, len, w, shine);
+  const near = (m, n = "skin") => px.paint(m, idx(n), idx(n + "S"), C[n + "L"] ? idx(n + "L") : idx(n), idx("skinS"));
+  const far = (m) => px.paint(m, idx("skinS"), idx("skinD"), idx("skin"));
 
   const lift = -pose.bob; // screen y grows down
   const hipX = FOOT.x, hipY = b.hipY + lift;
@@ -98,14 +100,22 @@ function draw(id, pose) {
     const ay = lifted ? Math.min(L.ay, groundY - 3) : groundY;
     const thigh = limb(hipX + ox, hipY, L.kx, L.ky, b.limbW, b.limbW - 0.5);
     const shin = limb(L.kx, L.ky, L.ax, ay, b.limbW - 0.5, b.limbW - 1);
-    P(thigh, "skin"); P(shin, "skin");
+    if (dark) { far(thigh); far(shin); } else { near(thigh); near(shin); }
+    // knee cap and the front of the shin catch the light
+    px.set(L.kx + 1, L.ky, idx(dark ? "skin" : "skinL"));
+    px.set(L.kx + 1, L.ky + 1, idx("skinS"));
     // boot: shaft + foot, toe forward, fur cuff on top
     const bx = L.ax, by = ay;
     const boot = rect(Math.round(bx - b.limbW / 2), Math.round(by - 2), Math.round(b.limbW) + 1, bootH - 1);
     rect(Math.round(bx - b.limbW / 2), Math.round(by + bootH - 4), Math.round(b.limbW) + 4, 3, boot);
     P(boot, "boot");
-    if (C.fur) P(rect(Math.round(bx - b.limbW / 2) - 1, Math.round(by - 3), Math.round(b.limbW) + 2, 2), "fur");
-    if (dark) shadeAll(boot, idx("bootS"));
+    // strap across the shaft, a sole, a lit toe
+    const x0 = Math.round(bx - b.limbW / 2), sw = Math.round(b.limbW) + 1;
+    for (let x = x0; x < x0 + sw; x++) px.set(x, Math.round(by) + 1, idx("bootS"));
+    for (let x = x0; x < x0 + sw + 3; x++) px.set(x, FOOT.y, idx("bootS"));
+    px.set(x0 + sw + 1, FOOT.y - 2, idx(C.fur ? "fur" : "steel"));
+    if (C.fur) P(rect(x0 - 1, Math.round(by - 3), sw + 1, 2), "fur");
+    if (dark && real("bootS") !== "line") shadeAll(boot, idx("bootS"));
   };
   const shadeAll = (m, c) => { for (const k of m) { const [x, y] = k.split(",").map(Number); px.set(x, y, c); } };
 
@@ -118,18 +128,24 @@ function draw(id, pose) {
     const hx = ex + Math.sin(fa * D) * b.arm[1], hy = ey + Math.cos(fa * D) * b.arm[1];
     return { ex, ey, hx, hy };
   };
-  const drawArm = (A, sh) => {
-    P(limb(sh.x, sh.y, A.ex, A.ey, b.armW + 0.5, b.armW), "skin");
-    P(limb(A.ex, A.ey, A.hx, A.hy, b.armW, b.armW - 0.4), "skin");
-    P(ellipse(A.hx, A.hy, 1.6, 1.6), "skin");
+  const drawArm = (A, sh, isFar) => {
+    const paint = isFar ? far : near;
+    const upper = limb(sh.x, sh.y, A.ex, A.ey, b.armW + 0.5, b.armW);
+    ellipse((sh.x + A.ex) / 2 + 0.8, (sh.y + A.ey) / 2, b.armW / 2 + 0.3, b.armW / 2 + 0.6, upper); // biceps
+    paint(upper);
+    paint(limb(A.ex, A.ey, A.hx, A.hy, b.armW, b.armW - 0.4));
+    const fist = ellipse(A.hx, A.hy, 1.8, 1.6);
+    paint(fist);
+    px.set(A.hx + 1, A.hy - 1, idx(isFar ? "skin" : "skinL"));
   };
 
   // far arm (behind): hangs back, a little darker
   const farA = arm(farSh, pose.arm.far, id === "cretched" ? 70 : 10);
-  if (id !== "cretched") { drawArm(farA, farSh); }
+  if (id !== "cretched") { drawArm(farA, farSh, true); }
 
   // Joe's cape hangs behind
   if (id === "joe") P(poly([[farSh.x - 1, shoulderY - 2], [hipX + 1, shoulderY - 2], [hipX - 3, hipY + 3], [farSh.x - 6 - pose.bob, hipY + 1]]), "cape");
+  if (id === "joe") for (let y = shoulderY + 2; y < hipY; y += 1) { px.set(farSh.x - 2 - Math.round((y - shoulderY) * 0.25), y, idx("capeS")); if (y > shoulderY + 6) px.set(hipX - 2 - Math.round((y - shoulderY) * 0.15), y, idx("capeS")); }
 
   drawLeg("far", -2, true);
   drawLeg("near", 1, false);
@@ -141,7 +157,10 @@ function draw(id, pose) {
     [hipX + half, chestY + 7], [hipX + b.waist / 2, hipY], [hipX - b.waist / 2 - 1, hipY], [hipX - half, chestY + 8],
   ]);
   P(torso, "skin");
-  P(ellipse(nearSh.x + 1, nearSh.y + 1, 2.5, 2.5), "skin");
+  P(ellipse(nearSh.x + 1, nearSh.y + 1, 2.6, 2.6), "skin");
+  for (let x = hipX - 2; x <= hipX + 1; x++) px.set(x, chestY + 1, idx("skinS")); // collarbone
+  px.set(hipX + 3, chestY + 3, idx("skinL")); px.set(hipX + 4, chestY + 3, idx("skinL")); px.set(hipX - 2, chestY + 3, idx("skinL"));
+  if (id !== "cretched") px.set(hipX + 3, hipY - 3, idx("skinD")); // navel
   const pecY = chestY + (id === "cretched" ? 5 : 6);
   for (let x = hipX - 3; x <= hipX + half - 1; x++) px.set(x, pecY + (x > hipX + 1 ? 0 : 1), idx("skinS"));
   if (id !== "cretched") for (let y = pecY + 3; y < hipY - 3; y += 2) { px.set(hipX + 2, y, idx("skinS")); px.set(hipX + 4, y + 1, idx("skinS")); }
@@ -149,8 +168,10 @@ function draw(id, pose) {
 
   // trunks / short pants
   const pants = poly([[hipX - b.waist / 2 - 2, hipY - 2], [hipX + b.waist / 2 + 1, hipY - 2], [hipX + b.waist / 2 + 2, hipY + 2], [hipX + 1, hipY + 3], [hipX - b.waist / 2 - 2, hipY + 3]]);
-  if (id === "cretched") rect(hipX - b.waist / 2 - 2, hipY + 4, b.waist + 4, 3, pants);
+  if (id === "cretched") { pants.clear(); poly([[hipX - b.waist / 2 - 2, hipY - 2], [hipX + b.waist / 2 + 1, hipY - 2], [hipX + b.waist / 2 + 2, hipY + 7], [hipX + 1, hipY + 7], [hipX, hipY + 4], [hipX - 1, hipY + 7], [hipX - b.waist / 2 - 2, hipY + 7]], pants); }
   P(pants, "pants");
+  if (id !== "cretched") for (let x = hipX - b.waist / 2 - 1; x <= hipX + b.waist / 2; x++) px.set(x, hipY - 1, idx("pantsS"));
+  px.set(hipX + 1, hipY + 1, idx("pantsS")); px.set(hipX, hipY + 2, idx("pantsS"));
 
   if (id === "mike") { // leather strap over the shoulder and a belt
     P(limb(farSh.x + 1, chestY + 1, hipX + 5, hipY - 3, 2), "boot");
@@ -174,7 +195,7 @@ function draw(id, pose) {
   const hcx = hipX + 3, hcy = chestY - b.neck - ry - (id === "cretched" ? 0 : 1);
   P(rect(hcx - 3, chestY - b.neck - 2, 5, b.neck + 3), "skin");
   const head = ellipse(hcx, hcy, rx, ry);
-  P(head, "skin");
+  px.paint(head, idx("skin"), idx("skinS"), idx("skinL"), idx("skinS"));
   const S = (x, y, n) => px.set(hcx + x, hcy + y, idx(n));
   const row = (x1, x2, y, n) => { for (let x = x1; x <= x2; x++) S(x, y, n); };
   // ear, nose
@@ -182,8 +203,9 @@ function draw(id, pose) {
   S(6, 0, "skin"); S(6, 1, "skinS"); S(5, 2, "skinS");
   if (id === "mike") {
     // stubble beard: sideburn, jaw, chin, moustache
-    row(-1, 0, 1, "beardS"); row(-1, 5, 3, "beard"); row(0, 4, 4, "beard"); row(1, 3, 5, "beardS");
-    row(3, 5, 2, "beard"); S(4, 3, "skinS"); S(5, 3, "beard"); S(-1, 2, "beardS"); S(0, 2, "beard");
+    row(-1, 0, 1, "beardS"); row(-1, 0, 2, "beardS"); row(1, 2, 2, "beard"); row(3, 6, 2, "beard");
+    row(-1, 6, 3, "beard"); row(-1, 5, 4, "beard"); row(0, 4, 5, "beardS"); row(1, 3, 6, "beardS");
+    S(4, 3, "skinD"); S(5, 3, "skinD"); S(2, 1, "skinL"); S(1, 4, "beardS"); S(3, 4, "beardS");
     // black rectangular glasses: frame round a lens on each side, arm back to the ear
     row(-1, 5, -1, "glass"); S(1, 0, "glass"); S(4, 0, "glass"); S(5, 0, "glass"); S(2, 0, "skinL"); S(3, 0, "line"); S(6, -1, "glass");
     // white trucker cap: crown, dark patch on the front panel, curved brim forward
@@ -201,17 +223,20 @@ function draw(id, pose) {
     rect(hcx - rx, hcy - 2, 3, 4, hair);
     for (const k of [...hair]) { const [x, y] = k.split(",").map(Number); if (x > hcx + 2 && y > hcy - 5) hair.delete(k); }
     P(hair, "hair");
+    for (const [x, y] of [[-3, -3], [-1, -4], [1, -5], [-4, -1], [0, -3], [-2, -2]]) S(x, y, "hairS");
+    S(-1, 1, "hairS"); S(-1, 0, "hair");
     // brow, light blue-green eye, nose
     row(3, 5, -2, "hairS"); S(3, -1, "skinL"); S(4, -1, "eye"); S(5, -1, "line"); S(4, 0, "skinS");
     // short grey beard and moustache
-    row(3, 5, 2, "beard"); S(4, 3, "skinS"); S(5, 3, "beard"); row(0, 4, 4, "beard"); row(1, 3, 5, "beardS"); S(-1, 2, "beardS"); S(-1, 3, "beardS");
+    row(3, 6, 2, "beard"); S(4, 3, "skinD"); S(5, 3, "beard"); row(0, 5, 4, "beard"); row(1, 4, 5, "beardS"); row(2, 3, 6, "beardS"); S(-1, 2, "beardS"); S(-1, 3, "beardS"); S(0, 3, "beard"); S(3, 1, "skinL");
   }
   if (id === "cretched") {
-    // full bushy beard down over the chest
-    const beard = ellipse(hcx + 1.5, hcy + 7, 5, 6);
-    for (const k of [...beard]) if (+k.split(",")[1] < hcy + 2) beard.delete(k);
-    P(beard, "beard", "beardS", "beardL");
-    row(-1, 0, 1, "beardS"); row(2, 6, 2, "beard"); S(4, 3, "beardS"); S(6, 2, "beard"); S(3, 4, "beardS"); S(2, 7, "beardS"); S(4, 8, "beardS");
+    // short, full, trimmed beard hugging the jaw, joined to the moustache (as in his photo)
+    const B = [[-1, 1, 0], [-1, 2, 1], [-1, 3, 6], [-1, 4, 6], [0, 5, 6], [0, 6, 5], [1, 7, 4]];
+    for (const [x1, y, x2] of B) row(x1, x2, y, "beard");
+    row(3, 6, 2, "beard"); S(4, 3, "skinD"); S(5, 3, "skinD"); // moustache, mouth
+    row(1, 4, 7, "beardS"); row(0, 5, 6, "beardS"); S(-1, 4, "beardS"); S(-1, 3, "beardS");
+    S(6, 2, "beardL"); S(6, 4, "beardL"); S(5, 5, "beardL"); S(2, 4, "beardL"); S(0, 3, "beardL"); S(2, 1, "skinL");
     // thin glasses
     row(-1, 5, 0, "glass"); S(1, 1, "glass"); S(5, 1, "glass"); S(3, 1, "line"); S(4, 1, "skinL");
     // horned helmet: dome, rim, horns curving up and out
@@ -227,7 +252,7 @@ function draw(id, pose) {
   // near arm + weapon
   if (id === "mike") {
     const A = arm(nearSh, 28 + pose.arm.near, 60);
-    sword(A.hx, A.hy, 58, 18, 3);
+    sword(A.hx, A.hy, 58, 18, 3, idx("cap"));
     drawArm(A, nearSh);
   }
   if (id === "joe") {
@@ -245,7 +270,10 @@ function draw(id, pose) {
     // double blade
     P(poly([[tx - 1, ty - 3], [tx + 5, ty - 7], [tx + 7, ty - 2], [tx + 6, ty + 4], [tx + 1, ty + 3]]), "steel");
     P(poly([[tx - 1, ty - 3], [tx - 5, ty - 4], [tx - 6, ty + 1], [tx - 4, ty + 4], [tx, ty + 2]]), "steel");
-    drawArm(farA, farSh);
+    for (let i = -1; i <= 3; i++) px.set(tx + 7 - (i < 0 ? 1 : 0), ty + i, idx("horn"));
+    for (let i = -3; i <= 1; i++) px.set(tx - 6, ty + i, idx("horn"));
+    px.set(tx, ty - 1, idx("helmS")); px.set(tx, ty, idx("helmS"));
+    drawArm(farA, farSh, true);
     drawArm(A, nearSh);
   }
 
@@ -253,10 +281,11 @@ function draw(id, pose) {
   return { px, names };
 }
 
-function swordAt(px, idx, gx, gy, angleDeg, len, w) {
+function swordAt(px, idx, gx, gy, angleDeg, len, w, shine) {
   const a = angleDeg * D, dx = Math.sin(a), dy = -Math.cos(a);
   const blade = limb(gx + dx * 2, gy + dy * 2, gx + dx * len, gy + dy * len, w, Math.max(1, w - 1));
   px.paint(blade, idx("steel"), idx("steelS"), idx("steel"));
+  if (shine) for (let t = 5; t < len - 3; t++) px.set(gx + dx * t + 0.4, gy + dy * t - 0.4, shine);
   // crossguard and pommel
   const nx = -dy, ny = dx;
   px.paint(limb(gx + dx * 2 + nx * 3, gy + dy * 2 + ny * 3, gx + dx * 2 - nx * 3, gy + dy * 2 - ny * 3, 1.6), idx("boot"), idx("bootS"), idx("boot"));

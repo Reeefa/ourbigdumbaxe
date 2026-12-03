@@ -13,7 +13,11 @@ Our own pictures only (rule 2): nothing traced or copied from the original. Deve
   The game flips for left (`game/art/sprites.js`, `drawHero`).
 - **Outline**: 1 px, dark plum `#1c1018`, all the way round.
 - **Light** from the upper front: each part is shaded on its back and bottom edge, lit on its front
-  and top edge.
+  and top edge. Far limbs are a step darker than near ones.
+- **Inner lines**: where a near limb lies over the body its edge takes the skin shade, so arms and
+  legs still read in front of the chest (`paint(..., sep)` in `tools/art/pix.mjs`).
+- **Detail**: knee caps, biceps, knuckle light, collarbone, boot straps and soles, blade shine,
+  hair texture, cape folds.
 - **Colours**: at most 15 per character plus clear, like one 16-colour line. Shared skin ramp
   `#f0b48c` / `#c27e5e` / `#ffd2b0`. Near-identical colours share a slot rather than adding one.
 - Data the game reads: `game/art/heroes.js` (palette + rows of palette letters). Never edit it by
@@ -27,7 +31,7 @@ Drawn from the owner's headshots of three real people, in barbarian clothes like
 | --- | --- | --- | --- |
 | **Mike** | fighter | Balanced | White trucker cap with a dark patch, black rectangular glasses, short stubble beard. Blue tiny pants, brown boots with pale cuffs, shoulder strap and belt, broadsword. |
 | **Joe** | amazon | Strong magic | Short greying crop, pale blue-green eyes, short grey beard, **no glasses**. Red tiny pants, boots, short teal cape, slim sword. |
-| **Cretched** | dwarf | Strong attacks | Bald under a horned helmet, thin glasses, full grey-brown beard. Green sash shoulder to hip, brown short pants, dark boots, double-bladed axe. |
+| **Cretched** | dwarf | Strong attacks | Bald under a horned helmet, thin glasses, short trimmed grey-brown beard close to the jaw (owner, 2026-12-02: like his real beard). Green sash shoulder to hip, brown short pants, dark boots, double-bladed axe. |
 
 ## Drawn so far
 | Picture | Frames | File |

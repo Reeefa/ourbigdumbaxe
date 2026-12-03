@@ -9,15 +9,21 @@ export class Pix {
   set(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.p[y * this.w + x] = c; }
   // Paint a mask with shading: back/bottom edge = shade, front/top edge = light, inside = base.
   // Light comes from the upper front (sprites face right).
-  paint(mask, base, shade = base, light = base) {
+  // sep: an inner line colour where this part's edge lies over something already drawn, so a limb
+  // in front of the body still reads (the outer outline only goes round the whole sprite).
+  paint(mask, base, shade = base, light = base, sep = 0) {
+    const out = [];
     for (const k of mask) {
       const [x, y] = k.split(",").map(Number);
       const has = (dx, dy) => mask.has(`${x + dx},${y + dy}`);
       let c = base;
       if (!has(-1, 0) || !has(0, 1)) c = shade;
       else if (!has(1, 0) || !has(0, -1)) c = light;
-      this.set(x, y, c);
+      if (sep) for (const [dx, dy] of [[-1, 0], [0, 1], [0, -1]])
+        if (!has(dx, dy) && this.get(x + dx, y + dy)) { c = sep; break; }
+      out.push([x, y, c]);
     }
+    for (const [x, y, c] of out) this.set(x, y, c);
   }
   // Clear-edged outline round everything drawn, in colour c (only on empty pixels).
   outline(c) {
