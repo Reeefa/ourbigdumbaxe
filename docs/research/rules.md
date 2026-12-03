@@ -36,11 +36,14 @@ Damage, speeds and timings do not change with difficulty (no other use of the se
   Each player keeps their own points (whoever beat the enemy).
 - At the end of each stage the stage points go into the player's total, and the lives lost that stage go into a death count.
 - The final score is a **strength** rating: total points × 10 ÷ deaths (at least 1), plus **200** if Life was 3 bars,
-  **100** if 4, nothing if 5. The guide lists grades from F (under 40) to SA (100 or more): grade thresholds **to confirm** in the ROM.
+  **100** if 4, nothing if 5. It is kept ×10 and shown with one decimal (500 shows as 50.0).
+- **Grades** (confirmed, thresholds `00AB60`): 8 grades, from the top: strength ≥ 100.0, ≥ 90.0, ≥ 80.0, ≥ 70.0,
+  ≥ 60.0, ≥ 50.0, ≥ 40.0, below 40.0. The guide names the top grade SA and the bottom F; the names in between
+  are ours to choose (the original's letters for those rows: **to confirm**).
 
 ## Test cases
 1. Life option 4: a hero starts with 4 bars of 16 points and 3 lives.
 2. Hero with 2 lives dies: 1 life, respawns with 4 bars, invincible 120 frames.
 3. Stage 3: a giant beaten by a slash scores 4 × 2 = 8; by magic 24.
-4. Total 60 points, 2 deaths, Life 3 bars: strength 60 × 10 ÷ 2 + 200 = 500.
+4. Total 60 points, 2 deaths, Life 3 bars: strength 60 × 10 ÷ 2 + 200 = 500, shown 50.0, 6th grade from the top.
 5. Easy: a hulk of variant 0 has 6 bars.

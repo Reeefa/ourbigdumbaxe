@@ -186,6 +186,20 @@
    "unit": "",
    "source": "ROM 00ABDE",
    "confidence": "confirmed"
+  },
+  "gradeThresholds": {
+   "value": [
+    1000,
+    900,
+    800,
+    700,
+    600,
+    500,
+    400
+   ],
+   "unit": "strength x10 (shown /10); 8 grades, top first",
+   "source": "ROM 00AB60",
+   "confidence": "confirmed"
   }
  },
  "hero": {
@@ -1424,6 +1438,28 @@
    "value": 10,
    "unit": "bars (16 points), carried over between rounds",
    "source": "ROM 00A128",
+   "confidence": "confirmed"
+  },
+  "duelLineups": {
+   "value": [
+    "soldierA",
+    "soldierB on sweep beast",
+    "tallSoldier",
+    "soldierB x2",
+    "soldierA x2 on tail/breath beasts",
+    "knight x2",
+    "soldierA x2 on beasts",
+    "hulk",
+    "tallSoldier x2",
+    "giant x2",
+    "soldierA x2 + soldierB",
+    "tallSoldier x2",
+    "giant x2",
+    "knight x3",
+    "hulk x2"
+   ],
+   "unit": "by round",
+   "source": "ROM 0752B0 groups 0x15-0x23",
    "confidence": "confirmed"
   }
  },
