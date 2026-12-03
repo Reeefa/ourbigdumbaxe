@@ -4,5 +4,5 @@ Open items from your last pass, in the order fight needs them. Same format: tabl
 - [x] Boss attack scripts and timings.
 - [x] Thieves: what each drops (pots, food) and when.
 - [x] Actors 20, 21 and 75: what they are.
-- [ ] Duel line-ups per round.
+- [x] Duel line-ups per round.
 - [ ] End rating thresholds (the grade shown at the end).
