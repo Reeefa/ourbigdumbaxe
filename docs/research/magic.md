@@ -1,7 +1,7 @@
 # Magic: pots, levels, spending, damage, targets
 
 From the original's ROM. Research notes only. The original's pickups are books; ours are pots (the owner's FEATURES).
-Hero roles as in `heroes.md` (0 amazon, 1 fighter, 2 dwarf: **likely**).
+Hero roles as in `heroes.md` (0 amazon, 1 fighter, 2 dwarf: confirmed).
 
 ## Pots
 | | Amazon | Fighter | Dwarf | Source |
@@ -15,8 +15,8 @@ Hero roles as in `heroes.md` (0 amazon, 1 fighter, 2 dwarf: **likely**).
 
 ## Casting (confirmed, `00ED00–00EDCC`, `000AF6–000B46`)
 - A = magic. Nothing happens with 0 pots.
-- **Normal setting:** pressing A spends **all** pots held.
-- **Special setting** (an option on the options screen, RAM `FF078C`): hold A. The level starts at 1, goes up by 1
+- **Spend-all setting** (`FF078C` = 0): pressing A spends **all** pots held.
+- **Choose setting** (`FF078C` = 1, the **power-on default**): hold A. The level starts at 1, goes up by 1
   after 20 frames, then every 10 frames, and stops at the pots held. Letting go casts at that level and spends that many pots.
   (Public cheat notes confirm the option name and that the marker can't pass the pots held.)
 - Only one spell runs at a time (block at `FF2E4E`). While it runs, both players' controls are ignored
@@ -48,9 +48,9 @@ One enemy type casts a spell through the same block: it hits **both heroes for 8
 instead of the enemies. Which enemy: see `enemies.md` / `bosses.md`.
 
 ## Test cases
-1. Amazon with 8 pots, normal setting, presses A: casts level 8, every enemy loses 48 points, pots 0.
-2. Fighter with 3 pots, special setting, holds A 25 frames then lets go: level 1 at frames 0–19, level 2 at 20–29: casts 2, power 6, pots 1.
-3. Dwarf with 4 pots holds A 60 frames (special): level caps at 4, power 20.
+1. Amazon with 8 pots, spend-all setting, presses A: casts level 8, every enemy loses 48 points, pots 0.
+2. Fighter with 3 pots, choose setting, holds A 25 frames then lets go: level 1 at frames 0–19, level 2 at 20–29: casts 2, power 6, pots 1.
+3. Dwarf with 4 pots holds A 60 frames (choose setting): level caps at 4, power 20.
 4. Enemy with 1 bar 8 points takes level 2 dwarf (8): bars 0, dead.
 5. Fighter at 5 pots picks up a pot: stays 5.
 6. Player 2 standing next to the enemies when player 1 casts: player 2 takes nothing.

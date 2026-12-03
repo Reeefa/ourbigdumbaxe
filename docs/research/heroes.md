@@ -5,8 +5,8 @@ Units: positions in pixels; speeds in **pixels per frame** at 60 frames a second
 so 320 = 1.25 px/frame). Height grows upward. Boxes are centre offset from the hero, facing forward, plus
 half-width/half-height (half sizes **likely**: they match the 42 px attack range check).
 
-Hero ids: 0, 1, 2. Roles: 0 = amazon, 1 = fighter, 2 = dwarf is **likely** (from pot caps 8/5/4, see `rom.md`).
-Tables below use the role names; swap columns if hero select proves otherwise.
+Hero ids: 0, 1, 2 = amazon, fighter, dwarf: **confirmed** (pot caps 8/5/4 in the ROM match the public guide's 8 and 4 magic slots
+for the amazon and dwarf; hero types 1/2/3 set ids 0/1/2 at `001C7E–001CEC`).
 
 ## Controls in the original
 A = magic, B = attack, C = jump. B+C together = back attack. Double-tap left or right = run.
