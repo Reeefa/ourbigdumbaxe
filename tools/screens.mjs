@@ -69,7 +69,7 @@ const overlay = (code, players = 1) => async (page) => {
     const stage = document.createElement("div");
     stage.style.cssText = "position:fixed;inset:0;z-index:1;background:linear-gradient(#6b8fb0 0 45%,#c9a46a 45% 60%,#8a6a3e 60%)";
     document.body.append(stage);
-    const roles = ["fighter", "dwarf"].slice(0, players), ids = ["mike", "cretched"];
+    const roles = ["fighter", "dwarf", "amazon"].slice(0, players), ids = ["mike", "cretched", "joe"];
     const settings = { players, heroes: roles.map((role, i) => ({ id: ids[i], role })), bars: 3 };
     openHud({ settings }).update(hudView(createWorld({ heroes: roles.map((role) => ({ role })) }), settings));
     const input = createInput({ players });
@@ -109,6 +109,30 @@ export const SCENES = [
   },
   { name: "menu-options", about: "options", run: menus("options") },
   {
+    name: "menu-mode-3p",
+    about: "choose a mode with a gamepad plugged in: three players on offer",
+    run: async (page) => {
+      await page.evaluate(() => { navigator.getGamepads = () => [{ connected: true, index: 0, buttons: [], axes: [0, 0] }]; });
+      await menus("mode")(page);
+      if (!(await page.$("[data-mode=three]"))) throw new Error("no three-player mode with a pad plugged in");
+    },
+  },
+  {
+    name: "menu-heroes-3p",
+    about: "hero select, three players: 1 on Mike and 2 on Joe ready, 3 left on Cretched",
+    run: async (page) => {
+      await page.evaluate(() => { navigator.getGamepads = () => [{ connected: true, index: 0, buttons: [], axes: [0, 0] }]; });
+      await menus("mode", `
+        document.querySelector('[data-mode=three]').click();
+        document.querySelectorAll('.hero-card')[0].click();
+        document.querySelectorAll('.hero-card')[1].click();
+      `)(page);
+      const t = await page.$$eval(".hero-card", (cards) => cards.map((c) => c.querySelector(".tags").textContent.trim()));
+      if (t[0] !== "P1 ready" || t[1] !== "P2 ready" || t[2] !== "P3") throw new Error(`three-player select is off: ${JSON.stringify(t)}`);
+    },
+  },
+
+  {
     name: "hud-1p",
     about: "the HUD, one player: Joe with 2 bars and a bit, 3 of 8 pots, choosing level 2, touch buttons on",
     run: hud(`
@@ -124,6 +148,22 @@ export const SCENES = [
       Object.assign(w.actors[0], { pots: 5, score: 2040, lives: 1, health: { bars: 1, points: 9, perBar: 16 } });
       Object.assign(w.actors[1], { pots: 1, score: 870, lives: 0, health: { bars: 0, points: 0, perBar: 16 } });
       return { w, settings: { mode: "story", players: 2, heroes: [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }], bars: 4 } };`),
+  },
+  {
+    name: "hud-3p",
+    about: "the HUD, three players: Mike left, Joe (player 3) in the middle, Cretched right",
+    run: hud(`
+      const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }, { role: "amazon" }] });
+      Object.assign(w.actors[0], { pots: 2, score: 310, lives: 2 });
+      Object.assign(w.actors[1], { pots: 4, score: 95, lives: 3, health: { bars: 1, points: 12, perBar: 16 } });
+      Object.assign(w.actors[2], { pots: 6, magicLevel: 3, score: 1204, lives: 1, health: { bars: 4, points: 8, perBar: 16 } });
+      return { w, settings: { mode: "story", players: 3, heroes: [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }, { id: "joe", role: "amazon" }], bars: 5 } };`),
+  },
+  {
+    name: "continue-3p",
+    about: "continue over player 3's middle third",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }, { role: "amazon" }] }); Object.assign(w.actors[2], { continues: 3 });
+      openContinue({ slot: 3, players: 3, hero: w.actors[2] });`, 3),
   },
   {
     name: "pause",

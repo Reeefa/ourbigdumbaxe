@@ -6,12 +6,12 @@
 //   menus.show("options"); menus.close();
 //
 // settings, ready for the game:
-//   { mode: "story" | "duel", players: 1 | 2, versus, heroes: [{ id, role }...],
+//   { mode: "story" | "duel", players: 1 | 2 | 3, versus, heroes: [{ id, role }...],
 //     difficulty, bars, magic: "choose" | "spendAll", layout, touch }
 // The top half is plain logic (tests use it); openMenus() at the bottom draws the screens.
 
 import tuning from "../tuning.js";
-import { LAYOUTS } from "../input.js";
+import { LAYOUTS, maxPlayers } from "../input.js";
 import { NAME } from "../data/name.js";
 import { HEROES, heroById, magicPots } from "./roster.js";
 import { play, unlock } from "../sound.js";
@@ -48,11 +48,13 @@ export const optionText = (key, value) => OPTIONS.find((o) => o.key === key).tex
 export const MODES = [
   { id: "story", label: "Story", about: "Fight through seven stages.", players: 1 },
   { id: "together", label: "Two players", about: "The story together, one hero each.", players: 2 },
+  // Shown only when a third player has something to play with: a gamepad (the keyboard seats two).
+  { id: "three", label: "Three players", about: "The story together, all three heroes.", players: 3, needsPads: 1 },
   { id: "duel", label: "Duel", about: `${tuning.mode.duelRounds} rounds in the arena, or fight each other.` },
 ];
 
 export function buildSettings({ mode, versus = false, picks, options }) {
-  const players = mode === "together" || versus ? 2 : 1;
+  const players = MODES.find((m) => m.id === mode)?.players ?? (versus ? 2 : 1);
   return {
     mode: mode === "duel" ? "duel" : "story",
     players,
@@ -67,7 +69,12 @@ export const wrap = (i, dir, n) => (i + dir + n) % n;
 
 // Two players can't pick the same hero (research, modes.md "Picking heroes"): a picked hero is taken,
 // the other player's ring steps off it, and moving skips it.
-export const takenFor = (p, ready, picks) => [0, 1].filter((q) => q !== p && ready[q]).map((q) => picks[q]);
+export const takenFor = (p, ready, picks) => ready.map((r, q) => (r && q !== p ? picks[q] : null)).filter(Boolean);
+
+// The modes on offer with this many gamepads plugged in.
+export const modesFor = (padCount) => MODES.filter((m) => !m.players || m.players <= maxPlayers(padCount));
+
+const SEATS = [0, 1, 2];
 
 export function stepHeroCursor(i, dir, taken, ids = HEROES.map((h) => h.id)) {
   for (let k = 1; k <= ids.length; k++) {
@@ -101,7 +108,8 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
   input?.setLayout(options.layout);
   input?.showTouch(options.touch === "auto" ? null : options.touch === "on");
 
-  const state = { screen: start, focus: 0, mode: "story", versus: false, picks: [], cursor: [0, 1], ready: [false, false], players: 1 };
+  const state = { screen: start, focus: 0, mode: "story", versus: false, picks: [], cursor: [0, 1, 2], ready: [false, false, false], players: 1 };
+  let pads = input?.padCount?.() ?? 0;
   let raf = 0, usingPad = false;
 
   const save = () => prefs?.set("options", options);
@@ -115,14 +123,14 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
           <button data-do="play" class="primary">Play</button>
           <button data-do="options">Options</button>
         </div>
-        <p class="hint">Gamepad, keyboard or touch. Two players: plug in a second pad, or share the keyboard.</p>
+        <p class="hint">Gamepad, keyboard or touch. Two players can share the keyboard; a third needs a gamepad.</p>
         <p class="home-link"><a class="moregames" href="https://punatic.org/">More games at punatic.org</a></p>
       </div>`,
     mode: () => `
       <div class="menu-screen">
         <h2>Choose a mode</h2>
         <div class="menu-list">
-          ${MODES.map((m) => `<button data-do="mode" data-mode="${m.id}"><b>${m.label}</b><span>${m.about}</span></button>`).join("")}
+          ${modesFor(pads).map((m) => `<button data-do="mode" data-mode="${m.id}"><b>${m.label}</b><span>${m.about}</span></button>`).join("")}
           <button data-do="back" class="quiet">Back</button>
         </div>
       </div>`,
@@ -140,8 +148,8 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
         <h2>Choose your hero${state.players > 1 ? "es" : ""}</h2>
         <div class="hero-cards">
           ${HEROES.map((h, i) => {
-            const here = [0, 1].filter((p) => p < state.players && state.cursor[p] === i);
-            const taken = state.players > 1 && [0, 1].some((p) => p < state.players && state.ready[p] && state.picks[p] === h.id);
+            const here = SEATS.filter((p) => p < state.players && state.cursor[p] === i);
+            const taken = state.players > 1 && SEATS.some((p) => p < state.players && state.ready[p] && state.picks[p] === h.id);
             const tags = here.map((p) => `<span class="tag p${p + 1}${state.ready[p] ? " ready" : ""}">${state.ready[p] ? `P${p + 1} ready` : `P${p + 1}`}</span>`).join("");
             return `<button class="hero-card${here.length ? " here" : ""}${taken ? " taken" : ""}" data-do="hero" data-i="${i}">
               <span class="tags">${tags}</span>
@@ -188,8 +196,8 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
   function show(screen, focus = 0) {
     state.screen = screen; state.focus = focus;
     if (screen === "heroes") {
-      state.picks = []; state.ready = [false, false];
-      state.cursor = [0, Math.min(1, HEROES.length - 1)];
+      state.picks = []; state.ready = [false, false, false];
+      state.cursor = SEATS.map((p) => Math.min(p, HEROES.length - 1));
       input?.setPlayers(state.players);
     } else input?.setPlayers(1);
     render();
@@ -197,7 +205,8 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
 
   function back() {
     if (state.screen !== "title") play("back");
-    const to = { mode: ["title", 0], duel: ["mode", 2], heroes: state.mode === "duel" ? ["duel", state.versus ? 1 : 0] : ["mode", MODES.findIndex((m) => m.id === state.mode)], options: ["title", 1] }[state.screen];
+    const modeAt = (id) => Math.max(0, modesFor(pads).findIndex((m) => m.id === id));
+    const to = { mode: ["title", 0], duel: ["mode", modeAt("duel")], heroes: state.mode === "duel" ? ["duel", state.versus ? 1 : 0] : ["mode", modeAt(state.mode)], options: ["title", 1] }[state.screen];
     if (to) show(...to);
   }
 
@@ -207,9 +216,10 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     if (takenFor(p, state.ready, state.picks).includes(HEROES[i].id)) { play("nope"); return; } // the other player has this hero
     state.cursor[p] = i; state.ready[p] = true; state.picks[p] = HEROES[i].id;
     play("ready");
-    // The other player's ring steps off the hero just picked.
-    const o = 1 - p;
-    if (o < state.players && !state.ready[o] && state.cursor[o] === i) state.cursor[o] = stepHeroCursor(i, 1, takenFor(o, state.ready, state.picks));
+    // Other players' rings step off the hero just picked.
+    for (const o of SEATS) {
+      if (o !== p && o < state.players && !state.ready[o] && state.cursor[o] === i) state.cursor[o] = stepHeroCursor(i, 1, takenFor(o, state.ready, state.picks));
+    }
     render();
     if (state.ready.slice(0, state.players).every(Boolean)) {
       const settings = buildSettings({ mode: state.mode, versus: state.versus, picks: state.picks, options });
@@ -234,7 +244,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     if (d.do === "duel") { state.versus = d.versus === "1"; state.players = state.versus ? 2 : 1; show("heroes"); }
     if (d.do === "hero") {
       // A click or tap picks for the first player who hasn't picked yet.
-      const p = [0, 1].find((q) => q < state.players && !state.ready[q]) ?? 0;
+      const p = SEATS.find((q) => q < state.players && !state.ready[q]) ?? 0;
       if (takenFor(p, state.ready, state.picks).includes(HEROES[+d.i].id)) { play("nope"); return; }
       pickHero(p, +d.i);
     }
@@ -260,6 +270,9 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     raf = requestAnimationFrame(frame);
     if (!input) return;
     const frames = input.poll();
+    // A gamepad plugged in or out changes what the mode screen offers.
+    const nowPads = input.padCount?.() ?? 0;
+    if (nowPads !== pads) { pads = nowPads; if (state.screen === "mode") { const keep = state.focus; render(); state.focus = Math.min(keep, stops().length - 1); highlight(); } }
     const any = (k) => frames.some((f) => f.pressed[k]);
     if (["up", "down", "left", "right", "attack", "jump", "start"].some(any)) { usingPad = true; unlock(); }
 

@@ -41,7 +41,7 @@ test("settings for each mode", () => {
 test("roster: three heroes, one per fight role, pots from tuning", () => {
   assert.deepEqual(HEROES.map((h) => h.role).sort(), ["amazon", "dwarf", "fighter"]);
   assert.deepEqual(HEROES.map(magicPots), HEROES.map((h) => tuning.magic.potCap[h.role]));
-  assert.equal(MODES.length, 3);
+  assert.equal(MODES.length, 4); // story, two players, three players (with a pad), duel
 });
 
 test("the highlight wraps round", () => {
@@ -60,4 +60,18 @@ test("two players can't have the same hero: taken heroes are skipped", async () 
   assert.equal(stepHeroCursor(2, -1, ["joe"], ids), 0); // Cretched → (skip Joe) → Mike
   assert.equal(stepHeroCursor(1, 1, ["joe"], ids), 2);  // stepping off a taken hero
   assert.equal(stepHeroCursor(0, 1, [], ids), 1);
+});
+
+test("three players: offered only with a gamepad; everyone has a different hero", async () => {
+  const { modesFor, takenFor, stepHeroCursor } = await import("../game/screens/menus.js");
+  assert.ok(!modesFor(0).some((m) => m.id === "three"));
+  assert.ok(modesFor(1).some((m) => m.id === "three"));
+  const three = buildSettings({ mode: "three", picks: ["cretched", "mike", "joe"], options: defaultOptions() });
+  assert.deepEqual([three.mode, three.players, three.heroes.map((h) => h.id)], ["story", 3, ["cretched", "mike", "joe"]]);
+  // Players 1 and 2 ready on Mike and Joe: player 3 can only land on Cretched.
+  const taken = takenFor(2, [true, true, false], ["mike", "joe"]);
+  assert.deepEqual(taken, ["mike", "joe"]);
+  const ids = HEROES.map((h) => h.id);
+  assert.equal(stepHeroCursor(0, 1, taken, ids), 2);
+  assert.equal(stepHeroCursor(2, 1, taken, ids), 2); // nowhere else to go
 });

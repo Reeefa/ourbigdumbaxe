@@ -116,3 +116,16 @@ test("touch pad: eight ways and a still centre", () => {
   assert.equal(way(40, -40), "right+up");
   assert.equal(way(-40, 40), "down+left");
 });
+
+test("three players: the keyboard seats two, so a third needs a gamepad", async () => {
+  const { maxPlayers, seatsFilled, MAX_PLAYERS } = await import("../game/input.js");
+  assert.equal(MAX_PLAYERS, 3);
+  assert.equal(maxPlayers(0), 2);
+  assert.equal(maxPlayers(1), 3);
+  assert.equal(maxPlayers(5), 3);
+  assert.equal(seatsFilled(3, 0), false);
+  assert.equal(seatsFilled(3, 1), true);
+  // One pad: player 1 on it, players 2 and 3 on the two key sets (touch to the first without a pad).
+  assert.deepEqual(assignDevices(3, 1), [{ pad: 0, keys: [], touch: false }, { pad: null, keys: ["a"], touch: true }, { pad: null, keys: ["b"], touch: false }]);
+  assert.deepEqual(assignDevices(3, 3).map((s) => s.pad), [0, 1, 2]);
+});
