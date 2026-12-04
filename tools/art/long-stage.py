@@ -1,5 +1,6 @@
-# One long Midjourney picture per stage at 48:9 (owner, 2026-12-04), instead of three 20:7 pictures.
-# At 48:9 a stage of L px is (L * 9 / 48) px tall when scaled to length, more than the game's 224, so:
+# One long Midjourney picture per stage (owner, 2026-12-04), instead of three 20:7 pictures. The ratio that matches
+# the game is the stage length : 224 (stage 1, 1904 px: 17:2). A wider-than-tall ratio like 48:9 also works:
+# scaled to the stage length the picture is then taller than 224, so:
 #   - the floor (y 147 to 224 in the game, 77 px) is the bottom 77 / (L*9/48) of the picture,
 #   - the top of the picture above the game's screen is cut off (plain sky there is fine).
 # Two jobs:
@@ -16,8 +17,9 @@ TOP, H = 147, 224
 job = sys.argv[1]
 if job == "guide":
     L, out = int(sys.argv[2]), sys.argv[3]
-    GW, GH = 2880, 540
-    tall = L * 9 / 48                          # stage-length picture height
+    rw, rh = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else f"{L}:{H}").split(":"))
+    GH = 540; GW = round(GH * rw / rh)
+    tall = max(H, L * rh / rw)                 # stage-length picture height
     floor = GH * (1 - (H - TOP) / tall)        # floor line in the template
     cut = GH * (1 - H / tall)                  # above this the picture is not shown
     img = Image.new("RGB", (GW, GH), (140, 180, 220)); d = ImageDraw.Draw(img)
