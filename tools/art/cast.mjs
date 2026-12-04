@@ -179,7 +179,7 @@ const stalker = {
 };
 
 const spore = {
-  extra: ["guard0", "cutA0", "cutA1", "cutB0", "cutB1", "crouch0", "thrust0", "run0", "run1", "run2", "jump0", "dive0", "hopCrouch0", "fallCut0"], anim: ["doubleCut", "tripleCut", "lowThrust", "lowThrust2", "leapRun", "leap", "hopAttack"],
+  extra: ["guard0", "cutA0", "cutA1", "cutB0", "cutB1", "crouch0", "thrust0", "run0", "run1", "run2", "jump0", "dive0", "hopCrouch0", "fallCut0"], anim: ["doubleCut", "tripleCut", "lowThrust", "lowThrust2", "leapRun", "leap", "hopAttack", "hop"],
   kind: "knight", colors: {
     line: LINE, skin: "#9ab47a", skinS: "#68845a", skinL: "#c4dca4",
     robe: "#d6c4a0", robeS: "#a08c6c", robeL: "#f0e4c8",

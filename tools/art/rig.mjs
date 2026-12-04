@@ -126,6 +126,7 @@ export const EXTRA_ANIM = {
   leapRun: { frames: ["run0", "run1", "run2"], each: 6 },
   leap: { frames: ["jump0", "dive0"], hit: 1 },
   hopAttack: { frames: ["hopCrouch0", "jump0", "fallCut0"], times: [10, 12, 30], hit: 2 },
+  hop: { frames: ["hopCrouch0", "jump0", "fallCut0"], times: [10, 12, 30], hit: 2 },
 };
 
 // spec: { colors, build, idle, farIdle, legs, top, arms, head(hd), weapon, tail(t) }

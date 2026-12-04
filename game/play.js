@@ -370,13 +370,13 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   // The spell playing (art's scenes in art/spells.js): dim, the hero's scene, flash and shake on the hit.
   function drawSpell() {
     const sp = w.spell, caster = w.actors.find((a) => a.id === sp.casterId), cx = w.camera?.x ?? 0, top = S.street.top;
-    // The overlord's spell (sp.byEnemy) has no scene of its own yet: a storm on the heroes stands in.
-    const heroId = sp.byEnemy ? "mike" : caster ? heroIds[heroesOf(w).indexOf(caster)] ?? "mike" : "mike";
+    // The overlord's spell (sp.byEnemy) plays its own scene on the heroes.
+    const heroId = sp.byEnemy ? "overlord" : caster ? heroIds[heroesOf(w).indexOf(caster)] ?? "mike" : "mike";
     const at = (a) => ({ x: Math.round(a.x - cx), y: Math.round(top + a.z - (a.y || 0)) });
     drawSpellScene(g, {
       t: sp.t, sceneStart: sp.sceneStart, damageAt: sp.damageAt, end: sp.end, heroId,
       caster: caster ? at(caster) : { x: W / 2, y: top + 40 },
-      level: sp.byEnemy ? 4 : sp.level,
+      level: sp.byEnemy ? 1 : sp.level,
       targets: w.actors.filter((e) => (sp.byEnemy ? e.kind === "hero" && e.state !== "out" : e.kind === "enemy" && e.type !== "thief") && !e.gone).map(at),
       W, H, floorTop: top, floorBottom: H - 4,
     });

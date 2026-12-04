@@ -193,7 +193,7 @@ section, at most 128 colours, no smoothing. The walkable street starts at y = 14
 | 2 | 2 of 3 (x 620–1212) | `game/art/stages/stage2-2.png` | Waterfront market: awning stalls, an orange umbrella, fish drying racks, a mango tree |
 | 2 | 3 of 3 (x 1213–2076) | `game/art/stages/stage2-3.png` | Ferry landing (end fight): a tin warehouse, the moored ferry, posts, a plank dock as the floor |
 
-Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. The joins show (sky shade, river height); fine for now like stage 1.
+Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. Joins softened (owner, 2026-12-04) by `tools/art/blend-joins.py stage2 3` (and `stage1 3`): reads the unblended cuts in `docs/art/requests/cut/`, shades sky and floor rows towards each other near each join, cross-fades the plain rows and gives the floor a ragged dithered seam. Busy scenery (trees, stalls) still meets edge to edge.
 
 Whole stage: `docs/art/stage1.png` (1760 px; the original's stage 1 runs to ~1900, so the last lock may need moving or a fourth section).
 The joins show a little (light and road colour change); fine for now, the owner may recut.
@@ -231,6 +231,19 @@ Section 3 (x 1280-1951, the end fight on the landing): `axe-stage2-3-layout-blur
 > side-scrolling 16-bit beat 'em up stage background, pixel art, side view, a ferry landing on a wide river in rural East Africa in morning light, the last market stall and an orange umbrella at the far left, a tin-roofed warehouse with a dark doorway, a white river ferry with a red cabin moored behind a row of wooden posts, a shade tree at the right, green hills on the far bank, wide wooden plank dock filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 26:7 --iw 1.5 --style raw
 
 
+**Stage 3: across the river by ferry (owner, 2026-12-04).** Late morning. 1408 px from three 640x224 pictures covering
+x 0-640, 480-1120 and 960-1600 (each starts with the end of the one before). Layouts: `tools/art/stage3-layout.py`.
+
+Section 1 (on the ferry): `axe-stage3-1-layout-blurred.png`
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, on the deck of a white river ferry crossing a wide river in rural East Africa in bright late-morning light, the ferry's cabin with long windows and a red wheelhouse behind, a white railing with red posts along the deck, crates and sacks of cargo, a dark mast, the wide river and green hills on the far bank, grey painted steel deck filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+Section 2 (the ferry docks): `axe-stage3-2-layout-blurred.png`
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, the front of a white river ferry docking at a wooden landing on the far bank of a wide river in rural East Africa, bright late-morning light, the white railing and cargo sacks at the left, then a wooden jetty and a plank ramp down to a sandy riverbank, the first thatched hut on stilts at the right, green hills behind, grey steel deck at the left changing to wooden planks then sand along the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+Section 3 (the fishing village, end fight): `axe-stage3-3-layout-blurred.png`
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, a fishing village on a sandy riverbank in rural East Africa in bright late-morning light, the end of a wooden landing at the far left, thatched huts on stilts, fishing nets hanging to dry on poles, a big shade tree over the village square, wooden canoes pulled up on the sand, the river and green hills behind, pale sandy ground filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+
 ## The portal (art, 2026-12-03)
 `tools/art/portal.mjs` -> `game/art/portal.js`: our own swirl, 80x96, sits over the portal painted on stage1-1.png (centre at stage x 31, y 102). `open` (spark, slit, grows, 40 frames), `swirl` (loops), `spit` (flares when someone comes through), `close`. Previews: `docs/art/portal.png`, `docs/art/portal-open.gif` (opening scene: heroes tumble out, then the ape, rat and chef dog run off into town). play.js draws it on stage 1: opens at the start, then turns.
 
@@ -257,3 +270,10 @@ From research enemies.md "Poses per move". New poses in `tools/art/rig.mjs` EXTR
 - gulper: longSwing (windL0-2, longSwing0-1), closeSwing (windC0-1, closeSwing0-1).
 - spore: doubleCut, tripleCut (guard0, cutA0-1, cutB0-1), lowThrust, lowThrust2 (crouch0, thrust0), leapRun (run0-2), leap (jump0 rising, dive0 falling), hopAttack (hopCrouch0, jump0, fallCut0).
 play.js `pick` follows `times` when an animation has them. Sheet: `docs/art/enemy-moves.png` (tools/art/moves-sheet.py).
+
+
+## Map between stages (art, 2026-12-04)
+`tools/art/map.mjs` -> `game/art/stages/map.png` (320x224, an old paper chart: the river from south-west to north-east, dry savanna, green plains, red rocky hills, forest) and `game/art/map.js`: STOPS (stage 1 portal town, 2 riverside market, 3 fishing village across the river, 4-6 not chosen yet: plains, forest edge, rocky hills; 7 the abandoned funfair, owner 2026-12-04), ROUTE (dotted path, each point's leg and stop), MARKER (a waving flag, 2 frames). Preview `docs/art/map.png`.
+
+## The overlord's spell (art, 2026-12-04)
+`game/art/spells.js` scene "overlord" (SCENE_OF.overlord[1]): cigar smoke rings drift up, the screen turns funfair purple, a prize wheel rises over the street and spins slower and slower, then neon bolts hit every hero and tickets and coins rain down. play.js passes heroId "overlord" for world.spell.byEnemy. Preview `docs/art/spell-overlord.gif`.
