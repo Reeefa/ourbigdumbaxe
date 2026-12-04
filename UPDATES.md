@@ -2,6 +2,14 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-03: Camp, thieves and sound
+Live: not yet
+- The portal opens and swirls where the first stage starts.
+- Each stage opens with its title, a go arrow shows when the way ahead is clear, and a stage-clear tally counts up your points.
+- After a stage the heroes rest at camp. Thieves sneak in for the sacks: kick them to shake out magic pots and food.
+- If one player runs out of lives, the others keep playing while they decide to continue.
+- Sounds play in the game (stand-ins for now).
+
 ## 2026-12-03: Stage 1 plays
 Live: not yet
 - Pick Mike, Joe or Cretched and fight up a market street to a football pitch.

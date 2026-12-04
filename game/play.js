@@ -11,11 +11,15 @@ import { tuning } from "./tuning.js";
 import { drawHero, drawEnemy, unpackRow, ENEMIES, ENEMY_ANIM, MORE_ANIM, PROPS } from "./art/sprites.js";
 import { ANIM as HERO_ANIM } from "./art/heroes.js";
 import { BEASTS, ANIM as BEAST_ANIM, SIZE as BEAST_SIZE, FOOT as BEAST_FOOT, RIDER_SEAT, FLAMES } from "./art/beasts.js";
-import { ITEMS } from "./art/items.js";
+import { ITEMS, THIEVES, THIEF_ANIM, THIEF_SIZE, THIEF_FOOT } from "./art/items.js";
 import { EFFECTS, SPELLS } from "./art/magic.js";
 import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
-import { openPause, openContinue, openGameOver } from "./screens/overlays.js";
+import { openPause, openGameOver, continueQueue } from "./screens/overlays.js";
+import { drawGo, drawTitleCard, drawStageClear } from "./screens/scenes.js";
+import { heroById } from "./screens/roster.js";
+import { startCamp } from "./sim/thief.js";
+import { playEvents } from "./sfx.js";
 import { play as sound, unlock } from "./sound.js";
 
 const W = tuning.stage.screenWidth, H = 224, STEP = 1000 / 60;
@@ -23,7 +27,7 @@ const W = tuning.stage.screenWidth, H = 224, STEP = 1000 / 60;
 // ---------- which picture shows ----------
 
 // Enemy kinds (fight) -> art's enemies. Locals pick one of art's 15 people, the same one all stage.
-const ENEMY_ART = { soldierA: "ape", soldierB: "rat", thrower: "dog", giant: "giant", overlord: "boss", hulk: "gulper", tallSoldier: "stalker", smallFighter: "skitter", knight: "spore" };
+const ENEMY_ART = { soldierA: "ape", soldierB: "rat", thrower: "dog", giant: "giant", overlord: "boss", hulk: "gulper", tallSoldier: "stalker", knight: "spore" };
 const LOCALS = Object.entries(ENEMIES).filter(([, e]) => e.group === "local");
 const BEAST_ART = Object.fromEntries(Object.entries(BEASTS).map(([id, b]) => [b.kind, id]));
 const HERO_MOVE = { slash: "slash", jab: "jab", comboHit: "combo", finisher: "finisher", heavySwing: "heavy", grab: "grab", dashAttack: "dash", downStab: "downStab", jumpAttack: "jumpAttack", dashJumpThrust: "thrust", backAttack: "back" };
@@ -71,6 +75,7 @@ function heroFrame(h) {
     case "thrown": return h.y > 0 ? "thrown0" : "lie0";
     case "getup": return pick(A.getUp, h.t, h.role, false);
     case "held": return "held0";
+    case "sleep": return "lie0";
     case "mount": return "mount0";
     case "rideAttack": return "ride1";
     default: return h.riding ? "ride0" : pick(A.stand, h.t, h.role, true);
@@ -163,7 +168,10 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   const hud = openHud({ settings });
   let raf = 0, last = 0, acc = 0, paused = false, overlay = null, over = false;
-  const asked = new Set(); // heroes already asked to continue this time out
+  let titleT = 0, clearT = null, prevSnap = null;
+  const names = settings.heroes.map((h) => heroById(h.id).name);
+  // A player out of lives gets a countdown; the others play on (ui's queue). One poll a frame, shared.
+  const continues = continueQueue({ players: settings.players, onYes: (h) => continueHero(w, h), onNo: (h) => { h.continues = 0; } });
 
   const toInputs = (polled) => polled.map((p) => ({
     left: p.x < 0, right: p.x > 0, up: p.y < 0, down: p.y > 0,
@@ -174,24 +182,29 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     paused = true; sound("pause");
     overlay = openPause({ input, prefs, onResume: () => { overlay = null; paused = false; }, onQuit: quit });
   }
-  function askContinue(h, i) {
-    paused = true; asked.add(h.id);
-    overlay = openContinue({ input, slot: i + 1, players: settings.players, hero: h,
-      onYes: () => { continueHero(w, h); asked.delete(h.id); overlay = null; paused = false; },
-      onNo: () => { h.continues = 0; overlay = null; paused = false; } });
-  }
   function gameOver() {
-    over = true; paused = true;
+    over = true; paused = true; continues.close();
     overlay = openGameOver({ input, heroes: heroesOf(w), settings, onDone: quit });
   }
 
   function step() {
     const polled = input.poll();
-    if (polled.some((p) => p.pressed?.start)) return pause();
-    stepWorld(w, toInputs(polled));
+    if (polled.some((p, i) => p.pressed?.start && !continues.seat(i))) return pause();
+    continues.step(polled);
     const heroes = heroesOf(w);
-    if (w.stageDone || heroes.every(finished)) return gameOver();
-    heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0 && !asked.has(h.id)) askContinue(h, i); });
+    if (clearT !== null) return; // the stage-clear tally is showing; draw() moves on when it's done
+    if (!continues.holds(heroes)) stepWorld(w, toInputs(continues.mask(polled)));
+    prevSnap = playEvents(w, prevSnap);
+    if (heroes.every(finished)) return gameOver();
+    if (w.camp?.done) return gameOver(); // until fight's next stage: the camp ends the run
+    if (w.stageDone) { clearT = 0; continues.close(); return; }
+    heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0) continues.ask(h, i); });
+  }
+  // After the tally: the camp (stages 1-4), else the score screen.
+  function afterClear() {
+    clearT = null;
+    if (startCamp(w)) { titleT = null; prevSnap = null; return; }
+    gameOver();
   }
 
   function frame(now) {
@@ -206,9 +219,12 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   function draw() {
     const cx = Math.round(w.camera?.x ?? 0), top = S.street.top;
     g.fillStyle = "#16130f"; g.fillRect(0, 0, W, H);
-    let x0 = 0;
-    for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
-    if (stageId === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
+    if (w.camp) drawCamp();
+    else {
+      let x0 = 0;
+      for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
+      if (stageId === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
+    }
 
     const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !(a.kind !== "beast" && a.riding));
     list.sort((a, b) => a.z - b.z);
@@ -218,17 +234,38 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       if (a.kind !== "pickup") { g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(sx, ground, a.kind === "beast" ? 22 : 12, 3, 0, 0, 7); g.fill(); }
       const blink = (a.state === "dead" || (a.guard > 0 && a.kind === "hero")) && (w.frame >> 2) % 2;
       if (blink) continue;
-      if (a.kind === "hero") drawHero(g, heroIds[heroesOf(w).indexOf(a)] ?? "mike", heroFrame(a), sx, sy, a.facing);
+      if (a.type === "thief") drawThief(a, sx, sy);
+      else if (a.kind === "hero") drawHero(g, heroIds[heroesOf(w).indexOf(a)] ?? "mike", heroFrame(a), sx, sy, a.facing);
       else if (a.kind === "enemy") drawEnemy(g, enemyArt(a), enemyFrame(a), sx, sy, a.facing);
       else if (a.kind === "beast") drawBeast(a, sx, sy);
       else if (a.kind === "shot") drawPan(a, sx, sy);
       else if (a.kind === "pickup") drawItem(a, sx, sy);
     }
     if (w.spell) drawSpell();
-    if (w.go > 0 && (w.go >> 4) % 2) {
-      g.fillStyle = "#f4c632"; g.font = "bold 16px system-ui, sans-serif"; g.textAlign = "right";
-      g.fillText("Go →", W - 10, 40);
-    }
+    if (w.go > 0) drawGo(g, w, w.frame);
+    if (titleT !== null && drawTitleCard(g, w, titleT++)) titleT = null;
+    if (clearT !== null && drawStageClear(g, w, clearT++, { names }) && !over && !paused) afterClear();
+  }
+
+  // The camp between stages: a stand-in night scene until art's camp picture is in.
+  function drawCamp() {
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#0d1230"); sky.addColorStop(0.55, "#2a2440"); sky.addColorStop(0.56, "#4a3424"); sky.addColorStop(1, "#2e2016");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    const fx = 160, fy = S.street.top + 48, flick = (w.frame >> 3) % 2;
+    g.fillStyle = "#f07828"; g.beginPath(); g.moveTo(fx - 8, fy); g.lineTo(fx, fy - 18 - flick * 3); g.lineTo(fx + 8, fy); g.fill();
+    g.fillStyle = "#f8c040"; g.beginPath(); g.moveTo(fx - 4, fy); g.lineTo(fx, fy - 10 - flick * 2); g.lineTo(fx + 4, fy); g.fill();
+  }
+
+  function drawThief(a, sx, sy) {
+    const id = a.carry?.items?.length && a.carry.items.every((i) => i === "pot") ? "potThief" : "foodThief", art = THIEVES[id];
+    const st = a.state, A = THIEF_ANIM;
+    const f = st === "knocked" || st === "down" ? (a.y > 0 ? "fly0" : "lie0") : st === "getup" ? "lie0"
+      : st === "stand" || st === "wait" ? "run0" : pick(A.run, a.t ?? w.frame, null, true);
+    const fr = art.frames[f] ?? art.frames.run0, flip = a.facing < 0;
+    const c = paint(`thief/${id}/${f}`, art.palette, fr.rows, THIEF_SIZE, fr, flip);
+    const fx = flip ? THIEF_SIZE.w - 1 - THIEF_FOOT.x : THIEF_FOOT.x;
+    g.drawImage(c, sx - fx, sy - THIEF_FOOT.y);
   }
 
   // The portal the heroes and robots came through (art): opens at the start, then keeps turning.
@@ -286,6 +323,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     if (closed) return; closed = true;
     cancelAnimationFrame(raf);
     overlay?.close?.();
+    continues.close();
     hud.close();
     el.remove();
     document.body.classList.remove("in-play", "in-hud");

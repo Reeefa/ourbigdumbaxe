@@ -243,6 +243,23 @@ export const SCENES = [
   { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
   { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },
   { name: "play-3p", about: "stage 1, three players, further up the street", run: playing(3, 520) },
+  {
+    name: "play-camp",
+    about: "stage 1 cleared: the tally, then the camp with thieves coming for the sacks (two players)",
+    run: async (page) => {
+      await playing(2, 300)(page);
+      await page.evaluate(() => { globalThis.__screensRun.world.stageDone = true; });
+      await page.waitForFunction(() => !!globalThis.__screensRun.world.camp, null, { timeout: 15000 });
+      await page.evaluate(async () => {
+        const { stepWorld } = await import("./sim/world.js");
+        const w = globalThis.__screensRun.world;
+        for (let i = 0; i < 260; i++) stepWorld(w, [{ attack: i === 2 }, { attack: i === 2 }]);
+      });
+      await sleep(300);
+      const n = await page.evaluate(() => globalThis.__screensRun.world.actors.filter((a) => a.type === "thief").length);
+      if (!n) throw new Error("no thieves came to the camp");
+    },
+  },
   { name: "scene-go", about: "the go marker over stage 1 (canvas)", run: canvasScene(`w.go = 60; drawGo(g, w, 0);`) },
   { name: "scene-title", about: "stage 1's title card, held (canvas)", run: canvasScene(`drawTitleCard(g, w, 40);`) },
   {

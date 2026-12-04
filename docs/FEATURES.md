@@ -22,7 +22,7 @@ A box is ticked when it's on `main` and tested.
 - [x] Down-stab on fallen enemies (owner, 2026-12-03: add it; not in the original, so it's our own edit)
 
 ## Magic
-- [ ] Pots from thieves
+- [x] Pots from thieves
 - [x] Choose how many pots to spend: weaker or stronger spells
 
 ## Mounts
