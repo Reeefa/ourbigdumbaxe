@@ -39,6 +39,12 @@ export const tuning = {
     grabPhases: [12,20,20],
     holdOffset: 16,
     throwPower: 0,
+    jumpAttackMaxRise: 5,
+    jumpAttackSteps: {"windUp":2,"hit":4},
+    airBoxesHang: true,
+    dashAttackActive: [0,20],
+    back: {"amazon":{"frames":31,"hits":[[3,6,1],[9,6,-1]],"hop":{"at":0,"x":1.5,"up":5}},"fighter":{"frames":28,"hits":[[4,4,1],[12,4,1],[20,4,1]],"hop":{"at":28,"x":1.5,"up":3.5,"box":"jumpAttack"}},"dwarf":{"frames":37,"hits":[[6,8,-1],[22,8,1]]}},
+    backBox: {"amazon":[24,24,20,24],"fighter":[24,36,20,24],"dwarf":[28,24,22,20]},
   },
 
   // magic: Pots and spells.

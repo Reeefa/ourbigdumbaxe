@@ -47,6 +47,12 @@ Attacks: ranges, the combo string, each move's frames, hit box and power.
 | grabPhases | `[12,20,20]` | frames | Research: heroes.md grab hold 12 + 20 + 20 | confirmed |
 | holdOffset | `16` | px | Fight: where a held enemy sits in front of the hero | guess |
 | throwPower | `0` | points | Research: heroes.md, throw landing damage not found | guess |
+| jumpAttackMaxRise | `5` | px/frame | Research: ROM 0009B4, attack ignored while rising faster | confirmed |
+| jumpAttackSteps | `{"windUp":2,"hit":4}` | frames | Research: heroes.md jump attacks (2-frame wind-up, hitting pose 4) | likely |
+| airBoxesHang | `true` | yes/no | Fight: jump-attack and thrust boxes measured down from the hero (up would miss standing enemies from most of a jump) | guess (asked research) |
+| dashAttackActive | `[0,20]` | [first frame, frames] | Fight: the whole 20-frame slide can hit (heroes.md gives no active pose) | guess (asked research) |
+| back | (see tuning.js) | frames; hits are [first frame, frames, side 1 front / -1 behind]; hop px/frame | Fight: shapes from heroes.md back attack, timings placed by hand | guess (asked research) |
+| backBox | (see tuning.js) | [centre in front, centre up, half width, half height] | Fight: near the slash box | guess (asked research) |
 
 ## magic
 
