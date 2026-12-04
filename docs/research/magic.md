@@ -47,6 +47,55 @@ a third for 8; fighter: three scenes over 5 levels; dwarf: one scene for all 4).
 One enemy type casts a spell through the same block: it hits **both heroes for 8 points each** (half a hero bar)
 instead of the enemies. Which enemy: see `enemies.md` / `bosses.md`.
 
+## Cast timeline (confirmed 2026-12-03, spell driver `007C02`, states 1–8 in `FF2E4E`; fade `00E9E8`)
+Frames from the moment the spell starts (after the level is chosen and A let go). The driver runs once a frame.
+
+| Phase | Frames | What happens | Source |
+| --- | --- | --- | --- |
+| Start | 0–1 | Caster takes its casting pose. **Everyone freezes**: every enemy in the 5 slots (not types `50`+) and, in two-player play, the other hero. | `000B1C`, `007E24–007EA8` |
+| Dim | 17 | The screen darkens in 4 steps of 4 frames (stops half way). | `007ECC`, fade counter `FF252B` to `41` |
+| Pause | 10 | Then the caster's second casting pose. | `007C64`, `007D00` |
+| Scene | see below | The spell plays; **damage lands once, at the frame in the table**; enemies blink while it plays. | scene table `00800E`, damage `008FF2` |
+| Restore | 1 | Stage graphics come back; enemies shown again. | `007D5C` |
+| Brighten | 15 | The screen fades back up. | `007EEE` |
+| End | 3 | Then everyone moves again. | `007F08` |
+
+So the hit lands about **28 + scene damage frame** after the cast, and play resumes about **19 frames after the scene ends**.
+
+### Scene: when the damage lands (frames from the scene start)
+"Then" = what still runs after the damage before the scene ends. "Effects" = it waits until all the spell's
+effect actors are gone (their flight time is not a fixed number: **likely** under a second or two).
+
+| Hero, level | Damage at | Then | Confidence |
+| --- | --- | --- | --- |
+| Amazon 1–3 | 15 + 80 + 96 + 60 = **251** (plus up to one turn of the circling effects) | effects | confirmed timers; the circling wait likely |
+| Amazon 4 | **240** | effects | confirmed |
+| Amazon 5 | effects arrive, then 200 + 30 = **230** more | effects | confirmed timers |
+| Amazon 6 | 240 + 60 = **300** | effects | confirmed |
+| Amazon 7 | 120 + 10 + 240 + 60 = **430** | 1 frame | confirmed |
+| Amazon 8 | about 97 (screen opens) + 20 + a palette wait + 60 + 60 + 97 (screen closes) = **about 334+** | 0 | likely |
+| Fighter 1–2 | **240** | effects | confirmed |
+| Fighter 3 | 96 + 240 = **336** | 20 | confirmed |
+| Fighter 4 | **300** | 20 | confirmed |
+| Fighter 5 | effects reach their 5th step, then 1 + 30 = **31** more | 0 | confirmed timers |
+| Dwarf 1–3 | 240 + 30 = **270** | effects | confirmed |
+| Dwarf 4 | **240** | 30 + effects | confirmed |
+
+Scene routines: amazon `0082CE` (1–3), `00844A`, `00850C`, `0085C6`, `0087D6`, `00804A`; fighter `008DBA` (1–2),
+`008B90`, `008E4A`, `008CD8`; dwarf `008A02` (1–3), `008AEE`.
+
+### Freezing (confirmed)
+- Enemies are put in a "held by magic" state (`+82` = 6) for the whole spell; after the damage they take the hit
+  (knocked down, see "Who it hits") when play resumes.
+- The other hero is held (`+85` = `13`); the caster keeps its casting poses. Nobody can be hit while a spell runs:
+  the hit tests return at once while `FF2E4E` is set (`001582`, `0015B2`, `001762`), pickups are ignored (`001964`).
+- Total time from cast to moving again, e.g. fighter level 4: 28 + 300 + 20 + 19 = **about 367 frames (6 seconds)**.
+
+### More test cases
+8. Fighter casts level 4 at frame 0: every enemy loses 16 points at about frame 328; play resumes at about frame 367.
+9. Dwarf level 2 at frame 0: damage at about frame 298.
+10. During any spell, an enemy swing that overlaps a hero does nothing.
+
 ## Test cases
 1. Amazon with 8 pots, spend-all setting, presses A: casts level 8, every enemy loses 48 points, pots 0.
 2. Fighter with 3 pots, choose setting, holds A 25 frames then lets go: level 1 at frames 0–19, level 2 at 20–29: casts 2, power 6, pots 1.
