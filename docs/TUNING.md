@@ -42,6 +42,11 @@ Attacks: ranges, the combo string, each move's frames, hit box and power.
 | chainFromStep | `4` | animation step (5th) | Research: ROM 00095A | confirmed |
 | moves | (see tuning.js) | see heroes.md | Research: ROM scripts 072F46, frame data 05689A/0573FA/057F32 | confirmed |
 | throwFlight | `{"x":3.25,"up":4}` | px/frame | Research: ROM 000EEE | confirmed |
+| active | (see tuning.js) | [first frame, frames] of each move's hitting pose | Fight: pose lengths from heroes.md, start placed mid-move | guess (asked research) |
+| hitDepth | `12` | px | Fight: how far apart in depth a hit still lands | guess (asked research) |
+| grabPhases | `[12,20,20]` | frames | Research: heroes.md grab hold 12 + 20 + 20 | confirmed |
+| holdOffset | `16` | px | Fight: where a held enemy sits in front of the hero | guess |
+| throwPower | `0` | points | Research: heroes.md, throw landing damage not found | guess |
 
 ## magic
 
@@ -137,6 +142,10 @@ Rules of the run: lives, health, continues, scoring, difficulty.
 | continues | `3` | continues (4 credits) | Research: ROM 00C526 + public guide | confirmed |
 | magicFinishMultiplier | `3` |  | Research: ROM 00656E, 005BFA | confirmed |
 | strength | `{"perKill":10,"barBonus":{"3":200,"4":100,"5":0}}` |  | Research: ROM 00ABDE | confirmed |
+
+| lieFrames | `60` | frames | Fight: time lying down after a knockdown (research: at most about 250) | guess (asked research) |
+| getUpFrames | `20` | frames | Fight: time getting up, can't be hit | guess (asked research) |
+| knockdownFlightStage7 | `3` | px/frame | Research: heroes.md, sideways knockdown speed in stage 7 | confirmed |
 
 - `respawnHealthBonus`: Respawn health = the life option's bars + this.
 - `magicFinishMultiplier`: Score for a beaten enemy = kind value x stage multiplier (enemy.scoreStageMultiplier) x this if magic finished it.

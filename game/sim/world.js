@@ -1,0 +1,49 @@
+// The belt-scroll world: everyone in it, advanced one frame at a time.
+// State is plain JSON, so it can be saved, replayed and tested; randomness only from world.rng.
+//
+//   const w = createWorld({ heroes: [{ role: "fighter" }], seed: 7 });
+//   stepWorld(w, [{ right: true }]);          // one frame, one input per hero
+
+import { createHero, stepHero } from "./hero.js";
+import { createEnemy, stepEnemy } from "./enemy.js";
+
+// Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
+export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
+
+export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal" } = {}) {
+  const w = {
+    frame: 0,
+    rng: seed >>> 0,
+    stage, difficulty,
+    bounds: { ...bounds },
+    actors: heroes.map((h, i) => createHero({ id: `p${i + 1}`, role: h.role, x: h.x ?? 60 + i * 40, z: h.z ?? 40, facing: h.facing ?? 1 })),
+    nextId: 1,
+  };
+  for (const e of enemies) addEnemy(w, e);
+  return w;
+}
+
+export function addEnemy(w, spec) {
+  const e = createEnemy({ difficulty: w.difficulty, ...spec, id: `e${w.nextId++}` });
+  w.actors.push(e);
+  return e;
+}
+
+export const enemiesOf = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone);
+
+export const heroesOf = (w) => w.actors.filter((a) => a.kind === "hero");
+
+// One frame. `inputs[i]` is the held buttons of hero i ({ left, right, up, down, attack, jump, magic }).
+export function stepWorld(w, inputs = []) {
+  heroesOf(w).forEach((h, i) => stepHero(w, h, inputs[i]));
+  for (const e of w.actors) if (e.kind === "enemy") stepEnemy(w, e);
+  w.actors = w.actors.filter((a) => !(a.gone && a.kind === "enemy"));
+  w.frame++;
+  return w;
+}
+
+// Run several frames with the same inputs (handy in tests).
+export function runFrames(w, n, inputs = []) {
+  for (let i = 0; i < n; i++) stepWorld(w, typeof inputs === "function" ? inputs(i) : inputs);
+  return w;
+}
