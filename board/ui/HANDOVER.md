@@ -1,6 +1,5 @@
 # ui handover
-Status: all NEXT items done (branch ui, 7458c4d): pause, continue, game over, stand-in sounds; waiting for a new NEXT list.
-- Owner 2026-12-03: real sound and music wait for the PC; stand-in sounds for now; music fusion approved.
-- game/screens/overlays.js (pause, continue, game over), game/sound.js (stand-ins by id; FILES for real ones).
-- Stand-in guesses: tuning.ui.continueSeconds 10; grade names between SA and F are owner's to name.
-- Lead wires menus, HUD and overlays into app.js.
+Status: three players done (branch ui, 0d2af13); waiting for a new NEXT list.
+- Three players: needs a pad (keyboard seats two); the mode shows only with a pad. P3 is green, in the middle of the HUD.
+- Overlays, menus and HUD all take 1-3 players. Sound is stand-ins until the PC (owner).
+- Open: grade names between SA and F (owner's); continueSeconds is a guess.
