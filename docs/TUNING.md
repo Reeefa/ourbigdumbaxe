@@ -136,6 +136,12 @@ Enemy kinds, health by variant, ranges.
 | throwerThrowRange | `[80,159]` | px | Research: ROM 0053BC | confirmed |
 | hulkRanges | `{"swing":50,"longSwing":100}` | px | Research: ROM 005414 | confirmed |
 | knightLeapRange | `[118,149]` | px | Research: ROM 0054D8 | confirmed |
+| moveBoxes (tall soldier, hulk, knight) | which attack box each hit uses | box index | Research: enemies.md boxes and attack table (reach and power matched); knight's triple cut uses its two cut boxes, 4-2-4 | likely |
+| moveTurns | `{"tallSoldier":{"doubleBackHit":[1]}}` | hit number | Research: "spin, two back hits" hits both sides; turning before the second hit is ours | guess |
+| tallSpin | `{"behindUnder":56,"bothSidesUnder":58}` | px | Research: enemies.md attack table | confirmed |
+| knight | attackUnder 55, table double cut / low thrust (anim 16) / triple cut, leapChance 0.5, leapLandsPast 56, leapUp 3.75 | px, share | Research: 0054D8 (range, 50%, lands 56 past); "never the same twice" and the leap's height (the soldiers' charge leap) are guesses | likely |
+| braces | `["hulk","overlord"]` | kinds that back away from a running or dash-attacking hero | Research: 0062D8 | confirmed |
+| nearEdge | `32` | px from the screen edge where lineUpAtEdge applies | Guess: research has "near the screen edge", not how near | guess |
 | overlordCastEvery | `180` | frames | Research: ROM 005450 | confirmed |
 | scoreStageMultiplier | `[1,1,2,2,3,3,3,3]` | by stage 1-7 | Research: ROM 001EF8 | confirmed |
 | flinchFrames | `15` | frames (hittable again when it ends) | Research: 005B76 | confirmed |

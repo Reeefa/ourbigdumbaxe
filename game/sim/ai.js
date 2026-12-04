@@ -4,6 +4,7 @@
 
 import { tuning } from "../tuning.js";
 import { beaten } from "./combat.js";
+import { rngOf } from "../engine/rng.js";
 
 const E = () => tuning.enemy;
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
@@ -55,9 +56,13 @@ function assignSides(h, list) {
 }
 
 // Spacing and speed for this enemy (by kind and colour variant).
-export function spacingOf(e) {
+// The hulk and the overlord line up a little more loosely near the screen's edges.
+export function spacingOf(e, world = null) {
   const S = E().spacing[e.riding ? "riding" : e.type] ?? E().spacing.soldierA;
-  return { near: S.near, attackUnder: S.attackUnder, far: byVariant(S.far, e.variant), lineUp: byVariant(S.lineUp, e.variant) };
+  let lineUp = byVariant(S.lineUp, e.variant);
+  const C = world?.camera;
+  if (S.lineUpAtEdge && C && (e.x - C.x < E().nearEdge || C.x + C.width - e.x < E().nearEdge)) lineUp = S.lineUpAtEdge;
+  return { near: S.near, attackUnder: S.attackUnder, far: byVariant(S.far, e.variant), lineUp };
 }
 
 export function speedOf(e) {
@@ -90,12 +95,21 @@ export function think(world, e) {
     e.facing = Math.sign(mid - e.x) || e.facing;
     setWalk(e); return null;
   }
+  // The hulk and the overlord back away from a hero running or dash-attacking at them, face to face.
+  if (E().braces.includes(e.type) && (h.state === "run" || h.state === "dash") && Math.abs(h.z - e.z) < M.backAway.fromThrustWithinDepth
+    && Math.sign(e.x - h.x) === h.facing && Math.sign(h.x - e.x) === e.facing) {
+    e.x += Math.sign(e.x - h.x || 1) * speedOf(e).x * M.backAway.speedFactor; setWalk(e); return null;
+  }
+
   if (e.mode === "wait") { waitStep(world, e, h); return null; }
   if (h.invincible > 0) { stand(e); e.facing = Math.sign(h.x - e.x) || e.facing; return null; }
 
+  // The tall soldier spins to hit a hero behind it (twice, turning, if there's one in front too).
+  if (e.type === "tallSoldier" && !e.riding) { const spin = spinPick(world, e); if (spin) return spin; }
+
   const side = e.mode === "right" ? 1 : e.mode === "left" ? -1 : Math.sign(e.x - h.x) || 1;
   const dx = e.x - h.x, adx = Math.abs(dx), dz = h.z - e.z, adz = Math.abs(dz);
-  const sp = spacingOf(e), v = speedOf(e);
+  const sp = spacingOf(e, world), v = speedOf(e);
   e.facing = Math.sign(-dx) || e.facing;
 
   if (Math.sign(dx || side) !== side) return wrongSide(world, e, h, side, v);
@@ -165,10 +179,31 @@ function pickAttack(world, e, adx, sp) {
       if (adx >= R.doubleSwipe[0] && adx <= R.doubleSwipe[1]) return "doubleSwipe";
       if (adx < R.quickSwipeUnder) return "quickSwipe";
       return null;
-    case "soldierA": case "soldierB":
+    case "soldierA": case "soldierB": case "tallSoldier":
       if (e.farFor >= E().farFramesBeforeDash) return "dash";
       if (adx >= sp.near && adx < sp.attackUnder) return "doubleSwing";
       return null;
+    case "hulk": {
+      const H = E().hulkRanges;
+      if (adx < H.swing) return "closeSwing";
+      if (adx < H.longSwing) return "longSwing";
+      return null;
+    }
+    case "knight": {
+      const K = E().knight, [lo, hi] = E().knightLeapRange;
+      // In the leap band it rolls once for a leaping attack; out of it, the roll is forgotten.
+      if (adx >= lo && adx <= hi) {
+        if (e.leapRoll === undefined || e.leapRoll === null) e.leapRoll = rngOf(world)() < K.leapChance;
+        if (e.leapRoll) { e.leapRoll = null; return "leap"; }
+      } else e.leapRoll = null;
+      if (e.farFor >= E().farFramesBeforeDash) return "dash";
+      if (adx < K.attackUnder) {
+        // A random pick from its table, never the same twice running.
+        const list = K.table.filter((m) => m !== e.lastMove);
+        return (e.lastMove = rngOf(world).pick(list));
+      }
+      return null;
+    }
     case "giant": {
       const h = world.actors.find((a) => a.id === e.targetId);
       if (adx < E().giantGrabRange && h && !h.riding) return "grab";
@@ -178,6 +213,18 @@ function pickAttack(world, e, adx, sp) {
     default:
       return null; // other kinds come with their stages
   }
+}
+
+// A hero (not blinking or held) behind the tall soldier, lined up and within reach of its back hit.
+function spinPick(world, e) {
+  const sp = spacingOf(e, world), T = E().tallSpin;
+  const near = (h, sideWanted, reach) => {
+    const ahead = (h.x - e.x) * e.facing;
+    return Math.abs(h.z - e.z) < sp.lineUp && !untouchable(h) && Math.sign(ahead) === sideWanted && Math.abs(ahead) < reach;
+  };
+  const heroes = liveHeroes(world);
+  if (!heroes.some((h) => near(h, -1, T.behindUnder))) return null;
+  return heroes.some((h) => near(h, 1, T.bothSidesUnder)) ? "doubleBackHit" : "backHit";
 }
 
 function stand(e) { if (e.state !== "stand") { e.state = "stand"; e.t = 0; } }

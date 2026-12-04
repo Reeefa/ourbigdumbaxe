@@ -46,19 +46,28 @@ export function scriptOf(e, name) {
 }
 
 export function startEnemyAttack(world, e, name) {
-  e.state = name === "dash" ? "dash" : "attack"; e.t = 0;
+  e.state = name === "dash" || name === "leap" ? "dash" : "attack"; e.t = 0;
   const S = scriptOf(e, name);
   e.move = { name, t: 0, hits: (S?.hits ?? [0]).map(() => []), thrown: false, leaping: false, victim: null };
-  if (name === "dash") {
+  if (name === "dash" || name === "leap") {
     const h = world.actors.find((a) => a.id === e.targetId);
     e.facing = Math.sign((h?.x ?? e.x + e.facing) - e.x) || e.facing;
+  }
+  if (name === "leap") {
+    // The knight's leaping attack: straight into the air, landing leapLandsPast beyond the hero.
+    const K = tuning.enemy.knight, h = world.actors.find((a) => a.id === e.targetId);
+    const air = Math.floor((2 * K.leapUp) / tuning.hero.gravity) + 1; // frames until it lands
+    e.move.leaping = true; e.vy = K.leapUp;
+    e.move.speed = (Math.abs((h?.x ?? e.x) - e.x) + K.leapLandsPast) / air;
   }
 }
 
 function stepEnemyAttack(world, e) {
   const E = tuning.enemy, mv = e.move, S = scriptOf(e, mv.name);
   const boxes = E.moveBoxes[e.type]?.[mv.name] ?? [];
+  const turns = E.moveTurns?.[e.type]?.[mv.name] ?? [];
   (S?.hits ?? []).forEach(([start, len, power, type], i) => {
+    if (mv.t === start && turns.includes(i)) e.facing = -e.facing; // spins round before this hit
     if (mv.t < start || mv.t >= start + len || boxes[i] === undefined) return;
     const A = E.attackBoxes[e.type][boxes[i]];
     heroesHit(world, e, moveBox(e, A.box), mv.hits[i], power ?? A.power, type ?? A.type);
@@ -79,6 +88,7 @@ function stepEnemyAttack(world, e) {
 }
 
 // The soldiers' charge: runs at the hero (no hit), leaps from 88 px short in its close-hit pose until it lands.
+// The knight's leap starts already in the air (startEnemyAttack) with its own speed and diving pose.
 function stepDash(world, e) {
   const E = tuning.enemy, C = E.charge, mv = e.move, H = tuning.hero;
   const h = world.actors.find((a) => a.id === e.targetId);
@@ -88,12 +98,12 @@ function stepDash(world, e) {
     e.t++; mv.t++;
     return;
   }
-  const box = E.moveBoxes[e.type]?.dash?.[0];
+  const box = E.moveBoxes[e.type]?.[mv.name]?.[0];
   if (box !== undefined) {
     const A = E.attackBoxes[e.type][box];
     heroesHit(world, e, moveBox(e, A.box), mv.hits[0], A.power, A.type);
   }
-  e.x += e.facing * C.runSpeed; e.y += e.vy;
+  e.x += e.facing * (mv.speed ?? C.runSpeed); e.y += e.vy;
   e.vy = Math.max(e.vy - H.gravity, -H.maxFall);
   e.t++; mv.t++;
   if (e.y <= 0) { e.y = 0; e.vy = 0; e.move = null; e.state = "stand"; e.t = 0; e.farFor = 0; }
