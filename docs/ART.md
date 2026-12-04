@@ -280,3 +280,8 @@ play.js `pick` follows `times` when an animation has them. Sheet: `docs/art/enem
 
 ## The overlord's spell (art, 2026-12-04)
 `game/art/spells.js` scene "overlord" (SCENE_OF.overlord[1]): cigar smoke rings drift up, the screen turns funfair purple, a prize wheel rises over the street and spins slower and slower, then neon bolts hit every hero and tickets and coins rain down. play.js passes heroId "overlord" for world.spell.byEnemy. Preview `docs/art/spell-overlord.gif`.
+
+## Duel arena (owner, 2026-12-04)
+Inside the pizza restaurant, all the furniture messily pushed aside to make a makeshift street-brawl arena. One screen, 320x224, never scrolls; floor from y 147. Layout `docs/art/requests/axe-arena-layout-blurred.png` (tools/art/arena-layout.py), zones in `-guide.png`.
+> side-scrolling 16-bit beat 'em up arena background, pixel art, side view, inside a run-down family pizza restaurant at night turned into a makeshift street-brawl arena, all the tables and chairs messily shoved aside and piled against the walls, a table tipped on its side, a small animatronic show stage with closed red curtains at the back, faded posters on a red painted wall, two old arcade cabinets at the left, the counter and a glowing pizza oven at the right, warm overhead lights, a black and white checkered tile floor filling the bottom 35% of the image, flat and clear for characters to fight on, no people, no animatronics, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 10:7 --iw 1.5 --style raw
+Cut with `tools/art/cut-stage.py <picture> <floor y> game/art/stages/arena.png` (then trim to 320 wide).
