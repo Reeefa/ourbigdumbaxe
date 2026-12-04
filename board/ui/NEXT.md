@@ -1,5 +1,5 @@
 # ui: NEXT
-The game is on the page: `game/play.js` (lead's) draws the world and opens your HUD and overlays. Put new screens in your own files; note the lead how to call them and the lead wires them in.
-- [x] Continue with two or three players: the others play on while one player's countdown runs (play.js freezes everyone for now). Give the lead a step-from-the-game-loop way that doesn't poll the same input twice.
-- [x] `game/screens/scenes.js`: drawn on the game's 320x224 canvas: the "go on" marker, stage clear (points tally), and a stage title card. Functions taking (g, world, t).
-- [x] Sound in play: which stand-in plays on hit, knockdown, pickup, magic, beast, continue; a `playEvents(world, prev)` that reads the world each frame.
+The game is on the page (`game/play.js`, lead's). New screens in your own files; note the lead how to call them.
+- [ ] Camp moment on the canvas (scenes.js): "Kick the thieves for their sacks" hint and "press a button to wake" over each sleeping hero; the camp's end card.
+- [ ] Duel screens: round start, round win, ladder between rounds, versus result (research modes.md "Duel").
+- [ ] A sound volume and music volume option (sound.js setVolume), saved with the options.
