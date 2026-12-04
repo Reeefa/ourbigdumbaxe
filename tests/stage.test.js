@@ -20,7 +20,9 @@ export function bot(w, h, i) {
   for (const e of list) if (Math.abs(e.x - h.x) + Math.abs(e.z - h.z) < Math.abs(t.x - h.x) + Math.abs(t.z - h.z)) t = e;
   const dx = t.x - h.x, dz = t.z - h.z, side = dx >= 0 ? 1 : -1, adx = Math.abs(dx);
   const inp = {};
-  if (Math.abs(dz) >= 4) inp[dz > 0 ? "down" : "up"] = true;
+  // Far off, come in on a lane beside it (out of a thrower's line); close, line up.
+  const lane = adx > 60 ? (t.z > 36 ? t.z - 14 : t.z + 14) : t.z, dl = lane - h.z;
+  if (Math.abs(dl) >= 4) inp[dl > 0 ? "down" : "up"] = true;
   const toward = side > 0 ? "right" : "left", away = side > 0 ? "left" : "right";
   if (adx > 34) inp[toward] = true;
   else if (adx < 18 && Math.abs(h.x - (side > 0 ? w.bounds.xMin : w.bounds.xMax)) > 4) inp[away] = true; // step back to swing room
@@ -147,7 +149,7 @@ test("the giant grabs a hero close by, holds it and throws it", () => {
   const g = enemies(w)[0];
   assert.equal(g.move?.name, "grab");
   assert.equal(h.state, "held");
-  runFrames(w, tuning.enemy.attackTimings.giant.grab.total[0], [{}]);
+  runFrames(w, tuning.enemy.hitsByVariant.giant.anim16[0].total, [{}]);
   assert.equal(h.state, "thrown");
   assert.equal(h.vx, g.facing * tuning.move.throwFlight.x);
 });

@@ -117,9 +117,12 @@ Enemy kinds, health by variant, ranges.
 | spacing | (see tuning.js) | px per kind: near, attackUnder, far (by variant), lineUp (strict) | Research: tables 07EFA8, 0063A6-00648C | confirmed |
 | walkSpeeds | (see tuning.js) | px/frame [sideways, depth] by variant | Research: table 07EED0 | confirmed |
 | movement | (see tuning.js) | stopping, wrong side, waiting crowd, backing away | Research: 0060F0-006496 | confirmed |
-| attackTimings | (see tuning.js) | hits [start, frames], total by variant | Research: script table 07EE64 | confirmed |
+| hitsByVariant | (see tuning.js) | per kind and animation, per colour variant: total frames, hits [start, frames, power, type] | Research: scripts 07EE64 (2026-12-03) | confirmed |
+| moveAnims | (see tuning.js) | which animation each move name plays | Research: enemies.md attack table (anim numbers) | confirmed |
+| charge | (see tuning.js) | soldiers' charge: run 5 px/frame (no hit), leap 88 px short of the hero (up 3.75), close-hit pose until landing | Research: 005592-00566C | confirmed |
+| attackTimings | (see tuning.js) | variant 0 hits [start, frames], total by variant (hitsByVariant is what the game uses) | Research: script table 07EE64 | confirmed |
 | attackBoxes | (see tuning.js) | [centre in front, centre up, half w, half h], power, type | Research: enemy frame tables | confirmed |
-| moveBoxes | (see tuning.js) | which attackBoxes each move's hits use, in order | Fight: from research's "same order of poses"; the soldiers' dash using the close hit is a guess | guess (asked research) |
+| moveBoxes | (see tuning.js) | which attackBoxes each move's hits use, in order | Research: same order of poses; the close hit is the charge's leap | confirmed |
 | giantHoldOffset | `24` | px: where a hero held by the giant hangs in front of it | Fight | guess |
 | pauseAfterFlinch | `20` | frames | Research: enemies.md getting hit | confirmed |
 | farFramesBeforeDash | `12` | frames lined up and far before a dash | Research: enemies.md spacing | confirmed |

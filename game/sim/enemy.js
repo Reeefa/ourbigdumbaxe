@@ -37,25 +37,30 @@ const heroesHit = (world, e, box, hitList, power, type) => {
   }
 };
 
+// This enemy's script for a move: { total, hits: [[start, frames, power, type], ...] } for its colour variant.
+export function scriptOf(e, name) {
+  const E = tuning.enemy, anim = E.moveAnims[e.type]?.[name];
+  const list = anim && E.hitsByVariant[e.type]?.[anim];
+  return list ? list[Math.min(e.variant, list.length - 1)] : null;
+}
+
 export function startEnemyAttack(world, e, name) {
   e.state = name === "dash" ? "dash" : "attack"; e.t = 0;
-  const T = tuning.enemy.attackTimings[e.type]?.[name];
-  e.move = { name, t: 0, hits: (T?.hits ?? [0]).map(() => []), thrown: false, to: null, victim: null };
+  const S = scriptOf(e, name);
+  e.move = { name, t: 0, hits: (S?.hits ?? [0]).map(() => []), thrown: false, leaping: false, victim: null };
   if (name === "dash") {
     const h = world.actors.find((a) => a.id === e.targetId);
-    const dir = Math.sign((h?.x ?? e.x + e.facing) - e.x) || e.facing;
-    e.facing = dir;
-    e.move.to = (h ? h.x : e.x) + dir * tuning.enemy.dashOvershoot;
+    e.facing = Math.sign((h?.x ?? e.x + e.facing) - e.x) || e.facing;
   }
 }
 
 function stepEnemyAttack(world, e) {
-  const E = tuning.enemy, mv = e.move, T = E.attackTimings[e.type]?.[mv.name];
+  const E = tuning.enemy, mv = e.move, S = scriptOf(e, mv.name);
   const boxes = E.moveBoxes[e.type]?.[mv.name] ?? [];
-  (T?.hits ?? []).forEach(([start, len], i) => {
+  (S?.hits ?? []).forEach(([start, len, power, type], i) => {
     if (mv.t < start || mv.t >= start + len || boxes[i] === undefined) return;
     const A = E.attackBoxes[e.type][boxes[i]];
-    heroesHit(world, e, moveBox(e, A.box), mv.hits[i], A.power, A.type);
+    heroesHit(world, e, moveBox(e, A.box), mv.hits[i], power ?? A.power, type ?? A.type);
   });
   if (mv.name === "throw" && !mv.thrown && mv.t >= byVariant(E.shot.release, e.variant)) {
     mv.thrown = true;
@@ -66,22 +71,31 @@ function stepEnemyAttack(world, e) {
   if (v && (v.state !== "held" || v.heldBy !== e.id)) mv.victim = null;
   else if (v) { v.x = e.x + e.facing * E.giantHoldOffset; v.z = e.z; v.y = 0; }
   mv.t++; e.t++;
-  if (mv.t >= byVariant(T?.total ?? 1, e.variant)) {
+  if (mv.t >= (S?.total ?? 1)) {
     if (mv.victim && v) throwActor(v, e.facing);
     e.move = null; e.state = "stand"; e.t = 0;
   }
 }
 
+// The soldiers' charge: runs at the hero (no hit), leaps from 88 px short in its close-hit pose until it lands.
 function stepDash(world, e) {
-  const E = tuning.enemy, mv = e.move;
+  const E = tuning.enemy, C = E.charge, mv = e.move, H = tuning.hero;
+  const h = world.actors.find((a) => a.id === e.targetId);
+  if (!mv.leaping) {
+    e.x += e.facing * C.runSpeed;
+    if (!h || (h.x - e.x) * e.facing <= C.leapAtShortOfHero) { mv.leaping = true; e.vy = C.leapUp; }
+    e.t++; mv.t++;
+    return;
+  }
   const box = E.moveBoxes[e.type]?.dash?.[0];
   if (box !== undefined) {
     const A = E.attackBoxes[e.type][box];
     heroesHit(world, e, moveBox(e, A.box), mv.hits[0], A.power, A.type);
   }
-  const step = E.dashSpeed;
-  if (Math.abs(mv.to - e.x) <= step) { e.x = mv.to; e.move = null; e.state = "stand"; e.t = 0; e.farFor = 0; e.facing = -e.facing; }
-  else { e.x += Math.sign(mv.to - e.x) * step; e.t++; mv.t++; }
+  e.x += e.facing * C.runSpeed; e.y += e.vy;
+  e.vy = Math.max(e.vy - H.gravity, -H.maxFall);
+  e.t++; mv.t++;
+  if (e.y <= 0) { e.y = 0; e.vy = 0; e.move = null; e.state = "stand"; e.t = 0; e.farFor = 0; }
 }
 
 function stepRush(world, e) {

@@ -97,7 +97,7 @@ test("18: attackers stand still on a hero blinking after a respawn", () => {
 
 test("a soldier's double swing hits on its frames: 2 each, the hero flinches", () => {
   const w = world([{ kind: "soldierA", x: 440, z: 40 }]);
-  const h = hero(w), T = E.attackTimings.soldierA.doubleSwing;
+  const h = hero(w), T = { hits: E.hitsByVariant.soldierA.anim5[0].hits };
   stepWorld(w, [{}]);
   assert.equal(foes(w)[0].move.name, "doubleSwing");
   const hp0 = h.health.points;
@@ -108,19 +108,36 @@ test("a soldier's double swing hits on its frames: 2 each, the hero flinches", (
   assert.equal(h.state, "hurt");
 });
 
-test("5: soldier lined up 120 px away (a colour that dashes from 80) dashes at 5 px/frame to 88 px past", () => {
+test("5: a soldier lined up and far (a colour that charges from 80) runs at 5 px/frame, leaps from 88 px short, knocks down", () => {
   const w = world([{ kind: "soldierA", variant: 2, x: 520, z: 40 }]);
   const h = hero(w);
-  h.invincible = 0;
-  let dashing = null;
-  for (let i = 0; i < 40 && !dashing; i++) { stepWorld(w, [{}]); if (foes(w)[0].state === "dash") dashing = foes(w)[0]; }
-  assert.ok(dashing, "dashed");
-  const x0 = dashing.x;
+  let c = null;
+  for (let i = 0; i < 40 && !c; i++) { stepWorld(w, [{}]); if (foes(w)[0].state === "dash") c = foes(w)[0]; }
+  assert.ok(c, "charged");
+  const x0 = c.x;
   stepWorld(w, [{}]);
-  assert.equal(x0 - dashing.x, E.dashSpeed);
-  for (let i = 0; i < 100 && dashing.state === "dash"; i++) stepWorld(w, [{}]);
-  assert.equal(dashing.x, 400 - E.dashOvershoot);
-  assert.ok(["knocked", "down"].includes(h.state), "the dash knocked the hero down");
+  assert.equal(x0 - c.x, E.charge.runSpeed);
+  assert.equal(c.y, 0, "no hit box while running");
+  for (let i = 0; i < 40 && !c.move?.leaping; i++) stepWorld(w, [{}]);
+  assert.ok(c.x - h.x <= E.charge.leapAtShortOfHero + E.charge.runSpeed);
+  assert.ok(c.y > 0 || c.vy > 0, "leaping");
+  for (let i = 0; i < 60 && c.state === "dash"; i++) stepWorld(w, [{}]);
+  assert.ok(["knocked", "down"].includes(h.state), "the leap knocked the hero down");
+});
+
+test("7: soldier A variant 2 in reach: hits at frames 21 and 33, acts again at 46", () => {
+  const w = world([{ kind: "soldierA", variant: 2, x: 440, z: 40 }]);
+  const h = hero(w), hits = [];
+  let p = h.health.points, e;
+  for (let f = 0; f < 50; f++) {
+    stepWorld(w, [{}]);
+    e = foes(w)[0];
+    if (f === 0) assert.equal(e.move?.name, "doubleSwing");
+    if (h.health.points !== p) { hits.push(f); p = h.health.points; }
+    h.state = "stand"; h.t = 0; // keep the hero standing so both hits can land
+    if (f === 45) assert.equal(e.move, null, "free at 46");
+  }
+  assert.deepEqual(hits, [21, 33]);
 });
 
 test("4: thrower lined up 100 px away throws; the weapon flies 3 px/frame and knocks the hero down", () => {
