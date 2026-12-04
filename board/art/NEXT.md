@@ -1,7 +1,5 @@
 # art: NEXT
-Our own pictures only (rule 2): nothing traced or copied from the original. Show every new picture to the owner in the chat. Check `ART-INDEX.md` in `Games\_library` first.
-- [x] `docs/ART.md`: the look (palette, outline, size on screen, pixel or smooth), with one style sheet picture.
-- [x] The three heroes (fighter, amazon, dwarf roles), our own designs, drawn in code: stand and walk first.
-- [x] Every pose in fight's pose list (wait for its note if it hasn't come).
-- [x] The first enemy kinds fight builds (soldiers, then the rest).
-- [x] The first stage background and scenery, our own place.
+Our own pictures only (rule 2). Show every new picture to the owner in the chat.
+- [ ] The three beasts and their poses (research: mounts.md), with and without a rider.
+- [ ] Magic effects per hero and level (research: magic.md), and the pot pickup and the thieves.
+- [ ] Share picture (1200×630) and icons (favicon, apple-touch-icon) from the heroes, to replace the template's.
