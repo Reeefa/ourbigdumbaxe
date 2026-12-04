@@ -101,3 +101,22 @@ Frames from the start of the attack; every listed pose has a hit box (power 8, k
 | Breath | `07:3 08:3 09:2 08:1 09:1 … 09:2 08:3 07:3 02:8` (33) | the flame is out **0–24**: reach 76 at 0–2 and 22–24; 92 at 3–5, 8, 10, 12, 14, 16, 19–21; 108 at 6–7, 9, 11, 13, 15, 17–18 |
 | Sweep | `07:2 08:2 09:5 08:2 07:2 ~07:2 08:2 09:5 08:2 07:2` (26) | **2–3 and 9–10** behind; turns at 13; **15–16 and 22–23** on the other side |
 A target hit once can't be hit again until its reaction ends (knocked down: not until it is up and acting).
+
+## Hitting a rider (confirmed 2026-12-04, hit test `0015EC–001604`, `001648`)
+- When either side of a hit test is riding, the game **swaps in the beast**: a rider is hit through **the beast's
+  body box**, and a rider attacks with **the beast's attack box** (`0015F0`: actor with "riding" flag → its mount `+76`).
+  The rider's own body (up on the beast) is never tested.
+- So against a rider, every hero move is tested against the beast's body: walking [0, 24, 24, 16] (from 8 to 40 px up),
+  the sweep beast [0, 24, 24, 24] (0 to 48 up), half-depth 4. Any hit that lands knocks the rider off (no damage).
+- **The dwarf's moves do reach**: slash [32, 20, 20, 20] (0–40 up) overlaps the beast's body when the beast's middle
+  is from 12 px behind to 76 px in front of the dwarf (|gap − 32| < 20 + 24), depth gap under 8. Its jab [34, 20, 24, 12], combo [30, 36, 16, 10],
+  finisher [32, 40, 22, 10] and heavy swing [36, 28, 24, 12] all overlap the beast's height band too
+  (|box height − 24| < box half height + 16).
+- **Grabs never work on a rider** (`001648`: a grab against a riding target is skipped).
+- Fight's open point (dwarf can't knock the thrower off the tail beast) means our rider is being tested with its own
+  raised body; test the beast's body instead.
+
+### Test cases (riders)
+12. Dwarf slashes a soldier riding the tail beast, beast 40 px in front, same depth: the rider falls off.
+13. Any hero grabs at a rider: nothing happens.
+14. A rider's beast breathes: the hit box is the beast's breath box, not the rider's weapon.

@@ -1364,6 +1364,16 @@
    "unit": "frames from attack start (inclusive)",
    "source": "ROM 00681A, 006824, 006846 with frame tables 0597A2/05B24A",
    "confidence": "confirmed"
+  },
+  "riderHitUsesBeastBox": {
+   "value": {
+    "bodyFromBeast": true,
+    "attackFromBeast": true,
+    "grabOnRider": false
+   },
+   "unit": "",
+   "source": "ROM 0015F0-001604, 001648",
+   "confidence": "confirmed"
   }
  },
  "enemy": {
@@ -4012,9 +4022,85 @@
    "confidence": "confirmed"
   },
   "duelRounds": {
-   "value": 15,
-   "unit": "rounds",
-   "source": "ROM 00A3CC",
+   "value": [
+    {
+     "round": 1,
+     "enemies": "soldierA",
+     "variant": 0
+    },
+    {
+     "round": 2,
+     "enemies": "soldierB on sweep beast",
+     "variant": 1
+    },
+    {
+     "round": 3,
+     "enemies": "tallSoldier",
+     "variant": 0
+    },
+    {
+     "round": 4,
+     "enemies": "2 soldierB",
+     "variant": 1
+    },
+    {
+     "round": 5,
+     "enemies": "2 soldierA on tail/breath beasts",
+     "variant": 2
+    },
+    {
+     "round": 6,
+     "enemies": "2 knight",
+     "variant": 0
+    },
+    {
+     "round": 7,
+     "enemies": "2 soldierA on sweep + tail/breath",
+     "variant": 3
+    },
+    {
+     "round": 8,
+     "enemies": "hulk",
+     "variant": 0
+    },
+    {
+     "round": 9,
+     "enemies": "2 tallSoldier",
+     "variant": 1
+    },
+    {
+     "round": 10,
+     "enemies": "2 giant",
+     "variant": 0
+    },
+    {
+     "round": 11,
+     "enemies": "2 soldierA + soldierB",
+     "variant": 4
+    },
+    {
+     "round": 12,
+     "enemies": "2 tallSoldier",
+     "variant": 2
+    },
+    {
+     "round": 13,
+     "enemies": "2 giant",
+     "variant": 2
+    },
+    {
+     "round": 14,
+     "enemies": "3 knight",
+     "variant": 2
+    },
+    {
+     "round": 15,
+     "enemies": "2 hulk",
+     "variant": 2
+    }
+   ],
+   "unit": "",
+   "source": "ROM wave groups 0x15+round-1 at 0752B0, 00A194",
    "confidence": "confirmed"
   },
   "duelEnemyBars": {
@@ -4140,6 +4226,10 @@
     "floorDepthAtHeight163": [
      491,
      618
+    ],
+    "epilogueSpotsNotDuel": [
+     688,
+     1040
     ]
    },
    "unit": "px",
@@ -4244,6 +4334,45 @@
    },
    "unit": "frames, px/frame",
    "source": "ROM 009CDA-009EE8, 00A840-00A93E, 00EFD4-00F09C, 0097B4, 074B16, 074AB8",
+   "confidence": "confirmed"
+  },
+  "duelEndings": {
+   "value": {
+    "lostMessage": 300,
+    "wonMessage": 300,
+    "twoPlayerMessage": 300,
+    "skippable": true,
+    "results": {
+     "frames": 900,
+     "twoPlayer": false
+    }
+   },
+   "unit": "frames",
+   "source": "ROM 00A2B6-00A420",
+   "confidence": "confirmed"
+  },
+  "resultsClass": {
+   "value": {
+    "rating": "points*10/max(1,livesLost) + lifeBonus",
+    "lifeBonus": {
+     "3 bars": 200,
+     "4 bars": 100,
+     "more": 0,
+     "duel": 0
+    },
+    "thresholds": [
+     1000,
+     900,
+     800,
+     700,
+     600,
+     500,
+     400
+    ],
+    "rows": 8
+   },
+   "unit": "",
+   "source": "ROM 00ABCA-00AC22, 00AB60, 000594, 000FF6",
    "confidence": "confirmed"
   }
  },

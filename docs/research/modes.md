@@ -65,7 +65,7 @@ From the original's ROM, with the public guide for menu wording. Research notes 
   never moves in the duel (`00D6A6`).
 - **Floor**: a flat floor at height 163; heroes start at depth 547: one player at x 800, player 2 at x 944
   (table `07529C`, `00A424`). Depth limits come from the arena's floor map (not decoded; likely a flat band like the
-  stages). A second set (x 688 and 1040, likely the two-player duel walking in from the sides) is unconfirmed.
+  stages). The second set in that table (x 688 and 1040, entry 9) belongs to the epilogue scene after the final boss, not the duel (the duel always loads entry 8, `00A15A`) (confirmed 2026-12-04).
 - Enemies of a round come in as the round's wave group (`0x15 + round`), from the screen sides.
 - **Arena floor (confirmed 2026-12-03, collision map `07471E` → RAM `FF9700`, lookup `004BA8`; tool `tools/colmap.py`)**:
   the duel uses **stage 6's floor map** (same entry). Cells are 8 px; a cell is looked up at sideways x and
@@ -100,23 +100,25 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 - Round line-ups (confirmed: round n spawns wave group `0x15 + n`, `00A194`; every enemy's health is then set to the
   round's bars, `00E608`). "Riding" = enters already on a beast (see `mounts.md`).
 
-| Round | Enemies | Bars each |
+| Round | Enemies (colour variant) | Bars each |
 | --- | --- | --- |
-| 1 | 1 soldier A | 2 |
-| 2 | 1 soldier B riding the sweep beast | 2 |
-| 3 | 1 tall soldier | 4 |
-| 4 | 2 soldiers B | 2 |
-| 5 | 2 soldiers A, each riding a tail/breath beast | 3 |
-| 6 | 2 knights | 2 |
-| 7 | 2 soldiers A, one on the sweep beast, one on a tail/breath beast | 4 |
-| 8 | 1 hulk | 7 |
-| 9 | 2 tall soldiers | 5 |
-| 10 | 2 giants | 5 |
-| 11 | 2 soldiers A + 1 soldier B | 3 |
-| 12 | 2 tall soldiers | 5 |
-| 13 | 2 giants | 7 |
-| 14 | 3 knights | 5 |
-| 15 | 2 hulks | 8 |
+| 1 | 1 soldier A (v0) | 2 |
+| 2 | 1 soldier B (v1) riding the sweep beast | 2 |
+| 3 | 1 tall soldier (v0) | 4 |
+| 4 | 2 soldiers B (v1) | 2 |
+| 5 | 2 soldiers A (v2), each riding a tail/breath beast | 3 |
+| 6 | 2 knights (v0) | 2 |
+| 7 | 2 soldiers A (v3), one on the sweep beast, one on a tail/breath beast | 4 |
+| 8 | 1 hulk (v0) | 7 |
+| 9 | 2 tall soldiers (v1) | 5 |
+| 10 | 2 giants (v0) | 5 |
+| 11 | 2 soldiers A + 1 soldier B (v4) | 3 |
+| 12 | 2 tall soldiers (v2) | 5 |
+| 13 | 2 giants (v2) | 7 |
+| 14 | 3 knights (v2) | 5 |
+| 15 | 2 hulks (v2) | 8 |
+(Variants confirmed 2026-12-04 by replaying each round's group; giants and hulks come in as slots free, which for
+two of them means both at once. Tool: `tools/duelrounds.py`.)
 - Each round also loads a colour variant, which sets the enemies' attack speed (`enemies.md`).
 - Duel fighters get **no pots** (confirmed 2026-12-03, see "Duel, in full").
 
@@ -197,3 +199,29 @@ For our game (rule 2): our own map and our own notes; the timings above are the 
     at 710 frames.
 15. Pressing a button at frame 50 ends the map screen at once.
 16. After stage 6: no map screen; stage 7 starts.
+
+## Duel endings and the results screen (confirmed 2026-12-04, `00A2B6–00A420`, results `009A52–009B26`, grading `00AB44–00AC22`, messages `07FC82`)
+### One player (the 15-round ladder)
+- **Lost** (the hero's one life gone): controls lock, a message on a dark screen for **300 frames** (any button skips):
+  in substance "unfortunately you were beaten on your way to glory; try again, good luck" (#7–#14).
+- **Won all 15**: the hero's remaining **bars** are added to the points, then a message for **300 frames**:
+  in substance "congratulations, you fought bravely against every enemy and won outright; now try another mode" (#15).
+- Then the **results screen** (below), then the title.
+### Two players
+- When one hero's life is gone, a message for **300 frames** (any button skips): "player 1 won this duel" or
+  "player 2 won this duel" (#5, #6), with "practise your moves by fighting each other again" (#16).
+- **No results screen**: straight back to the title (`00A410` → `009B06`).
+### Results screen (story and one-player duel)
+- Shown for **900 frames** or until any button; then back to the title (`009AF2`, `009B26`).
+- Header: the word **class** and the setting played: easy, normal or hard, or "duel" (`00AB96`).
+- For each player: hero, points, and a **class** worked out as
+  **rating = total points × 10 ÷ lives lost** (at least 1), **+ 200** if the Life option was 3 bars, **+ 100** if 4
+  bars, + 0 for more (story only; the duel adds nothing) (`00ABCA–00AC0E`; lives lost are counted at `000594`,
+  `000FF6`). The class is one of 8 rows by thresholds **1000, 900, 800, 700, 600, 500, 400** (and below 400); the
+  hero's small figure (actor `66`) stands on the row reached (`00AB44`, `00AB60`). The row names are pictures, not
+  text (not decoded).
+### Test cases (duel endings)
+17. One player loses in round 6: 300-frame message, then results 900 frames, then title.
+18. Two-player duel, player 2 loses: "player 1 won" message 300 frames, then the title (no results).
+19. Story, Life option 3 bars, 4000 points, 1 life lost: rating 40000 + 200: top class.
+20. 3000 points, 6 lives lost: rating 5000; with 40 lives lost (750): the 700–799 row.
