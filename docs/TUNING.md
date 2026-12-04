@@ -70,6 +70,13 @@ Pots and spells.
 | chooseNextStep | `10` | frames | Research: ROM 00EDB6 | confirmed |
 | enemySpellPower | `8` | points to each hero | Research: ROM 009058 | confirmed |
 | stage1StartPots | `1` | pots | Research: ROM 00A46A (stage 1 only) | confirmed |
+| castTimeline | `{"freezeAt":0,"start":1,"dim":17,"pause":10,"restore":1,"brighten":15,"end":3}` | frames | Research: spell driver 007C02 | confirmed |
+| effectsWait | `60` | frames a spell's effects take to clear where research says "effects" | Fight: research says likely under a second or two | guess (asked research) |
+| sceneDamageAt | (see tuning.js) | frames from the scene start to the damage, per hero and level | Research: magic.md scene table; amazon 5 = effects + 230 and fighter 5 = effects + 31 use effectsWait | confirmed (two with effectsWait) |
+| sceneAfterDamage | (see tuning.js) | frames from the damage to the scene's end | Research: magic.md; "effects" = effectsWait | likely |
+| throwerPots | `2` | pots the thrower carries, one dropped per knockdown | Research: stages.md 0020CC, 005B04 | confirmed |
+| pickupDrift | `0.5` | px/frame | Research: stages.md pickups | confirmed |
+| pickupBody | `[0,8,8,8]` | [centre in front, centre up, half w, half h] | Fight | guess |
 
 - `spendAllByDefault`: Default is hold to choose the level; an option spends all pots.
 - `targets`: Spells hit every enemy in play, never the other player.

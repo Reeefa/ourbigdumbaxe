@@ -59,6 +59,13 @@ export const tuning = {
     chooseNextStep: 10,
     enemySpellPower: 8,
     stage1StartPots: 1,
+    castTimeline: {"freezeAt":0,"start":1,"dim":17,"pause":10,"restore":1,"brighten":15,"end":3},
+    effectsWait: 60,
+    sceneDamageAt: {"amazon":[251,251,251,240,290,300,430,334],"fighter":[240,240,336,300,91],"dwarf":[270,270,270,240]},
+    sceneAfterDamage: {"amazon":[60,60,60,60,60,60,1,0],"fighter":[60,60,20,20,0],"dwarf":[60,60,60,90]},
+    throwerPots: 2,
+    pickupDrift: 0.5,
+    pickupBody: [0,8,8,8],
   },
 
   // mount: The three beasts and riding them.

@@ -22,6 +22,7 @@ export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, 
     mode: null, targetId: null, pause: 0, farFor: 0, entered: false,
     active,                      // false: stands and takes hits only (tests, not yet in play)
     heldBy: null, lastHitBy: null, gone: false,
+    carry: kind === "thrower" ? { pots: tuning.magic.throwerPots } : null,
   };
 }
 

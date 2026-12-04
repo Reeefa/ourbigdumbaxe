@@ -5,6 +5,7 @@
 
 import { tuning } from "../tuning.js";
 import { award } from "./run.js";
+import { dropCarried } from "./magic.js";
 
 export const HIT = { light: 1, combo: 3, knockdown: 4, grab: 5 };
 
@@ -93,6 +94,7 @@ export function knockDown(world, target, dir) {
   const S = tuning.score, E = tuning.enemy;
   react(target, "knocked");
   target.heldBy = null;
+  dropCarried(world, target);
   let x, up;
   if (isHero(target)) { x = world.stage === 7 ? S.knockdownFlightStage7 : S.knockdownFlight.x; up = S.knockdownFlight.up; }
   else { x = target.type === "smallFighter" ? E.knockdownFlight.smallFighterX : E.knockdownFlight.x; up = E.knockdownFlight.up; }

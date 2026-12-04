@@ -7,6 +7,7 @@
 import { tuning } from "../tuning.js";
 import { stepReaction } from "./combat.js";
 import { fullHealth, stepDeath } from "./run.js";
+import { stepMagicButton } from "./magic.js";
 import { startAttack, stepAttack, startAirAttack, stepAirAttack, stepDashHit, startBackAttack, stepBackAttack } from "./moves.js";
 
 export const ROLES = ["amazon", "fighter", "dwarf"];
@@ -29,7 +30,8 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1, life = tuning.s
     deaths: 0,                   // lives lost, for the strength rating
     score: 0,
     pots: 0,
-    magicLevel: null,            // the level being chosen while magic is held (magic comes later)
+    magicLevel: null,            // the level being chosen while magic is held
+    magicHeld: 0, lastSpell: 0,
     invincible: 0,               // frames left of the respawn blink
     move: null,                  // the attack being played (moves.js)
     combo: { count: 0, lastHitFrame: -1000, targetId: null, alt: false },
@@ -73,6 +75,8 @@ export function stepHero(world, h, input = NO_INPUT) {
   }
   const busy = stepReaction(world, h);
 
+  if (!busy) stepMagicButton(world, h, inp.magic, pressed.magic);
+  if (h.state === "cast") { h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic }; return h; }
   if (!busy && h.state === "attack") stepAttack(world, h, pressed, dirX);
   if (!busy && h.state === "back" && stepBackAttack(world, h)) setState(h, dirX || dirZ ? "walk" : "stand");
 

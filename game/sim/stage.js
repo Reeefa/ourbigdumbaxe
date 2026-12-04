@@ -29,7 +29,10 @@ export function startStage(w, stageId) {
   w.go = 0;                             // frames left of the "go on" marker
   w.robotsHere = false;
   w.stageDone = false; w.endIn = -1;
-  for (const h of w.actors) if (h.kind === "hero") { h.z = Math.min(h.z, S.street.depth); }
+  for (const h of w.actors) if (h.kind === "hero") {
+    h.z = Math.min(h.z, S.street.depth);
+    if (stageId === 1) h.pots = Math.max(h.pots, tuning.magic.stage1StartPots);
+  }
   return w;
 }
 
