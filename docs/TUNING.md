@@ -74,7 +74,7 @@ Pots and spells.
 | effectsWait | `60` | frames a spell's effects take to clear where research says "effects" | Fight: research says likely under a second or two | guess (asked research) |
 | sceneDamageAt | (see tuning.js) | frames from the scene start to the damage, per hero and level | Research: magic.md scene table; amazon 5 = effects + 230 and fighter 5 = effects + 31 use effectsWait | confirmed (two with effectsWait) |
 | sceneAfterDamage | (see tuning.js) | frames from the damage to the scene's end | Research: magic.md; "effects" = effectsWait | likely |
-| throwerPots | `2` | pots the thrower carries, one dropped per knockdown | Research: stages.md 0020CC, 005B04 | confirmed |
+| throwerPots | `2` | pots the thrower carries (as `carry.items`), one dropped per knockdown | Research: stages.md 0020CC, 005B04 | confirmed |
 | pickupDrift | `0.5` | px/frame | Research: stages.md pickups | confirmed |
 | pickupBody | `[0,8,8,8]` | [centre in front, centre up, half w, half h] | Fight | guess |
 
@@ -224,3 +224,24 @@ Owned by ui.
 | continueSeconds | `10` | seconds | Guess: research found the countdown counter (RAM FF1FC5), not its start | guess |
 | gradeAt | `[1000,900,800,700,600,500,400]` | strength ×10 | Research: ROM 00AB60 | confirmed |
 | gradeNames | `["SA","S","A","B","C","D","E","F"]` | | Top and bottom from research (public guide); the six between are stand-ins for the owner to name | stand-in |
+
+## camp (fight)
+
+The rest between stages 1-4, when thieves come for the sacks. Research: stages.md "Thieves in full".
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| after | pots, meat, bread per thief, by stage finished | items | Research: ROM 07EDF4 | confirmed |
+| maxFrames | `1500` | frames (the camp ends then even with thieves left) | Research: ROM 00B7B4 | confirmed |
+| hop | speeds `[1.25,1.5,1.75,2]` (first thief 2), up 3, rests `[14,20,26,30]` (first 10) | px/frame, frames | Research: ROM 007196-00722C | confirmed |
+| becomeThiefWait | `20` | frames after the fight starts or it passes the middle | Research: stages.md | confirmed |
+| runToPots | `2.5` | px/frame, to each sleeping hero who holds pots (left first) | Research: ROM 006F42-006F9A | confirmed |
+| wander | sideways 1.25-1.5, depth 0.75-1, 30-80 frames | px/frame, frames | Research: ROM 006FA6-00717E | confirmed |
+| standFrames | `[30,80]` | frames standing between wanders | Research: ROM 006FA6-00717E | confirmed |
+| leaveSpeed | `2.5` | px/frame, running off left once empty | Research: ROM 006F22 | confirmed |
+| entryGap | `60` | frames between one thief hopping in and the next | Guess: research has the hop, not the gap | guess |
+| enterX | `-24` | px (just off the left edge) | Guess | guess |
+| depth | `72` | px of floor at the camp | Ours: our own camp layout (rule 2) | ours |
+| sleepSpots | `[[64,40],[256,40],[160,60]]` | x, depth per player | Ours: player 1 on the left and 2 on the right as in research; 3 between | ours |
+
+Also guesses, in the code: heroes sleep until their player presses any button, and the camp's fight starts when the first one wakes; every hit knocks a thief down (research: likely); thieves can't be grabbed; beating up thieves scores nothing.

@@ -88,7 +88,7 @@ function claim(world, b) {
   if (world.actors.some((e) => e.goingFor === b.id && !e.gone)) return;
   let best = null;
   for (const e of world.actors) {
-    if (e.kind !== "enemy" || e.gone || e.calm || e.riding || e.goingFor || e.active === false) continue;
+    if (e.kind !== "enemy" || e.type === "thief" || e.gone || e.calm || e.riding || e.goingFor || e.active === false) continue;
     if (!["stand", "walk"].includes(e.state) || (cam && !e.entered)) continue;
     if (!best || Math.abs(e.x - b.x) + Math.abs(e.z - b.z) < Math.abs(best.x - b.x) + Math.abs(best.z - b.z)) best = e;
   }
