@@ -192,6 +192,9 @@ section, at most 128 colours, no smoothing. The walkable street starts at y = 14
 | 2 | 1 of 3 (x 0–619) | `game/art/stages/stage2-1.png` | Riverbank at dawn: reeds, a jetty, dugout canoes, a big shade tree and the first market sheds |
 | 2 | 2 of 3 (x 620–1212) | `game/art/stages/stage2-2.png` | Waterfront market: awning stalls, an orange umbrella, fish drying racks, a mango tree |
 | 2 | 3 of 3 (x 1213–2076) | `game/art/stages/stage2-3.png` | Ferry landing (end fight): a tin warehouse, the moored ferry, posts, a plank dock as the floor |
+| 3 | 1 of 3 (x 0–613) | `game/art/stages/stage3-1.png` | On the ferry's deck mid-river: cabin, red wheelhouse, railing, cargo |
+| 3 | 2 of 3 (x 614–1186) | `game/art/stages/stage3-2.png` | The ferry docks: its bow, a wooden jetty and ramp down to the sand, a hut on stilts |
+| 3 | 3 of 3 (x 1187–1820) | `game/art/stages/stage3-3.png` | Fishing village (end fight): huts on stilts, nets, a big tree, canoes on the sand |
 
 Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. Joins softened (owner, 2026-12-04) by `tools/art/blend-joins.py stage2 3` (and `stage1 3`): reads the unblended cuts in `docs/art/requests/cut/`, shades sky and floor rows towards each other near each join, cross-fades the plain rows and gives the floor a ragged dithered seam. Busy scenery (trees, stalls) still meets edge to edge.
 

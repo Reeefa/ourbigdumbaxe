@@ -70,8 +70,8 @@ function tree(x, y, big = false) { fill(rect(x, y - 2, 1, 3), "redS"); fill(elli
 function rocks(x, y) { fill(ellipse(x, y, 6, 4), "rock"); fill(ellipse(x + 4, y + 1, 4, 3), "rockS"); fill(ellipse(x - 2, y - 2, 3, 2), "rockL"); }
 function pine(x, y) { fill(poly([[x - 3, y], [x, y - 8], [x + 3, y]]), "grassD"); set(x, y + 1, "redS"); }
 // 1 portal market town (south-west), with the portal's purple glow
-for (const [dx, dy] of [[0, 0], [9, 2], [-8, 3], [4, 8], [-3, 9]]) hut(36 + dx, 176 + dy);
-fill(ellipse(20, 172, 4, 6), "portal"); fill(ellipse(20, 172, 2, 3.5), "portalL");
+for (const [dx, dy] of [[0, 0], [9, 2], [-8, 3], [4, -6], [-3, -7]]) hut(38 + dx, 160 + dy);
+fill(ellipse(22, 156, 4, 6), "portal"); fill(ellipse(22, 156, 2, 3.5), "portalL");
 // 2 riverside market and ferry landing (on the near bank)
 for (const [dx, dy] of [[0, 0], [8, 1], [-7, 2]]) hut(98 + dx, 136 + dy, "fun");
 fill(rect(110, 124, 8, 2), "redS"); // the landing
@@ -105,7 +105,7 @@ for (let i = 0; i < 26; i++) pine(214 + hash(i, 8) * 70, 18 + hash(i, 9) * 34);
 
 // ---- stops and the route ----
 const STOPS = [
-  { stage: 1, x: 36, y: 182, place: "Portal town" },
+  { stage: 1, x: 40, y: 156, place: "Portal town" },
   { stage: 2, x: 104, y: 134, place: "Riverside market" },
   { stage: 3, x: 150, y: 92, place: "Fishing village" },
   { stage: 4, x: 104, y: 66, place: "" },
