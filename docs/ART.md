@@ -91,6 +91,35 @@ close hit `close0-1`, dash `dash0`, hurt `hurt0`, knocked `fly0` + `lie0`, get u
 held `held0`, climb on `mount0`, ride `ride0`. The pose that can hit is `hit`.
 Previews: `docs/art/enemies-<id>.png` (every pose), `enemies-walk.gif`, `enemies-moves.gif`.
 
+## The rest of the cast (owner, 2026-12-03)
+Drawn on a general body rig (`tools/art/rig.mjs`), specs in `tools/art/cast.mjs`; `tools/art/enemies.mjs`
+writes them into `game/art/enemies.js` with the ape and rat. Same frame, ground point, outline and packing.
+
+![Cast](art/enemies-cast.png)
+
+| Enemy | Kind (fight) | Look |
+| --- | --- | --- |
+| **Dog** | thrower | Our own: animatronic chef dog, tall squashed chef hat, white jacket, checked trousers, red scarf, steel jaw hinge. Swipes and throws pizza pans. |
+| **Gulper** | hulk | Our own alien (biological): big purple one-eyed blob, green belly, wide toothy mouth, two antennae. |
+| **Stalker** | tall soldier | Our own alien: tall teal biped, eye stalks, backward knees, long clawed arms, orange chest plates. |
+| **Skitter** | small fighter | Our own alien: low six-legged bug, orange shell, tusks, cluster of green eyes. Drawn on its own, not the rig. |
+| **Spore** | knight | Our own alien: mushroom cap over a shadowed face with glowing eyes, long pale robe, orb staff. |
+| **Locals** (15) | soldier A (heavy builds) or B | The people where the portal opens, from the owner's two sheets (adults only). Everyday clothes; most fight with fists, one with a broom, one with a frying pan. Kept as plain, even-handed people: no exaggerated features. |
+
+The story the owner agreed (2026-12-03): the locals fight the heroes by mistake, blaming them for the robots.
+They are never killed: knocked down, they sit up dazed and get up; once the robots show up they turn friendly.
+
+Moves only some enemies have (`MORE_ANIM`; an enemy lists its own in `more`):
+| Move | Frames | Who |
+| --- | --- | --- |
+| throw | `throw0` wind-up, `throw1` release (hand empty) | dog |
+| dazed | `dazed0-1` (16 each), sitting up holding the head, tool dropped | locals |
+| cheer | `cheer0-1` (14 each), arms up, smiling | locals |
+
+The pan in flight is `PROPS.pan`: 4 spinning frames, 16×16, centre 8,8.
+Every alien and local also has every shared enemy pose (stand to ride). Previews: `docs/art/enemies-<id>.png`,
+`enemies-cast.png`, `enemies-locals.gif` (fists, knocked down, dazed, up, cheer).
+
 ## Borrowed
 Checked `Games\_library\ART-INDEX.md` (2026-12-02). Nothing fits: the 16×16 pixel enemies are
 top-down and too small, Punatic's Big Island cast is painted comic art, Bramble's warriors are animals.

@@ -35,7 +35,7 @@ print("wrote docs/art/heroes-walk.gif, heroes-stand.png and heroes-moves.gif")
 
 # enemies: docs/art/enemies-walk.gif and enemies-moves.gif (run after tools/art/enemies.mjs)
 E = json.loads(subprocess.check_output(["node", "-e", "import('./game/art/enemies.js').then(m=>console.log(JSON.stringify(m.ENEMIES)))"]))
-H = E
+H = {k: v for k, v in E.items() if v.get("group") != "local" and v["kind"] in ("soldierA", "soldierB", "thrower")}
 walk = [row(lambda i, t=t: "walk%d" % (t % 4)) for t in range(16)]
 walk[0].save("docs/art/enemies-walk.gif", save_all=True, append_images=walk[1:], duration=200, loop=0)
 reel = ["stand0", "stand1", "swingA0", "swingA1", "swingA1", "swingB0", "swingB1", "swingB1", "close0", "close1", "close1", "dash0", "dash0",
@@ -43,3 +43,26 @@ reel = ["stand0", "stand1", "swingA0", "swingA1", "swingA1", "swingB0", "swingB1
 moves = [row(lambda i, f=f: f) for f in reel]
 moves[0].save("docs/art/enemies-moves.gif", save_all=True, append_images=moves[1:], duration=260, loop=0)
 print("wrote docs/art/enemies-walk.gif and enemies-moves.gif")
+
+# the whole cast standing, and the locals' own moves: docs/art/enemies-cast.png, enemies-locals.gif
+def strip(ids, f, z=3):
+    H.clear(); H.update(E)
+    im = Image.new("RGB", (W * len(ids), HH), BG)
+    for i, h in enumerate(ids):
+        fr = f(h) if callable(f) else f
+        if fr in E[h]["frames"]:
+            im.paste(frame(h, fr), (i * W, 0))
+    for x in range(W * len(ids)): im.putpixel((x, F["y"] + 1), GROUND)
+    return im.resize((im.width * z, HH * z), Image.NEAREST)
+mascots = [k for k, v in E.items() if v.get("group") != "local" and v["kind"] in ("soldierA", "soldierB", "thrower")]
+aliens = [k for k, v in E.items() if v["kind"] in ("hulk", "tallSoldier", "smallFighter", "knight")]
+locals_ = [k for k, v in E.items() if v.get("group") == "local"]
+rows = [strip(mascots + aliens, "stand0"), strip(locals_[:8], "stand0"), strip(locals_[8:], "stand0")]
+sheet = Image.new("RGB", (max(r.width for r in rows), sum(r.height for r in rows)), BG)
+y = 0
+for r in rows: sheet.paste(r, (0, y)); y += r.height
+sheet.save("docs/art/enemies-cast.png")
+reel = ["stand0", "swingA0", "swingA1", "hurt0", "fly0", "lie0", "lie0", "dazed0", "dazed1", "dazed0", "dazed1", "getup0", "getup1", "stand0", "cheer0", "cheer1", "cheer0", "cheer1"]
+fr = [strip(locals_[:6], f, 2) for f in reel]
+fr[0].save("docs/art/enemies-locals.gif", save_all=True, append_images=fr[1:], duration=240, loop=0)
+print("wrote docs/art/enemies-cast.png and enemies-locals.gif")

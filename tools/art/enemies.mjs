@@ -7,6 +7,8 @@
 //   rat = soldier B (kind 1): our own slim rat in a teal bowling shirt, one torn ear, a glowing eye.
 import { Pix, rect, ellipse, limb, poly, writePNG, hex } from "./pix.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
+import { CAST, drawCast, drawPan, PROP_PALETTE } from "./cast.mjs";
+import { EXTRA_ANIM } from "./rig.mjs";
 
 export const W = 96, H = 80, FOOT = { x: 48, y: 76 };
 const D = Math.PI / 180;
@@ -340,13 +342,27 @@ for (const id of Object.keys(ENEMIES)) {
   sheets.push({ id, frames, palette: out[id].palette });
 }
 
+// the rest of the cast (tools/art/cast.mjs): thrower, aliens, locals
+for (const id of Object.keys(CAST)) {
+  const c = drawCast(id), packed = {};
+  for (const [f, fr] of Object.entries(c.frames)) packed[f] = { ...pack(fr.px), ground: fr.ground };
+  out[id] = { kind: c.kind, ...(c.group ? { group: c.group } : {}), palette: c.palette, frames: packed, ...(c.anim.length ? { more: c.anim } : {}) };
+  sheets.push({ id, frames: Object.fromEntries(Object.entries(c.frames).map(([k, v]) => [k, v.px])), palette: c.palette });
+}
+const pans = drawPan();
+const PROPS = { pan: { palette: PROP_PALETTE, size: 16, frames: pans.map((p) => p.rows(LETTERS)) } };
+
 mkdirSync("game/art", { recursive: true });
 mkdirSync("docs/art", { recursive: true });
 writeFileSync("game/art/enemies.js",
   `// Enemy sprites, drawn in code by tools/art/enemies.mjs: don't edit by hand, run the tool.\n` +
   `// Same frame size, ground point and packing as heroes.js.\n` +
   `export const ANIM = ${JSON.stringify(ANIM)};\n` +
-  `export const ENEMIES = ${JSON.stringify(out)};\n`);
+  `export const ENEMIES = ${JSON.stringify(out)};\n` +
+  `// Moves only some enemies have: an enemy lists its own in \`more\` (thrower: throw; locals: dazed, cheer).\n` +
+  `export const MORE_ANIM = ${JSON.stringify(EXTRA_ANIM)};\n` +
+  `// Things enemies throw: the thrower's pan, 4 spinning frames, ${16}x${16}, centre 8,8, rows of palette letters.\n` +
+  `export const PROPS = ${JSON.stringify(PROPS)};\n`);
 
 function sheet(file, list, palette, Z, cols) {
   const cw = W * Z, ch = H * Z, rowsN = Math.ceil(list.length / cols), SW = cw * Math.min(cols, list.length), SH = ch * rowsN;
