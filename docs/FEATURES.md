@@ -19,7 +19,7 @@ A box is ticked when it's on `main` and tested.
 - [x] Jump attack
 - [x] Dash-jump attack
 - [x] Back attack
-- [x] Down-stab on fallen enemies
+- [ ] Down-stab on fallen enemies (not in the original, research and fight; owner's call whether to add it as an edit)
 
 ## Magic
 - [ ] Pots from thieves
@@ -51,6 +51,7 @@ A box is ticked when it's on `main` and tested.
 
 ## Modes
 - [ ] Two players together
+- [ ] Up to three players together, later (owner, 2026-12-03)
 - [ ] One-on-one duel mode
 
 ## Controls

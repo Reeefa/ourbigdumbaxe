@@ -45,7 +45,7 @@ The game itself, from research's tables. Owns `game/sim/`, `game/data/` (except 
 `score`, `mode`.
 - Belt-scroll movement in depth lanes, screen locks; the three heroes; every move; magic pots;
   mounts; enemies and bosses with their own patterns; our own stage layouts; lives, health,
-  continues, scoring, difficulty; two players together; the duel mode.
+  continues, scoring, difficulty; two players together, up to three later (owner, 2026-12-03); the duel mode.
 - Plain data and functions under `game/sim/`, so `node --test` can run whole stages.
 
 ## 4. Art (`art`)
@@ -59,7 +59,7 @@ Our own pictures, drawn in code first. Owns `game/art/`, `tools/art/`, `docs/ART
 ## 5. UI (`ui`)
 What the player touches and hears. Owns `game/style.css`, `game/screens/`, `game/input.js`,
 `game/sound.js`, `docs/SOUND-LIST.md`, `docs/MUSIC-REQUEST.md`, `tools/screens.mjs`. Tuning group: `ui`.
-- Controls: gamepad first, keyboard and touch too, for one or two players.
+- Controls: gamepad first, keyboard and touch too, for one to three players (three later; owner, 2026-12-03).
 - Title, hero select, mode select, options (difficulty), the HUD (health bars, lives, magic pots,
   score), continue and game-over screens.
 - Sound and music by mood; a screens tool for 1440×900 and 390×844.
