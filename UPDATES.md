@@ -4,6 +4,8 @@ Player wording, newest first. Each entry says `Live: not yet` until it's uploade
 
 ## 2026-12-03: Camp, thieves and sound
 Live: not yet
+- Rest by the fire at night between stages. A hint shows who's asleep and to kick the thieves; morning shows your pots.
+- New options: sound and music volume.
 - The portal opens and swirls where the first stage starts.
 - Each stage opens with its title, a go arrow shows when the way ahead is clear, and a stage-clear tally counts up your points.
 - After a stage the heroes rest at camp. Thieves sneak in for the sacks: kick them to shake out magic pots and food.
