@@ -1,6 +1,7 @@
 # fight: NEXT
-Numbers: `game/tuning.js` (your groups). Spec: `docs/research/*.md`. Story: `docs/HANDOVER.md` (owner, 2026-12-03).
-- [x] Swap in research's second and third pass numbers (hit frames, depth tolerance, timers, bodies, back attacks, air boxes, dash) for your guesses; mark them confirmed in docs/TUNING.md.
+Numbers: `game/tuning.js`. Spec: `docs/research/*.md`. Story and owner's points: `docs/HANDOVER.md`.
+Owner, 2026-12-03: up to three players together, eventually. Keep the sim working for any number of heroes (no two-player-only code); a third hero's spacing and enemy targeting can come later.
 - [ ] Enemy patterns and movement from research (two attackers per hero, spacing, waiting crowd), soldiers and thrower first; seeded choices.
-- [ ] Stage 1 on art's background (`game/art/stages/stage1-*.png`, 1760 px, street from y 147): our own screen locks and waves (rule 2), pull the last lock in to fit. Locals are never killed: knocked down, dazed, get up. `node --test` plays it through. Note the lead when it's in: the lead wires the game onto the page.
+- [ ] Stage 1 on art's background (`game/art/stages/stage1-*.png`, 1760 px, street from y 147): our own screen locks and waves (rule 2). Locals are never killed: knocked down, dazed, get up. `node --test` plays it through. Note the lead when it's in.
 - [ ] Magic from research's cast timeline.
+- [ ] Mounts from research (beasts.md / mounts.md).
