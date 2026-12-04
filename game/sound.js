@@ -3,7 +3,8 @@
 // generation (docs/SOUND-LIST.md has the ids and the first picks). Add a file as game/sound/<id>.ogg and
 // its id to FILES, and it replaces the stand-in; if it fails to load, the stand-in plays.
 //
-//   import { play, unlock, setVolume } from "./sound.js";
+//   import { play, unlock, setVolume, applyVolumes } from "./sound.js";
+//   applyVolumes(options)  // the saved Sound volume and Music volume options (0-10)
 //   unlock();            // on the first tap or key: browsers start sound only after one
 //   play("hit");         // by id; unknown ids are silent
 //
@@ -80,6 +81,15 @@ let ctx = null, master = null, volume = 0.7, noiseBuf = null;
 const files = new Map(); // id -> AudioBuffer, or null when there's no file (use the stand-in)
 
 export function setVolume(v) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; }
+// Music has its own level for when there is music (docs/MUSIC-REQUEST.md); kept here until then.
+let musicVolume = 0.6;
+export function setMusicVolume(v) { musicVolume = Math.max(0, Math.min(1, v)); }
+export const volumes = () => ({ sound: volume, music: musicVolume });
+// From the options (0-10 each). Missing values leave the level as it is.
+export function applyVolumes(options = {}) {
+  if (Number.isFinite(options.sound)) setVolume(options.sound / 10);
+  if (Number.isFinite(options.music)) setMusicVolume(options.music / 10);
+}
 
 // Start sound on the first tap or key (browsers block it before one). Safe to call often.
 export function unlock() {

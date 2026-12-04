@@ -109,3 +109,33 @@ test("every sound sfx.js can play has a stand-in", async () => {
   for (const id of [...used, ...Object.values(SWINGS)]) assert.ok(STANDINS[id], `no stand-in for ${id}`);
   assert.ok(used.length > 20);
 });
+
+test("camp: 'press a button' over each sleeper; the thieves hint only early on", async () => {
+  const { campHints, campEndText, campEndDone } = await import("../game/screens/scenes.js");
+  const { startCamp } = await import("../game/sim/thief.js");
+  const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }], stageId: 1 });
+  w.stageDone = true;
+  assert.equal(startCamp(w), true);
+  let c = campHints(w, 147);
+  assert.deepEqual(c.sleeping.map((s) => s.i), [0, 1]);
+  assert.equal(c.kick, false); // no thief yet
+  w.actors.push({ id: "t1", type: "thief", kind: "enemy", gone: false });
+  w.actors[0].state = "stand";
+  c = campHints(w, 147);
+  assert.deepEqual(c.sleeping.map((s) => s.i), [1]);
+  assert.equal(c.kick, true);
+  w.camp.t = tuning.ui.scenes.campHintFrames + 1;
+  assert.equal(campHints(w, 147).kick, false);
+  assert.deepEqual(campEndText(w), { top: "Morning", sub: "On to stage 2" });
+  assert.equal(campEndDone(tuning.ui.scenes.campEndFrames), true);
+});
+
+test("duel round cards: the intro is the original's 180 frames", async () => {
+  const { roundStartText, roundStartDone, roundWonDone } = await import("../game/screens/scenes.js");
+  assert.equal(tuning.ui.scenes.duelIntro, 180);
+  assert.deepEqual(roundStartText(3), { top: "Round 3", sub: "3 of 15", go: "Fight" });
+  assert.equal(roundStartText(15).top, "Last round");
+  assert.equal(roundStartDone(179), false);
+  assert.equal(roundStartDone(180), true);
+  assert.equal(roundWonDone(tuning.ui.scenes.roundWon), true);
+});
