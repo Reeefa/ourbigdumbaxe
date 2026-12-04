@@ -1,0 +1,45 @@
+# Preview pictures for the owner: docs/art/heroes-walk.gif, heroes-stand.png, heroes-moves.gif (4x).
+# Run after tools/art/heroes.mjs:  python3 tools/art/preview.py
+import json, re, subprocess
+from PIL import Image
+d = json.loads(subprocess.check_output(["node", "-e",
+    "import('./game/art/heroes.js').then(m=>console.log(JSON.stringify({H:m.HEROES,W:m.SIZE.w,HH:m.SIZE.h,F:m.FOOT})))"]))
+H, W, HH, F, Z = d["H"], d["W"], d["HH"], d["F"], 3
+chars = ".ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+BG, GROUND = (233, 228, 216), (176, 168, 144)
+def unpack(row):
+    out = []
+    for n, ch in re.findall(r"(\d*)([.A-Z])", row): out += [chars.index(ch)] * (int(n) if n else 1)
+    return out
+def frame(h, f):
+    im = Image.new("RGB", (W, HH), BG); px = im.load(); pal = H[h]["palette"]; fr = H[h]["frames"][f]
+    for j, r in enumerate(fr["rows"]):
+        for i, n in enumerate(unpack(r)):
+            if n: px[fr["x"] + i, fr["y"] + j] = tuple(int(pal[n - 1][k:k + 2], 16) for k in (1, 3, 5))
+    return im
+def row(f):
+    im = Image.new("RGB", (W * len(H), HH), BG)
+    for i, h in enumerate(H): im.paste(frame(h, f(i)), (i * W, 0))
+    for x in range(W * len(H)): im.putpixel((x, F["y"] + 1), GROUND)
+    return im.resize((im.width * Z, HH * Z), Image.NEAREST)
+walk = [row(lambda i, t=t: "walk%d" % (t % 4)) for t in range(16)]
+walk[0].save("docs/art/heroes-walk.gif", save_all=True, append_images=walk[1:], duration=200, loop=0)
+row(lambda i: "stand0").save("docs/art/heroes-stand.png")
+# a reel of the moves, all three heroes together
+reel = ["stand0", "slash0", "slash1", "slash2", "jab0", "jab1", "combo0", "combo1", "fin0", "fin1", "fin2", "heavy0", "heavy1",
+        "jump0", "jump1", "jatk0", "jatk1", "jump2", "land0", "dash0", "thrust0", "back0", "back1", "cast0", "cast0", "cast1",
+        "hurt0", "fly0", "lie0", "lie0", "getup0", "getup1", "grab0", "hold0", "throw0", "mount0", "ride0", "win0", "win0"]
+moves = [row(lambda i, f=f: f) for f in reel]
+moves[0].save("docs/art/heroes-moves.gif", save_all=True, append_images=moves[1:], duration=260, loop=0)
+print("wrote docs/art/heroes-walk.gif, heroes-stand.png and heroes-moves.gif")
+
+# enemies: docs/art/enemies-walk.gif and enemies-moves.gif (run after tools/art/enemies.mjs)
+E = json.loads(subprocess.check_output(["node", "-e", "import('./game/art/enemies.js').then(m=>console.log(JSON.stringify(m.ENEMIES)))"]))
+H = E
+walk = [row(lambda i, t=t: "walk%d" % (t % 4)) for t in range(16)]
+walk[0].save("docs/art/enemies-walk.gif", save_all=True, append_images=walk[1:], duration=200, loop=0)
+reel = ["stand0", "stand1", "swingA0", "swingA1", "swingA1", "swingB0", "swingB1", "swingB1", "close0", "close1", "close1", "dash0", "dash0",
+        "hurt0", "fly0", "lie0", "lie0", "getup0", "getup1", "thrown0", "lie0", "held0", "mount0", "ride0"]
+moves = [row(lambda i, f=f: f) for f in reel]
+moves[0].save("docs/art/enemies-moves.gif", save_all=True, append_images=moves[1:], duration=260, loop=0)
+print("wrote docs/art/enemies-walk.gif and enemies-moves.gif")
