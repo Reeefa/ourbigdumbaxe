@@ -101,7 +101,17 @@ Enemy kinds, health by variant, ranges.
 | --- | --- | --- | --- | --- |
 | kinds | (see tuning.js) | bars by variant (8 points each); body [centre in front, centre up, half width, half height] | Research: ROM 001F22, 001F8E, 001EEE; bodies from frame tables 058990... | confirmed |
 | easierSettingBars | `-1` | bars (min 1) | Research: ROM 001EBC | confirmed |
-| walk | `0.5` | px/frame | Research: ROM 00517C | confirmed |
+| attackersPerHero | `2` | enemies | Research: planner 0092C0 | confirmed |
+| spacing | (see tuning.js) | px per kind: near, attackUnder, far (by variant), lineUp (strict) | Research: tables 07EFA8, 0063A6-00648C | confirmed |
+| walkSpeeds | (see tuning.js) | px/frame [sideways, depth] by variant | Research: table 07EED0 | confirmed |
+| movement | (see tuning.js) | stopping, wrong side, waiting crowd, backing away | Research: 0060F0-006496 | confirmed |
+| attackTimings | (see tuning.js) | hits [start, frames], total by variant | Research: script table 07EE64 | confirmed |
+| attackBoxes | (see tuning.js) | [centre in front, centre up, half w, half h], power, type | Research: enemy frame tables | confirmed |
+| moveBoxes | (see tuning.js) | which attackBoxes each move's hits use, in order | Fight: from research's "same order of poses"; the soldiers' dash using the close hit is a guess | guess (asked research) |
+| pauseAfterFlinch | `20` | frames | Research: enemies.md getting hit | confirmed |
+| farFramesBeforeDash | `12` | frames lined up and far before a dash | Research: enemies.md spacing | confirmed |
+| throwerRanges | `{"throw":[80,159],"doubleSwipe":[44,53],"quickSwipeUnder":44}` | px | Research: enemies.md thrower | confirmed |
+| shot | (see tuning.js) | the thrower's weapon: 3 px/frame straight, knockdown; release frame by variant | Research: bosses.md actor 20 (power 0 likely); height, box and range by fight | likely |
 | lineUpDepth | `4` | px | Research: ROM 00614E | confirmed |
 | dashSpeed | `5` | px/frame | Research: ROM 0055B0 | confirmed |
 | dashOvershoot | `88` | px | Research: ROM 005592 | confirmed |

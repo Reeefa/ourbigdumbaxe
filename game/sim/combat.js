@@ -47,7 +47,7 @@ export function overlaps(box, body, depth = tuning.move.hitDepth) {
 // States in which an actor can be hit. A hit lands once per reaction: a flinching hero can be hit again
 // after hittableAgainAfterFlinch frames, a flinching enemy only when the flinch ends. Knocked down: not
 // while flying, lying or getting up, and a hero who just got up is guarded a little longer.
-const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "hurt"]);
+const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "rush", "hurt"]);
 export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state)
   && !(a.invincible > 0) && !(a.guard > 0)
   && !(a.state === "hurt" && a.t < flinchFrames(a, true));

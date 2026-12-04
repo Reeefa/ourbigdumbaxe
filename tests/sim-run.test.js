@@ -19,7 +19,7 @@ function kill(w) {
   assert.equal(h.state, "dead");
 }
 
-const world = (opts = {}) => createWorld({ heroes: [{ role: "fighter", x: 100, z: 40 }], enemies: [{ kind: "soldierA", x: 300, z: 40 }], ...opts });
+const world = (opts = {}) => createWorld({ heroes: [{ role: "fighter", x: 100, z: 40 }], enemies: [{ active: false, kind: "soldierA", x: 300, z: 40 }], ...opts });
 
 test("case 1: Life option 4 starts with 4 bars of 16 points and 3 lives", () => {
   const h = hero(world({ life: 4 }));
@@ -77,7 +77,7 @@ test("last life gone: out; a continue gives 3 lives and full health; none left: 
 });
 
 test("case 3: stage 3 giant beaten by a slash scores 8, by magic 24", () => {
-  const w = createWorld({ stage: 3, enemies: [{ kind: "giant", x: 300 }] });
+  const w = createWorld({ stage: 3, enemies: [{ active: false, kind: "giant", x: 300 }] });
   const g = foe(w);
   assert.equal(pointsFor(w, g), 8);
   assert.equal(pointsFor(w, g, { magic: true }), 24);
@@ -89,7 +89,7 @@ test("case 3: stage 3 giant beaten by a slash scores 8, by magic 24", () => {
 });
 
 test("each player keeps their own points", () => {
-  const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }], enemies: [{ kind: "soldierA", x: 300 }, { kind: "knight", x: 320 }] });
+  const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }], enemies: [{ active: false, kind: "soldierA", x: 300 }, { active: false, kind: "knight", x: 320 }] });
   const [p1, p2] = heroesOf(w), [a, b] = w.actors.filter((x) => x.kind === "enemy");
   applyHit(w, p1, a, { power: 999, type: 4 });
   applyHit(w, p2, b, { power: 999, type: 4 });

@@ -11,7 +11,7 @@ const foe = (w, i = 0) => w.actors.filter((a) => a.kind === "enemy")[i];
 const pts = (a) => (a.health.bars - 1) * a.health.perBar + a.health.points;
 
 function setup({ role = "fighter", dx = 40, kind = "soldierA", variant = 3, more = [] } = {}) {
-  return createWorld({ heroes: [{ role, x: 100, z: 40 }], enemies: [{ kind, variant, x: 100 + dx, z: 40 }, ...more] });
+  return createWorld({ heroes: [{ role, x: 100, z: 40 }], enemies: [{ active: false, kind, variant, x: 100 + dx, z: 40 }, ...more] });
 }
 
 // Double tap right, then keep holding: running by the end.
@@ -191,7 +191,7 @@ for (const role of ["amazon", "fighter", "dwarf"]) {
   test(`${role} back attack: attack and jump together, the role's hits for 6, ends on the ground`, () => {
     const w = createWorld({
       heroes: [{ role, x: 200, z: 40 }],
-      enemies: [{ kind: "soldierA", variant: 3, x: 228, z: 40 }, { kind: "soldierA", variant: 3, x: 172, z: 40 }],
+      enemies: [{ active: false, kind: "soldierA", variant: 3, x: 228, z: 40 }, { active: false, kind: "soldierA", variant: 3, x: 172, z: 40 }],
     });
     const [front, back] = [foe(w, 0), foe(w, 1)];
     const p0 = [pts(front), pts(back)];

@@ -6,7 +6,8 @@
 
 import { tuning } from "../tuning.js";
 import { createHero, stepHero } from "./hero.js";
-import { createEnemy, stepEnemy } from "./enemy.js";
+import { createEnemy, stepEnemy, stepShot } from "./enemy.js";
+import { plan } from "./ai.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
@@ -37,8 +38,12 @@ export const heroesOf = (w) => w.actors.filter((a) => a.kind === "hero");
 // One frame. `inputs[i]` is the held buttons of hero i ({ left, right, up, down, attack, jump, magic }).
 export function stepWorld(w, inputs = []) {
   heroesOf(w).forEach((h, i) => stepHero(w, h, inputs[i]));
-  for (const e of w.actors) if (e.kind === "enemy") stepEnemy(w, e);
-  w.actors = w.actors.filter((a) => !(a.gone && a.kind === "enemy"));
+  plan(w);
+  for (const e of w.actors.slice()) {
+    if (e.kind === "enemy") stepEnemy(w, e);
+    else if (e.kind === "shot") stepShot(w, e);
+  }
+  w.actors = w.actors.filter((a) => !(a.gone && a.kind !== "hero"));
   w.frame++;
   return w;
 }

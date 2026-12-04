@@ -13,7 +13,7 @@ const foe = (w, i = 0) => w.actors.filter((a) => a.kind === "enemy")[i];
 function setup({ role = "fighter", dx = 30, dz = 0, kind = "soldierA", variant = 0, difficulty = "normal", more = [] } = {}) {
   return createWorld({
     heroes: [{ role, x: 100, z: 40 }],
-    enemies: [{ kind, variant, x: 100 + dx, z: 40 + dz }, ...more],
+    enemies: [{ active: false, kind, variant, x: 100 + dx, z: 40 + dz }, ...more],
     difficulty,
   });
 }
@@ -168,7 +168,7 @@ test("15: an enemy knocked down flies 3.5 across and 4 up, lies 60, gets up 20; 
 
 test("a hero knocked down flies 2 across (3 in stage 7)", () => {
   for (const [stage, x] of [[1, 2], [7, 3]]) {
-    const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 40 }], enemies: [{ kind: "soldierA", x: 130, z: 40 }], stage });
+    const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 40 }], enemies: [{ active: false, kind: "soldierA", x: 130, z: 40 }], stage });
     applyHit(w, foe(w), hero(w), { power: 4, type: 4 }, -1);
     assert.equal(hero(w).vx, -x);
   }
@@ -219,7 +219,7 @@ test("14: a slash lands once; the flinching enemy isn't hit again by the same sw
 });
 
 test("17: a thrown enemy knocks down another it flies into, for 8; it takes nothing landing", () => {
-  const w = setup({ dx: 15, variant: 3, more: [{ kind: "soldierA", variant: 3, x: 160, z: 40 }] });
+  const w = setup({ dx: 15, variant: 3, more: [{ active: false, kind: "soldierA", variant: 3, x: 160, z: 40 }] });
   const [a, b] = [foe(w, 0), foe(w, 1)];
   Object.assign(hero(w).combo, { count: 1, lastHitFrame: 0, targetId: a.id });
   stepWorld(w, [{ attack: true }]);
@@ -244,7 +244,7 @@ test("enemies behind the hero aren't hit by a forward swing", () => {
 });
 
 test("one swing can hit two enemies, once each", () => {
-  const w = setup({ dx: 30, more: [{ kind: "soldierB", x: 136, z: 44 }] });
+  const w = setup({ dx: 30, more: [{ active: false, kind: "soldierB", x: 136, z: 44 }] });
   for (let i = 0; i < 12; i++) stepWorld(w, [{ attack: i === 0 }]);
   assert.equal(foe(w, 0).health.points, 6);
   assert.equal(foe(w, 1).health.points, 6);
@@ -268,7 +268,7 @@ test("attacking stands still, and turns to the held direction first", () => {
 });
 
 test("a fight is plain JSON and replays the same", () => {
-  const play = () => { const w = setup({ more: [{ kind: "thrower", x: 140, z: 30 }] }); mash(w, 300, { right: false }); return w; };
+  const play = () => { const w = setup({ more: [{ active: false, kind: "thrower", x: 140, z: 30 }] }); mash(w, 300, { right: false }); return w; };
   const a = play();
   assert.deepEqual(JSON.parse(JSON.stringify(a)), a);
   assert.deepEqual(play(), a);
