@@ -189,6 +189,11 @@ section, at most 128 colours, no smoothing. The walkable street starts at y = 14
 | 1 | 1 of 3 (x 0–639) | `game/art/stages/stage1-1.png` | Market street just past the portal (portal glowing at the left), shopfronts, stalls, a baobab, a minibus |
 | 1 | 2 of 3 (x 640–1119, 480 wide) | `game/art/stages/stage1-2.png` | Shopfronts, a fuel stop, a kiosk, acacias, a water tower |
 | 1 | 3 of 3 (x 1120–1759) | `game/art/stages/stage1-3.png` | Edge of town at sunset: two houses, a striped wall along a dusty football pitch (end-of-stage fight). Sun set behind the hill by hand. |
+| 2 | 1 of 3 (x 0–619) | `game/art/stages/stage2-1.png` | Riverbank at dawn: reeds, a jetty, dugout canoes, a big shade tree and the first market sheds |
+| 2 | 2 of 3 (x 620–1212) | `game/art/stages/stage2-2.png` | Waterfront market: awning stalls, an orange umbrella, fish drying racks, a mango tree |
+| 2 | 3 of 3 (x 1213–2076) | `game/art/stages/stage2-3.png` | Ferry landing (end fight): a tin warehouse, the moored ferry, posts, a plank dock as the floor |
+
+Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. The joins show (sky shade, river height); fine for now like stage 1.
 
 Whole stage: `docs/art/stage1.png` (1760 px; the original's stage 1 runs to ~1900, so the last lock may need moving or a fourth section).
 The joins show a little (light and road colour change); fine for now, the owner may recut.
