@@ -231,3 +231,10 @@ Replaces the meerkats. A man in a dark brown hoodie, hood up over a black beanie
 - Mike 5 Thunderstorm: cloud over the whole sky, heavy rain, stray bolts, then every enemy struck twice.
 - Cretched 1-4 Quake: the ground trembles harder, cracks and dust round every enemy, rocks fall (3 per level + 3), stone spikes burst up on the hit.
 Previews: `docs/art/spells.png` (just before and on the hit), `docs/art/spell-<scene>.gif` (tools/art/spells-preview.mjs).
+
+## Enemy move poses (art, 2026-12-04)
+From research enemies.md "Poses per move". New poses in `tools/art/rig.mjs` EXTRA, given only to the enemies that use them (cast.mjs `extra`); animations in MORE_ANIM named after fight's move names, with `times` (frames per picture, variant 0), `hits` (pictures with the hit box) and `turns`:
+- stalker: backHit, doubleBackHit (turnBack0, backHit0, backHit1).
+- gulper: longSwing (windL0-2, longSwing0-1), closeSwing (windC0-1, closeSwing0-1).
+- spore: doubleCut, tripleCut (guard0, cutA0-1, cutB0-1), lowThrust, lowThrust2 (crouch0, thrust0), leapRun (run0-2), leap (jump0 rising, dive0 falling), hopAttack (hopCrouch0, jump0, fallCut0).
+play.js `pick` follows `times` when an animation has them. Sheet: `docs/art/enemy-moves.png` (tools/art/moves-sheet.py).

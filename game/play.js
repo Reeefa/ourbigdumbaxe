@@ -48,6 +48,8 @@ function enemyArt(e) {
 function pick(anim, t, role, loop) {
   if (!anim) return null;
   const fr = Array.isArray(anim.frames) ? anim.frames : anim.frames[role];
+  // `times`: frames per picture (enemy moves from research); otherwise every picture lasts `each`
+  if (anim.times && !loop) { let i = 0, left = t; while (i < fr.length - 1 && left >= anim.times[i]) left -= anim.times[i++]; return fr[i]; }
   const each = typeof anim.each === "object" ? anim.each[role] : anim.each || 8;
   const i = Math.floor(t / each);
   return fr[loop ? i % fr.length : Math.min(i, fr.length - 1)];

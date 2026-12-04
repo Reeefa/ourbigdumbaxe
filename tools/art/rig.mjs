@@ -57,6 +57,36 @@ export const EXTRA = {
   dazed1: { sit: true, lean: -2, ...SIT, arm: { sw: 140, bend: 120 }, w: 0, farArm: { sw: 24, bend: 10 }, farFree: true, place: "ground", empty: true, dazed: true, bob: 1 },
   cheer0: { ...L0, arm: { sw: 165, bend: 10 }, w: 0, farArm: { sw: 150, bend: 20 }, farFree: true, empty: true, happy: true },
   cheer1: { bob: 2, near: { a: 8, bend: 2 }, far: { a: -8, bend: 2 }, arm: { sw: 175, bend: -20 }, w: 0, farArm: { sw: 160, bend: 0 }, farFree: true, empty: true, happy: true },
+  // stalker (tall soldier): turns its back, lashes out behind, recovers (research enemies.md, poses 1C-1E)
+  turnBack0: { lean: -4, ...BRACE, arm: { sw: 130, bend: 40 }, w: -40, farArm: { sw: 30, bend: 40 } },
+  backHit0: { lean: -16, near: { a: -12, bend: 6 }, far: { a: 26, bend: 10 }, arm: { sw: -76, bend: 8 }, w: -104, farArm: { sw: 40, bend: 30 } },
+  backHit1: { lean: -6, ...BRACE, arm: { sw: -24, bend: 40 }, w: -70, farArm: { sw: 20, bend: 30 } },
+  // gulper (hulk): a big three-step wind-up and a long swing out (03-07); a short wind-up and a close smash (08-0B)
+  windL0: { lean: -6, ...BRACE, arm: { sw: 140, bend: 30 }, w: -30, farArm: { sw: 120, bend: 40 }, farFree: true },
+  windL1: { lean: -12, ...BRACE, arm: { sw: 168, bend: 30 }, w: -80, farArm: { sw: 150, bend: 40 }, farFree: true },
+  windL2: { lean: -18, bob: 1, near: { a: 10, bend: 14 }, far: { a: -26, bend: 16 }, arm: { sw: -160, bend: 30 }, w: -120, farArm: { sw: 170, bend: 30 }, farFree: true },
+  longSwing0: { lean: 22, bob: -2, near: { a: 40, bend: 20 }, far: { a: -34, bend: 14 }, arm: { sw: 92, bend: 0 }, w: 92, farArm: { sw: 70, bend: 0 }, farFree: true },
+  longSwing1: { lean: 12, ...LUNGE, arm: { sw: 56, bend: 24 }, w: 136, farArm: { sw: 20, bend: 30 } },
+  windC0: { lean: -4, ...BRACE, arm: { sw: 150, bend: 40 }, w: -10, farArm: { sw: 130, bend: 40 }, farFree: true },
+  windC1: { lean: -10, bob: 1, ...BRACE, arm: { sw: 172, bend: 20 }, w: -50, farArm: { sw: 160, bend: 30 }, farFree: true },
+  closeSwing0: { lean: 20, bob: -3, near: { a: 30, bend: 30 }, far: { a: -22, bend: 30 }, arm: { sw: 44, bend: 6 }, w: 156, farArm: { sw: 40, bend: 10 }, farFree: true },
+  closeSwing1: { lean: 8, ...BRACE, arm: { sw: 24, bend: 30 }, w: 124, farArm: { sw: 10, bend: 30 } },
+  // spore (knight): guard, low cut, between, high cut, follow-through (09-0D); crouch and low thrust (0E-0F);
+  // run, leap and a diving strike (06-08, 19, 17); hop attack: crouch, jump, falling cut (1A, 19, 18)
+  guard0: { lean: 2, ...BRACE, arm: { sw: 70, bend: -40 }, w: 40, farArm: { sw: 30, bend: 60 } },
+  cutA0: { lean: 16, bob: -2, ...LUNGE, arm: { sw: 100, bend: 0 }, w: 122, farArm: { sw: -30, bend: 20 } },
+  cutA1: { lean: 4, ...BRACE, arm: { sw: 146, bend: 20 }, w: -14, farArm: { sw: 10, bend: 40 } },
+  cutB0: { lean: 14, ...LUNGE, arm: { sw: 88, bend: 0 }, w: 90, farArm: { sw: -36, bend: 20 } },
+  cutB1: { lean: 10, ...LUNGE, arm: { sw: 36, bend: 30 }, w: 150, farArm: { sw: -20, bend: 30 } },
+  crouch0: { lean: 10, bob: -7, near: { a: 64, bend: 104 }, far: { a: -14, bend: 86 }, arm: { sw: 60, bend: -20 }, w: 60, farArm: { sw: 20, bend: 40 } },
+  thrust0: { lean: 24, bob: -6, near: { a: 70, bend: 96 }, far: { a: -40, bend: 30 }, arm: { sw: 98, bend: 0 }, w: 96, farArm: { sw: -40, bend: 20 } },
+  run0: { lean: 18, near: { a: 40, bend: 14 }, far: { a: -34, bend: 50, lift: true }, arm: { sw: 60, bend: -30 }, w: 50, farArm: { sw: -40, bend: 40 } },
+  run1: { lean: 18, bob: 2, near: { a: 6, bend: 30, lift: true }, far: { a: 4, bend: 8 }, arm: { sw: 50, bend: -30 }, w: 50, farArm: { sw: 0, bend: 40 } },
+  run2: { lean: 18, near: { a: -34, bend: 50, lift: true }, far: { a: 40, bend: 14 }, arm: { sw: 40, bend: -30 }, w: 50, farArm: { sw: 40, bend: 40 } },
+  jump0: { air: true, lean: 6, near: { a: 54, bend: 84 }, far: { a: -20, bend: 70 }, arm: { sw: 160, bend: 20 }, w: 10, farArm: { sw: 140, bend: 30 }, farFree: true, place: "air" },
+  dive0: { air: true, lean: 40, near: { a: -10, bend: 40 }, far: { a: -40, bend: 30 }, arm: { sw: 110, bend: 0 }, w: 128, farArm: { sw: 70, bend: 10 }, farFree: true, place: "air" },
+  hopCrouch0: { lean: 6, bob: -6, near: { a: 60, bend: 100 }, far: { a: -10, bend: 90 }, arm: { sw: 150, bend: 30 }, w: -20, farArm: { sw: 30, bend: 40 } },
+  fallCut0: { air: true, lean: 20, near: { a: 50, bend: 70 }, far: { a: 10, bend: 80 }, arm: { sw: 76, bend: 0 }, w: 162, farArm: { sw: -30, bend: 30 }, farFree: true, place: "air" },
 };
 
 export const ANIM = {
@@ -81,6 +111,21 @@ export const EXTRA_ANIM = {
   throw: { frames: ["throw0", "throw1"], hit: 1 },
   dazed: { frames: ["dazed0", "dazed1"], each: 16 },
   cheer: { frames: ["cheer0", "cheer1"], each: 14 },
+  // named after fight's move names; times = frames per picture (research enemies.md, variant 0),
+  // hits = the pictures with the hit box, turns = pictures where the enemy turns round first
+  backHit: { frames: ["turnBack0", "backHit0", "backHit1"], times: [12, 6, 16], hit: 1, hits: [1], turns: [0] },
+  doubleBackHit: { frames: ["turnBack0", "backHit0", "backHit1", "backHit0", "backHit1"], times: [12, 6, 12, 6, 16], hit: 1, hits: [1, 3], turns: [0, 3] },
+  longSwing: { frames: ["windL0", "windL1", "windL2", "longSwing0", "longSwing1"], times: [6, 8, 5, 5, 10], hit: 3, hits: [3] },
+  closeSwing: { frames: ["windC0", "windC1", "closeSwing0", "closeSwing1"], times: [10, 6, 6, 12], hit: 2, hits: [2] },
+  doubleCut: { frames: ["guard0", "cutA0", "cutA1", "cutB0", "cutB1", "guard0"], times: [9, 7, 10, 7, 7, 10], hit: 1, hits: [1, 3] },
+  tripleCut: { frames: ["guard0", "cutA0", "cutA1", "cutB0", "cutB1", "guard0", "cutA0", "cutA1"], times: [8, 5, 10, 5, 5, 8, 5, 10], hit: 1, hits: [1, 3, 6] },
+  lowThrust: { frames: ["crouch0", "thrust0", "crouch0"], times: [7, 12, 7], hit: 1, hits: [1] },
+  lowThrust2: { frames: ["crouch0", "thrust0", "crouch0"], times: [7, 12, 7], hit: 1, hits: [1] },
+  // leap and hop attack are driven by the sim's states: run (loop, 6 each) to the spot, jump0 rising, dive0 falling;
+  // hop: hopCrouch0 (10), jump0 rising, fallCut0 falling
+  leapRun: { frames: ["run0", "run1", "run2"], each: 6 },
+  leap: { frames: ["jump0", "dive0"], hit: 1 },
+  hopAttack: { frames: ["hopCrouch0", "jump0", "fallCut0"], times: [10, 12, 30], hit: 2 },
 };
 
 // spec: { colors, build, idle, farIdle, legs, top, arms, head(hd), weapon, tail(t) }
