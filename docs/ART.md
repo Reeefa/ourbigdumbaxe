@@ -211,3 +211,9 @@ Done: `game/art/stages/stage1-1.png`.
 **Stage 1, section 3 (x 1280–1919, the end-of-stage fight)**: layout `axe-stage1-3-layout-blurred.png`.
 > side-scrolling 16-bit beat 'em up stage background, pixel art, side view, the edge of a small town in rural East Africa at golden hour, two small houses with tin roofs at the left, a long low wall painted in blue and cream stripes along a dusty football pitch, white goalposts behind the wall, acacia trees, a big low sun over green hills, red dirt ground filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
 
+
+## The portal (art, 2026-12-03)
+`tools/art/portal.mjs` -> `game/art/portal.js`: our own swirl, 80x96, sits over the portal painted on stage1-1.png (centre at stage x 31, y 102). `open` (spark, slit, grows, 40 frames), `swirl` (loops), `spit` (flares when someone comes through), `close`. Previews: `docs/art/portal.png`, `docs/art/portal-open.gif` (opening scene: heroes tumble out, then the ape, rat and chef dog run off into town). play.js draws it on stage 1: opens at the start, then turns.
+
+## Thieves (owner's design, 2026-12-03)
+Replaces the meerkats. A man in a dark brown hoodie, hood up over a black beanie, sunglasses, full beard, blue jeans, yellow and white trainers, a crowbar and a sack. Drawn on the general rig in `tools/art/items.mjs` -> `game/art/items.js` (96x80 like the heroes, feet on 48, 76). potThief: black sack (as drawn); foodThief: burlap sack. Frames: run0-3, sleep0-1 (sitting, sack beside him), fly0, lie0. Preview: `docs/art/thief.png`, `docs/art/items.png`.
