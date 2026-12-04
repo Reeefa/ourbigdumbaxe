@@ -1,6 +1,6 @@
 # ui handover
-Status: sound list, music request and same-hero rule done (branch ui, b5c28e7); next is pause, continue and game-over screens.
-- docs/SOUND-LIST.md: ids for game/sound.js, picks from _audio-library (INDEX.md on Drive, id 13AxJj4czB4g0jfJKN9wTQMBxxOXQWlE7; the other INDEX.md is Pono's).
-- docs/MUSIC-REQUEST.md: 18 tracks; style paragraph is a guess for the owner to change.
-- Hero select: takenFor / stepHeroCursor in menus.js.
-- HUD waits on fight's hero fields (lives, pots, score, magicLevel, invincible).
+Status: all NEXT items done (branch ui, 7458c4d): pause, continue, game over, stand-in sounds; waiting for a new NEXT list.
+- Owner 2026-12-03: real sound and music wait for the PC; stand-in sounds for now; music fusion approved.
+- game/screens/overlays.js (pause, continue, game over), game/sound.js (stand-ins by id; FILES for real ones).
+- Stand-in guesses: tuning.ui.continueSeconds 10; grade names between SA and F are owner's to name.
+- Lead wires menus, HUD and overlays into app.js.
