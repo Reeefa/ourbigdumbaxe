@@ -1,4 +1,3 @@
 # ui: NEXT
-- [x] `docs/SOUND-LIST.md` and `docs/MUSIC-REQUEST.md` by mood, picked from `_audio-library`.
-- [x] Hero select: two players can't pick the same hero (research, modes.md).
-- [ ] Pause screen (resume, options, quit to title) and the continue and game-over screens.
+- [ ] Pause screen (resume, options, quit to title), continue screen (uses fight's continueHero) and game-over screen with the strength rating.
+- [ ] `game/sound.js`: play sounds by name; copy your picks from `_audio-library` (never move or rename there). Music when the owner's tracks arrive.
