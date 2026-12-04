@@ -45,6 +45,7 @@ export const tuning = {
     jumpAttackSteps: {"windUp":2,"hit":4},
     dashAttackActive: [0,20],
     back: {"amazon":{"launch":{"up":5,"back":1.5},"hits":[{"frames":[5,12],"box":[16,32,24,30]},{"frames":[27,28],"box":[-16,30,24,30],"sendsBack":true}],"scriptFrames":33,"endsOnLanding":true},"fighter":{"hits":[{"frames":[7,9],"box":[8,32,16,32]},{"frames":[10,12],"box":[8,32,16,32]},{"frames":[13,15],"box":[32,48,26,24]},{"frames":[22,24],"box":[8,32,16,32],"turnsRoundAt":22}],"hopAt":28,"hop":{"up":5.5,"forward":1.25},"airHit":{"afterFalling":3,"frames":10,"box":[28,36,24,32]},"endsOnLanding":true},"dwarf":{"hits":[{"frames":[8,10],"box":[-36,40,36,16],"sendsBack":true},{"frames":[20,22],"box":[36,40,36,16]},{"frames":[26,28],"box":[-36,40,36,16],"sendsBack":true}],"frames":37}},
+    downStab: {"range":36,"depth":8,"frames":24,"active":[8,4],"box":[20,8,20,10],"power":4,"type":1,"oncePerKnockdown":true,"lyingBody":[0,8,20,8]},
     thrown: {"flight":{"x":4,"up":3},"hitsOthers":{"power":8,"type":4,"depthBelow":12},"landingDamage":0,"lieFrames":30},
   },
 

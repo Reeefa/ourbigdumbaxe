@@ -53,6 +53,7 @@ Attacks: ranges, the combo string, each move's frames, hit box and power.
 | jumpAttackSteps | `{"windUp":2,"hit":4}` | frames | Research: heroes.md jump attacks (2-frame wind-up, hitting pose 4) | likely |
 | dashAttackActive | `[0,20]` | [first frame, frames] | Research: the whole slide until it connects (000BB4/000BCC) | confirmed |
 | back | (see tuning.js) | per hero: hits {frames [first, last], box, sendsBack}, launch/hop px/frame, frames | Research: heroes.md back attack, 000A38-000AF4, scripts 072E52 | confirmed |
+| downStab | (see tuning.js) | range/depth px to a lying enemy, frames, active [first, frames], box, power; once per knockdown; lyingBody = the flat body of a lying actor | Owner's addition (2026-12-03), numbers by fight; lying body from research (half width about 20, half height 8) | owner's addition |
 | thrown | (see tuning.js) | an enemy thrown by a hero: flight px/frame, knocks down others it touches (power 8, depth under 12), lies 30 | Research: numbers.json move.thrownBody | confirmed |
 
 ## magic

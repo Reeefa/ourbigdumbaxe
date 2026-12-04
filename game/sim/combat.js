@@ -26,7 +26,7 @@ export const beaten = (a) => a.health.bars <= 0;
 // Body box of an actor. a.body is [centre in front, centre up from the feet, half width, half height]
 // (research's boxes; soldiers float a little clear of the ground). Placed in world space.
 export function bodyBox(a) {
-  const [cx, cy, hw, hh] = a.body;
+  const [cx, cy, hw, hh] = a.state === "down" ? tuning.move.downStab.lyingBody : a.body;
   return { x: a.x + cx * a.facing, y: a.y + cy, z: a.z, hw, hh };
 }
 
@@ -52,6 +52,8 @@ export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state)
   && !(a.invincible > 0) && !(a.guard > 0)
   && !(a.state === "hurt" && a.t < flinchFrames(a, true));
 export const lying = (a) => !a.gone && a.state === "down";
+// A lying enemy the down-stab can still hit (once per knockdown unless tuned otherwise).
+export const stabbable = (a) => lying(a) && !beaten(a) && !(tuning.move.downStab.oncePerKnockdown && a.stabbed);
 
 const isHero = (a) => a.kind === "hero";
 export const flinchFrames = (a, again = false) => isHero(a)
@@ -67,6 +69,12 @@ export function applyHit(world, attacker, target, { power, type, magic = false }
   if (!wasBeaten && beaten(target)) award(world, attacker, target, { magic });
   target.facing = -dir;
   target.lastHitBy = attacker.id;
+  if (target.state === "down") {
+    // The down-stab (owner's addition): it stays down; with no health left an enemy dies there.
+    target.stabbed = true;
+    if (beaten(target) && target.kind !== "hero") react(target, "dead");
+    return target;
+  }
   if (type === HIT.grab) {
     react(target, "held");
     target.heldBy = attacker.id;
@@ -144,6 +152,7 @@ export function stepReaction(world, a) {
       if (++a.t >= lieFrames(a)) {
         if (beaten(a)) react(a, "dead");
         else react(a, "getup");
+        a.stabbed = false;
         a.fromThrow = false;
       }
       return true;
