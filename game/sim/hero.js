@@ -20,7 +20,7 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1, life = tuning.s
     x, z, y: 0,                  // ground point and height
     vx: 0, vz: 0, vy: 0,
     facing,                      // 1 right, -1 left
-    state: "stand",              // stand, walk, run, jump, dash, bounce, attack, back, or a hit reaction (combat.js)
+    state: "stand",              // stand, walk, run, jump, dash, bounce, attack, back, sleep (camp), or a hit reaction (combat.js)
     t: 0,                        // frames in this state
     body: tuning.hero.body[role].slice(), // [centre in front, centre up, half width, half height]
     guard: 0,                    // frames still unhittable after getting up
@@ -69,6 +69,12 @@ export function stepHero(world, h, input = NO_INPUT) {
     h.tap = { dir: dirX, frame };
   }
 
+  // Asleep at the camp (thief.js): any button or push wakes this hero.
+  if (h.state === "sleep") {
+    if (pressed.attack || pressed.jump || pressed.magic || (dirX && dirX !== h.held.dirX) || dirZ) setState(h, "stand");
+    h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic };
+    return h;
+  }
   if (h.invincible > 0) h.invincible--;
   if (stepDeath(world, h)) {
     h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic };

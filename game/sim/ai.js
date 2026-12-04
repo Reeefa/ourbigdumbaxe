@@ -15,7 +15,7 @@ export const liveHeroes = (world) => world.actors.filter((a) => a.kind === "hero
 // Enemies the planner hands out: on the field, not busy being hit or thrown, not a local who has
 // stopped fighting, not riding (riders come with mounts).
 const FREE = new Set(["stand", "walk", "attack", "dash", "rush"]);
-const plannable = (e) => e.kind === "enemy" && !e.gone && !beaten(e) && FREE.has(e.state) && e.active !== false && !e.calm && !e.goingFor;
+const plannable = (e) => e.kind === "enemy" && !e.gone && !beaten(e) && FREE.has(e.state) && e.active !== false && !e.calm && !e.goingFor && e.type !== "thief"; // thieves keep to themselves (thief.js)
 
 export const gap = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
 
@@ -165,9 +165,9 @@ function pickAttack(world, e, adx, sp) {
       if (adx >= R.doubleSwipe[0] && adx <= R.doubleSwipe[1]) return "doubleSwipe";
       if (adx < R.quickSwipeUnder) return "quickSwipe";
       return null;
-    case "soldierA": case "soldierB": case "smallFighter":
+    case "soldierA": case "soldierB":
       if (e.farFor >= E().farFramesBeforeDash) return "dash";
-      if (e.type !== "smallFighter" && adx >= sp.near && adx < sp.attackUnder) return "doubleSwing";
+      if (adx >= sp.near && adx < sp.attackUnder) return "doubleSwing";
       return null;
     case "giant": {
       const h = world.actors.find((a) => a.id === e.targetId);

@@ -65,7 +65,7 @@ export function stepSpell(world) {
   if (sp.t === sp.damageAt) {
     const power = MG().power[sp.role][sp.level - 1];
     for (const e of world.actors) {
-      if (e.kind !== "enemy" || e.gone || beaten(e) || e.calm) continue;
+      if (e.kind !== "enemy" || e.gone || beaten(e) || e.calm || e.type === "thief") continue;
       const was = beaten(e);
       damage(e.health, power);
       e.facing = caster && caster.x < e.x ? -1 : 1;
@@ -123,9 +123,10 @@ export function collect(h, item) {
   }
 }
 
-// The thrower carries pots and drops one each time it's knocked down (called from combat on a knockdown).
+// Carriers (the thrower's pots, a camp thief's sack) drop one item each time they're knocked down
+// (called from combat on a knockdown). A thief knocked down with nothing left runs off once it's up.
 export function dropCarried(world, e) {
-  if (!(e.carry?.pots > 0)) return;
-  e.carry.pots--;
-  dropPickup(world, e, "pot");
+  if (!e.carry) return;
+  if (e.carry.items.length) dropPickup(world, e, e.carry.items.shift());
+  else if (e.type === "thief") e.fleeing = true;
 }

@@ -6,6 +6,7 @@ import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlap
 import { think } from "./ai.js";
 import { onScreen } from "./stage.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
+import { stepThief } from "./thief.js";
 
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
 
@@ -23,7 +24,7 @@ export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, 
     mode: null, targetId: null, pause: 0, farFor: 0, entered: false,
     active,                      // false: stands and takes hits only (tests, not yet in play)
     heldBy: null, lastHitBy: null, gone: false,
-    carry: kind === "thrower" ? { pots: tuning.magic.throwerPots } : null,
+    carry: kind === "thrower" ? { items: Array(tuning.magic.throwerPots).fill("pot") } : null, // items dropped one per knockdown
   };
 }
 
@@ -115,6 +116,7 @@ export function stepEnemy(world, e) {
     if (e.group === "local") { e.state = "leave"; e.t = 0; e.calm = true; } else { e.state = "dead"; e.t = 0; }
     return e;
   }
+  if (e.type === "thief") { stepThief(world, e); return e; }
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
   if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
   if (e.state === "leave") { stepLeave(world, e); return e; }

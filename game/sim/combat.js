@@ -68,6 +68,12 @@ function react(a, state) { a.state = state; a.t = 0; a.move = null; }
 export function applyHit(world, attacker, target, { power, type, magic = false }, dir = attacker.facing) {
   // Any hit on a rider knocks it off its beast and does no damage (mounts.md).
   if (target.riding) { hitRider(world, attacker, target, dir); return target; }
+  // A thief can't be beaten (its health refills) and every hit knocks it down (thief.js).
+  if (target.type === "thief") {
+    target.facing = -dir; target.lastHitBy = attacker.id;
+    if (target.state !== "down") knockDown(world, target, dir);
+    return target;
+  }
   const wasBeaten = beaten(target);
   damage(target.health, power);
   // Locals are never killed (owner's story) and score nothing.
@@ -100,7 +106,7 @@ export function knockDown(world, target, dir) {
   dropCarried(world, target);
   let x, up;
   if (isHero(target)) { x = world.stage === 7 ? S.knockdownFlightStage7 : S.knockdownFlight.x; up = S.knockdownFlight.up; }
-  else { x = target.type === "smallFighter" ? E.knockdownFlight.smallFighterX : E.knockdownFlight.x; up = E.knockdownFlight.up; }
+  else { x = target.type === "thief" ? E.knockdownFlight.thiefX : E.knockdownFlight.x; up = E.knockdownFlight.up; }
   target.vx = dir * x;
   target.vy = up;
   target.vz = 0;
