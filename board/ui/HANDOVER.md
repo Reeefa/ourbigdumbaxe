@@ -1,5 +1,5 @@
 # ui handover
-Status: NEXT done (branch ui, 4ed8c10): camp hints and morning card, duel screens, volume options; waiting for a new NEXT list.
-- scenes.js: drawCampHints, drawCampEnd, drawRoundStart, drawRoundWon. overlays.js: openDuelLadder, openDuelResult.
-- Options: sound/music 0-10 (clamp: true in OPTIONS), sound.js applyVolumes; music volume stored for later.
-- Open: stage titles and the six middle grade names (owner's); real sound waits for the PC.
+Status: NEXT done (branch ui, bbf6807): ending, easy end, stand-in music; waiting for a new NEXT list.
+- scenes.js: drawEnding/endingParts/endingAt/endingSkip, drawEasyEnd. Words in game/data/ending.js (draft; owner rewrites).
+- sound.js: MUSIC (10 moods, 8 steps a bar), playMusic/stopMusic on musicGain (Music volume).
+- Open: stage titles, middle grade names, ending words (owner's); real sound and music wait for the PC.
