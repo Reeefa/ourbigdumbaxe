@@ -24,6 +24,7 @@ Movement: walking, running, jumping, the dash.
 | dashBounce | `{"up":1.5,"backOfRun":0.25}` | px/frame | Research: ROM 000CB2 | confirmed |
 | walkAnim | `{"poses":4,"frames":12}` | frames | Research: ROM 072FD0 | confirmed |
 | runAnimFrames | `{"amazon":7,"fighter":8,"dwarf":4}` | frames per pose | Research: ROM 072F22 | confirmed |
+| body | (see tuning.js) | [centre in front, centre up from the feet, half width, half height], standing | Research: frame tables 05689A/0573FA/057F32 | confirmed |
 
 - `dashBounce`: Back speed = run speed x backOfRun.
 
@@ -41,18 +42,18 @@ Attacks: ranges, the combo string, each move's frames, hit box and power.
 | finisherIfTargetPointsBelow | `3` | points | Research: ROM 00090E | confirmed |
 | chainFromStep | `4` | animation step (5th) | Research: ROM 00095A | confirmed |
 | moves | (see tuning.js) | see heroes.md | Research: ROM scripts 072F46, frame data 05689A/0573FA/057F32 | confirmed |
-| throwFlight | `{"x":3.25,"up":4}` | px/frame | Research: ROM 000EEE | confirmed |
-| active | (see tuning.js) | [first frame, frames] of each move's hitting pose | Fight: pose lengths from heroes.md, start placed mid-move | guess (asked research) |
-| hitDepth | `12` | px | Fight: how far apart in depth a hit still lands | guess (asked research) |
+| throwFlight | `{"x":3.25,"up":4}` | px/frame | Research: ROM 000EEE (a hero thrown by an enemy) | confirmed |
+| active | (see tuning.js) | [first frame, frames] of each move's hitting pose, from frame 0 | Research: scripts 072F46 (maybe 1 frame later in the original) | confirmed |
+| hitDepth | `8` | px, strict (gap under this) | Research: half-depth 4 each, overlap test 001A86 | confirmed |
+| grabHitDepth | `12` | px, strict | Research: 001652, 0017B6 | confirmed |
 | grabPhases | `[12,20,20]` | frames | Research: heroes.md grab hold 12 + 20 + 20 | confirmed |
 | holdOffset | `16` | px | Fight: where a held enemy sits in front of the hero | guess |
-| throwPower | `0` | points | Research: heroes.md, throw landing damage not found | guess |
+| throwPower | `0` | points | Research: no landing damage for a thrown enemy | confirmed |
 | jumpAttackMaxRise | `5` | px/frame | Research: ROM 0009B4, attack ignored while rising faster | confirmed |
 | jumpAttackSteps | `{"windUp":2,"hit":4}` | frames | Research: heroes.md jump attacks (2-frame wind-up, hitting pose 4) | likely |
-| airBoxesHang | `true` | yes/no | Fight: jump-attack and thrust boxes measured down from the hero (up would miss standing enemies from most of a jump) | guess (asked research) |
-| dashAttackActive | `[0,20]` | [first frame, frames] | Fight: the whole 20-frame slide can hit (heroes.md gives no active pose) | guess (asked research) |
-| back | (see tuning.js) | frames; hits are [first frame, frames, side 1 front / -1 behind]; hop px/frame | Fight: shapes from heroes.md back attack, timings placed by hand | guess (asked research) |
-| backBox | (see tuning.js) | [centre in front, centre up, half width, half height] | Fight: near the slash box | guess (asked research) |
+| dashAttackActive | `[0,20]` | [first frame, frames] | Research: the whole slide until it connects (000BB4/000BCC) | confirmed |
+| back | (see tuning.js) | per hero: hits {frames [first, last], box, sendsBack}, launch/hop px/frame, frames | Research: heroes.md back attack, 000A38-000AF4, scripts 072E52 | confirmed |
+| thrown | (see tuning.js) | an enemy thrown by a hero: flight px/frame, knocks down others it touches (power 8, depth under 12), lies 30 | Research: numbers.json move.thrownBody | confirmed |
 
 ## magic
 
@@ -97,7 +98,7 @@ Enemy kinds, health by variant, ranges.
 
 | Key | Value | Unit | From | Confidence |
 | --- | --- | --- | --- | --- |
-| kinds | (see tuning.js) | bars by variant (8 points each), half sizes px | Research: ROM 001F22, 001F8E, 001EEE | confirmed |
+| kinds | (see tuning.js) | bars by variant (8 points each); body [centre in front, centre up, half width, half height] | Research: ROM 001F22, 001F8E, 001EEE; bodies from frame tables 058990... | confirmed |
 | easierSettingBars | `-1` | bars (min 1) | Research: ROM 001EBC | confirmed |
 | walk | `0.5` | px/frame | Research: ROM 00517C | confirmed |
 | lineUpDepth | `4` | px | Research: ROM 00614E | confirmed |
@@ -110,6 +111,10 @@ Enemy kinds, health by variant, ranges.
 | knightLeapRange | `[118,149]` | px | Research: ROM 0054D8 | confirmed |
 | overlordCastEvery | `180` | frames | Research: ROM 005450 | confirmed |
 | scoreStageMultiplier | `[1,1,2,2,3,3,3,3]` | by stage 1-7 | Research: ROM 001EF8 | confirmed |
+| flinchFrames | `15` | frames (hittable again when it ends) | Research: 005B76 | confirmed |
+| knockdownFlight | `{"x":3.5,"up":4,"smallFighterX":1}` | px/frame | Research: 005B26-005C60 | confirmed |
+| lieFrames | `60` | frames | Research: 005B26-005C60 | confirmed |
+| getUpFrames | `20` | frames (crouch; can't be hit) | Research: 005B26-005C60 | confirmed |
 
 ## stage
 
@@ -140,8 +145,8 @@ Rules of the run: lives, health, continues, scoring, difficulty.
 | livesOnContinue | `3` | lives | Research: ROM 00A66E | confirmed |
 | startCredits | `3` | credits | Research: ROM 00C526 | confirmed |
 | healthPointsPerBar | `{"hero":16,"enemy":8}` | points | Research: ROM 009096 | confirmed |
-| knockdownFlight | `{"x":2,"up":4}` | px/frame | Research: ROM 000D1A | confirmed |
-| flinchFrames | `12` | frames | Research: ROM 072EC6 | confirmed |
+| knockdownFlight | `{"x":2,"up":4}` | px/frame (heroes) | Research: ROM 000D1A | confirmed |
+| flinchFrames | `12` | frames (heroes) | Research: ROM 072EC6 | confirmed |
 | startLives | `3` | lives | Research: ROM 00036A | confirmed |
 | lifeOption | `{"choices":[3,4,5],"default":3}` | bars per life (default 3) | Research: ROM 00D488, 000200 | confirmed |
 | difficulty | `{"levels":["easy","normal","hard"],"default":"normal"}` | default normal | Research: ROM 00D474, 000200 | confirmed |
@@ -149,8 +154,10 @@ Rules of the run: lives, health, continues, scoring, difficulty.
 | magicFinishMultiplier | `3` |  | Research: ROM 00656E, 005BFA | confirmed |
 | strength | `{"perKill":10,"barBonus":{"3":200,"4":100,"5":0}}` |  | Research: ROM 00ABDE | confirmed |
 
-| lieFrames | `60` | frames | Fight: time lying down after a knockdown (research: at most about 250) | guess (asked research) |
-| getUpFrames | `20` | frames | Fight: time getting up, can't be hit | guess (asked research) |
+| lieFrames | `30` | frames (heroes; with no health left the hero dies after it) | Research: 000D90-000E14 | confirmed |
+| getUpFrames | `20` | frames (heroes) | Research: 000D90-000E14 | confirmed |
+| guardAfterGetUp | `20` | frames a hero can't be hit after getting up | Research: +4D | confirmed |
+| hittableAgainAfterFlinch | `10` | frames into a hero's flinch | Research: 000D5E | confirmed |
 | knockdownFlightStage7 | `3` | px/frame | Research: heroes.md, sideways knockdown speed in stage 7 | confirmed |
 
 - `respawnHealthBonus`: Respawn health = the life option's bars + this.

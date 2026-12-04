@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createWorld, stepWorld, runFrames, heroesOf, enemiesOf } from "../game/sim/world.js";
 import { chooseMove } from "../game/sim/moves.js";
-import { damage, makeHealth, applyHit } from "../game/sim/combat.js";
+import { damage, makeHealth, applyHit, hittable, overlaps } from "../game/sim/combat.js";
 import { tuning } from "../game/tuning.js";
 
 const hero = (w) => heroesOf(w)[0];
@@ -94,7 +94,7 @@ test("7. enemy at distance 15, same depth, standing, after a hit: grab", () => {
   assert.equal(chooseMove(w, hero(w)), "slash", "close but off depth: slash");
 });
 
-test("grab and throw: power 4 on the grab, held, thrown the chosen way at 3.25 / 4, lands knocked down", () => {
+test("grab and throw: power 4 on the grab, held, thrown the chosen way at 4 / 3, lands knocked down", () => {
   const w = setup({ dx: 15, variant: 2 }); // 3 bars
   Object.assign(hero(w).combo, { count: 1, lastHitFrame: 0, targetId: foe(w).id });
   stepWorld(w, [{ attack: true }]);
@@ -105,7 +105,8 @@ test("grab and throw: power 4 on the grab, held, thrown the chosen way at 3.25 /
   runFrames(w, seize + 2, [{ left: true }]); // pick the throw side during the hold
   runFrames(w, hold + heave, [{}]);
   assert.equal(foe(w).state, "thrown");
-  assert.equal(foe(w).vx, -tuning.move.throwFlight.x);
+  assert.equal(foe(w).vx, -tuning.move.thrown.flight.x);
+  assert.ok(foe(w).vy <= tuning.move.thrown.flight.up && foe(w).vy > 0);
   assert.equal(hero(w).state, "stand");
   assert.equal(hero(w).facing, 1, "the hero keeps facing; the throw goes over the shoulder");
   for (let i = 0; i < 100 && foe(w).state === "thrown"; i++) stepWorld(w, [{}]);
@@ -136,37 +137,98 @@ test("damage carries into the next bar", () => {
   assert.deepEqual([h.bars, h.points], [1, 8]);
 });
 
-test("a light hit flinches 12 frames, then the enemy stands", () => {
+test("a light hit flinches an enemy 15 frames, then it stands", () => {
   const w = setup();
   applyHit(w, hero(w), foe(w), { power: 2, type: 1 });
   assert.equal(foe(w).state, "hurt");
-  runFrames(w, tuning.score.flinchFrames - 1, [{}]);
+  runFrames(w, tuning.enemy.flinchFrames - 1, [{}]);
   assert.equal(foe(w).state, "hurt");
   stepWorld(w, [{}]);
   assert.equal(foe(w).state, "stand");
 });
 
-test("a knockdown flies 2 across and 4 up, lies down, gets up; it can't be hit while down", () => {
+test("15: an enemy knocked down flies 3.5 across and 4 up, lies 60, gets up 20; no hits until then", () => {
   const w = setup();
   const x0 = foe(w).x;
   applyHit(w, hero(w), foe(w), { power: 4, type: 4 });
   assert.equal(foe(w).state, "knocked");
   stepWorld(w, [{}]);
-  assert.equal(foe(w).x - x0, tuning.score.knockdownFlight.x);
-  assert.equal(foe(w).y, tuning.score.knockdownFlight.up);
+  assert.equal(foe(w).x - x0, tuning.enemy.knockdownFlight.x);
+  assert.equal(foe(w).y, tuning.enemy.knockdownFlight.up);
   for (let i = 0; i < 100 && foe(w).state === "knocked"; i++) stepWorld(w, [{}]);
   assert.equal(foe(w).state, "down");
   const before = foe(w).health.points;
   mash(w, 30); // swings pass over a lying enemy
   assert.equal(foe(w).health.points, before);
-  runFrames(w, tuning.score.lieFrames + tuning.score.getUpFrames, [{}]);
+  runFrames(w, tuning.enemy.lieFrames + tuning.enemy.getUpFrames - 31, [{}]);
+  assert.equal(foe(w).state, "getup");
+  runFrames(w, 1, [{}]);
   assert.equal(foe(w).state, "stand");
 });
 
-test("knockdown flies 3 across in stage 7", () => {
-  const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 40 }], enemies: [{ kind: "soldierA", x: 130, z: 40 }], stage: 7 });
-  applyHit(w, hero(w), foe(w), { power: 4, type: 4 });
-  assert.equal(foe(w).vx, 3);
+test("a hero knocked down flies 2 across (3 in stage 7)", () => {
+  for (const [stage, x] of [[1, 2], [7, 3]]) {
+    const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 40 }], enemies: [{ kind: "soldierA", x: 130, z: 40 }], stage });
+    applyHit(w, foe(w), hero(w), { power: 4, type: 4 }, -1);
+    assert.equal(hero(w).vx, -x);
+  }
+});
+
+test("16: a hero knocked down lies 30, gets up 20, then can't be hit for 20 more", () => {
+  const w = setup();
+  const h = hero(w);
+  applyHit(w, foe(w), h, { power: 4, type: 4 }, -1);
+  for (let i = 0; i < 100 && h.state === "knocked"; i++) stepWorld(w, [{}]);
+  assert.equal(h.state, "down");
+  runFrames(w, tuning.score.lieFrames + tuning.score.getUpFrames, [{}]);
+  assert.equal(h.state, "stand");
+  assert.equal(hittable(h), false);
+  runFrames(w, tuning.score.guardAfterGetUp, [{}]);
+  assert.equal(hittable(h), true);
+});
+
+test("a hero hit with no health left lies down 30 frames, then dies", () => {
+  const w = setup();
+  const h = hero(w);
+  applyHit(w, foe(w), h, { power: 999, type: 1 }, -1);
+  for (let i = 0; i < 100 && h.state === "knocked"; i++) stepWorld(w, [{}]);
+  assert.equal(h.state, "down");
+  runFrames(w, tuning.score.lieFrames - 1, [{}]);
+  assert.equal(h.state, "down");
+  stepWorld(w, [{}]);
+  assert.equal(h.state, "dead");
+});
+
+test("13: depth gap 7 hits, 8 doesn't; grab at 11 lands, 12 doesn't", () => {
+  for (const [dz, hits] of [[7, true], [8, false]]) {
+    const w = setup({ dx: 30, dz });
+    mash(w, 30);
+    assert.equal(foe(w).health.points < 8 || foe(w).health.bars < 2, hits, `dz ${dz}`);
+  }
+  const box = { x: 0, y: 0, z: 0, hw: 10, hh: 10 }, body = (z) => ({ x: 0, y: 0, z, hw: 10, hh: 10 });
+  assert.equal(overlaps(box, body(11), tuning.move.grabHitDepth), true);
+  assert.equal(overlaps(box, body(12), tuning.move.grabHitDepth), false);
+  assert.equal(overlaps({ ...box, x: 20 }, body(0)), false, "touching edges don't hit");
+});
+
+test("14: a slash lands once; the flinching enemy isn't hit again by the same swing", () => {
+  const w = setup({ dx: 30 });
+  stepWorld(w, [{ attack: true }]);
+  runFrames(w, tuning.move.moves.slash.frames.fighter, [{}]);
+  assert.equal(foe(w).health.points, 6);
+});
+
+test("17: a thrown enemy knocks down another it flies into, for 8; it takes nothing landing", () => {
+  const w = setup({ dx: 15, variant: 3, more: [{ kind: "soldierA", variant: 3, x: 160, z: 40 }] });
+  const [a, b] = [foe(w, 0), foe(w, 1)];
+  Object.assign(hero(w).combo, { count: 1, lastHitFrame: 0, targetId: a.id });
+  stepWorld(w, [{ attack: true }]);
+  assert.equal(a.state, "held");
+  const afterGrab = a.health.points;
+  runFrames(w, 60, [{}]);
+  assert.equal(a.health.points, afterGrab, "no landing damage");
+  assert.deepEqual([b.health.bars, b.health.points], [2, 8], "8 points = one bar gone");
+  assert.ok(["knocked", "down"].includes(b.state), b.state);
 });
 
 test("hits need the same depth lane: an enemy 20 px away in depth isn't touched", () => {
@@ -210,4 +272,25 @@ test("a fight is plain JSON and replays the same", () => {
   const a = play();
   assert.deepEqual(JSON.parse(JSON.stringify(a)), a);
   assert.deepEqual(play(), a);
+});
+
+test("11 and 12: a fighter's slash lands on frame 3, an amazon's jab on frame 0", () => {
+  const firstHit = (role, combo) => {
+    const w = setup({ role, dx: 30 });
+    if (combo) Object.assign(hero(w).combo, combo(w));
+    const p0 = foe(w).health.points;
+    for (let f = 0; f < 20; f++) {
+      stepWorld(w, [{ attack: f === 0 }]);
+      if (foe(w).health.points !== p0) return f;
+    }
+    return -1;
+  };
+  assert.equal(firstHit("fighter"), 3);
+  // A jab comes when the target is out of reach after a hit; put it at 46 px.
+  const w = setup({ role: "amazon", dx: 46 });
+  Object.assign(hero(w).combo, { count: 1, lastHitFrame: 0, targetId: foe(w).id, alt: false });
+  const p0 = foe(w).health.points;
+  stepWorld(w, [{ attack: true }]);
+  assert.equal(hero(w).move.name, "jab");
+  assert.notEqual(foe(w).health.points, p0, "jab hits on its first frame");
 });

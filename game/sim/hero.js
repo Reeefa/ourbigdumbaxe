@@ -20,7 +20,8 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1, life = tuning.s
     facing,                      // 1 right, -1 left
     state: "stand",              // stand, walk, run, jump, dash, bounce, attack, back, or a hit reaction (combat.js)
     t: 0,                        // frames in this state
-    body: [12, 28],              // half width, half height (guess until research has the heroes' bodies)
+    body: tuning.hero.body[role].slice(), // [centre in front, centre up, half width, half height]
+    guard: 0,                    // frames still unhittable after getting up
     life,                        // the Life option: bars per life (3, 4 or 5)
     health: fullHealth(life),
     lives: tuning.score.startLives,
