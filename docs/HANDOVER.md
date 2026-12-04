@@ -14,6 +14,7 @@ The heroes and the animatronics (ape, rat, chef dog) come through a portal into 
 
 ## Owner, 2026-12-03
 - Up to three players together, eventually.
+- Add a down-stab on enemies lying down (not in the original; our own edit).
 - Real sound waits until the owner is back on the PC (big library, local sound and music generation); stand-ins are fine for development. Music idea approved: an African band against the robots' pizza-parlour show band.
 - Grade names: the six middle ones are stand-ins for the owner.
 
@@ -24,7 +25,7 @@ The heroes and the animatronics (ape, rat, chef dog) come through a portal into 
 - research: duel and two-player details fight needs next.
 
 ## Spec points
-- No separate down-stab on fallen enemies; the running-jump downward thrust fills that box (research's guess).
+- The original has no down-stab on fallen enemies; the owner wants one added (2026-12-03).
 - Magic defaults to hold to choose the level, with a spend-all option.
 - 7 stages, plus a duel ladder of 15 rounds.
 - The end screen has 8 grades; only the top and bottom names are known, so the middle names will be the owner's to pick.

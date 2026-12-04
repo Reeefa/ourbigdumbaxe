@@ -19,7 +19,7 @@ A box is ticked when it's on `main` and tested.
 - [x] Jump attack
 - [x] Dash-jump attack
 - [x] Back attack
-- [ ] Down-stab on fallen enemies (not in the original, research and fight; owner's call whether to add it as an edit)
+- [ ] Down-stab on fallen enemies (owner, 2026-12-03: add it; not in the original, so it's our own edit)
 
 ## Magic
 - [ ] Pots from thieves
