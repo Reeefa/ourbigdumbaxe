@@ -83,6 +83,13 @@ export function think(world, e) {
     e.x += Math.sign(e.x - h.x || 1) * v; setWalk(e); return null;
   }
 
+  // Not on the screen yet: walk on before doing anything else (no swings from off the screen).
+  if (world.camera && !e.entered) {
+    const C = world.camera, mid = C.x + C.width / 2, v = speedOf(e);
+    e.x += Math.sign(mid - e.x) * Math.max(v.x, 1);
+    e.facing = Math.sign(mid - e.x) || e.facing;
+    setWalk(e); return null;
+  }
   if (e.mode === "wait") { waitStep(world, e, h); return null; }
   if (h.invincible > 0) { stand(e); e.facing = Math.sign(h.x - e.x) || e.facing; return null; }
 
@@ -161,6 +168,12 @@ function pickAttack(world, e, adx, sp) {
       if (e.farFor >= E().farFramesBeforeDash) return "dash";
       if (e.type !== "smallFighter" && adx >= sp.near && adx < sp.attackUnder) return "doubleSwing";
       return null;
+    case "giant": {
+      const h = world.actors.find((a) => a.id === e.targetId);
+      if (adx < E().giantGrabRange && h && !h.riding) return "grab";
+      if (adx < E().giantAttackRange) return "bigSwing";
+      return null;
+    }
     default:
       return null; // other kinds come with their stages
   }

@@ -1,0 +1,105 @@
+// A stage in play: the screen (camera) scrolling with the heroes, spawns as spots scroll into view,
+// screen locks with their waves, the final fight and the stage's end. Locals (owner's story) fight by
+// mistake, are never killed, and turn friendly when the robots arrive.
+// Layouts are ours (game/data/stages.js, rule 2); numbers from tuning.stage (research: stages.md).
+//
+//   const w = createWorld({ heroes, stageId: 1 });   // createWorld calls startStage
+//   w.camera.x, w.lock (the lock holding the screen, or null), w.stageDone
+
+import { tuning } from "../tuning.js";
+import { STAGES } from "../data/stages.js";
+import { beaten } from "./combat.js";
+
+const ST = () => tuning.stage;
+const FLAG_OK = {
+  easy: [0, 1], normal: [0, 2], hard: [0, 2, 3],
+};
+
+export function startStage(w, stageId) {
+  const S = STAGES[stageId];
+  if (!S) throw new Error(`No stage ${stageId}`);
+  const ok = (r) => FLAG_OK[w.difficulty]?.includes(r.flag ?? 0) ?? true;
+  w.stageId = stageId;
+  w.bounds = { xMin: 0, xMax: ST().screenWidth, zMin: 0, zMax: S.street.depth };
+  w.camera = { x: 0, width: ST().screenWidth, length: S.length };
+  w.spawnQueue = S.spawns.filter(ok).map((r) => ({ ...r })).sort((a, b) => a.at - b.at);
+  w.waiting = [];                       // spawns triggered but waiting for a free slot
+  w.locks = S.locks.map((l) => ({ at: l.at, final: !!l.final, waves: (l.waves ?? []).map((g) => g.filter(ok)), wave: -1, state: "ahead" }));
+  w.lock = null;                        // index of the lock holding the screen
+  w.go = 0;                             // frames left of the "go on" marker
+  w.robotsHere = false;
+  w.stageDone = false; w.endIn = -1;
+  for (const h of w.actors) if (h.kind === "hero") { h.z = Math.min(h.z, S.street.depth); }
+  return w;
+}
+
+const regulars = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.boss && !a.calm && !beaten(a));
+const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.calm && !beaten(a));
+
+function spawn(w, r, addEnemy) {
+  const C = w.camera, off = ST().spawnOffscreen;
+  const x = r.side === "left" ? C.x - off : C.x + C.width + off;
+  const e = addEnemy(w, { kind: r.kind, variant: r.variant ?? 0, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: r.group ?? null });
+  if (r.boss) e.boss = true;
+  if (!r.group && !w.robotsHere) robotsArrive(w);
+  return e;
+}
+
+// The robots show up: every local still standing stops fighting, cheers, then walks off.
+function robotsArrive(w) {
+  w.robotsHere = true;
+  for (const a of w.actors) {
+    if (a.kind !== "enemy" || a.group !== "local" || a.gone || beaten(a)) continue;
+    a.calm = true;
+    if (["stand", "walk", "attack", "dash", "rush"].includes(a.state)) { a.state = "cheer"; a.t = 0; a.move = null; }
+  }
+}
+
+const slotFree = (w, r) => r.boss || regulars(w).length < ST().maxRegularEnemies;
+
+// One frame of the stage, after everyone has moved.
+export function stepStage(w, addEnemy) {
+  if (!w.camera || w.stageDone) return;
+  const C = w.camera, T = ST();
+  const heroes = w.actors.filter((a) => a.kind === "hero" && a.state !== "out");
+
+  // Scroll: the front hero pushes the screen on past scrollFrom, but never so far that a hero behind drops
+  // off the left edge, never past the next lock that hasn't been cleared, never past the stage's end.
+  if (heroes.length && w.lock === null && w.go === 0) {
+    const front = Math.max(...heroes.map((h) => h.x)), back = Math.min(...heroes.map((h) => h.x));
+    const next = w.locks.find((l) => l.state === "ahead");
+    let want = Math.min(front - T.scrollFrom, back - T.keepBehindOnScreen);
+    if (next) want = Math.min(want, next.at - C.width);
+    want = Math.min(want, C.length - C.width);
+    if (want > C.x) C.x = want;
+    // Engage a lock when the screen's right edge reaches it.
+    if (next && C.x + C.width >= next.at) { w.lock = w.locks.indexOf(next); next.state = "on"; }
+  }
+  if (w.go > 0) w.go--;
+
+  // Spawns as their spot scrolls into view, waiting for a free slot.
+  while (w.spawnQueue.length && w.spawnQueue[0].at <= C.x + C.width) w.waiting.push(w.spawnQueue.shift());
+  w.waiting = w.waiting.filter((r) => (slotFree(w, r) ? (spawn(w, r, addEnemy), false) : true));
+
+  // A lock: waves one after another; cleared when nobody is left fighting on it.
+  if (w.lock !== null) {
+    const L = w.locks[w.lock];
+    if (!fighting(w).length && !w.waiting.length) {
+      if (L.wave + 1 < L.waves.length) {
+        L.wave++;
+        for (const r of L.waves[L.wave]) w.waiting.push({ ...r });
+      } else {
+        L.state = "cleared"; w.lock = null;
+        if (L.final) w.endIn = T.stageEndDelay;
+        else w.go = T.goMarkerFrames;
+      }
+    }
+  }
+  if (w.endIn > 0 && --w.endIn === 0) w.stageDone = true;
+
+  // Keep heroes on the screen.
+  w.bounds.xMin = C.x + 8; w.bounds.xMax = C.x + C.width - 8;
+}
+
+// Is this actor on the screen (for anything that leaves it)?
+export const onScreen = (w, a, margin = 0) => !w.camera || (a.x >= w.camera.x - margin && a.x <= w.camera.x + w.camera.width + margin);

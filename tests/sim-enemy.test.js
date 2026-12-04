@@ -161,8 +161,10 @@ test("a flinching enemy waits 20 frames before acting again", () => {
 });
 
 test("nobody attacks a hero who is being held", () => {
-  const w = world([{ kind: "soldierA", x: 440, z: 40 }]);
-  hero(w).state = "held";
+  const w = world([{ kind: "soldierA", x: 440, z: 40 }, { kind: "giant", x: 380, z: 40, active: false }]);
+  const g = foes(w)[1];
+  g.move = { name: "grab", t: 0, hits: [[]], victim: hero(w).id };
+  Object.assign(hero(w), { state: "held", heldBy: g.id });
   stepWorld(w, [{}]);
   assert.notEqual(foes(w)[0].state, "attack");
 });

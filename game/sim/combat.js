@@ -49,7 +49,7 @@ export function overlaps(box, body, depth = tuning.move.hitDepth) {
 // while flying, lying or getting up, and a hero who just got up is guarded a little longer.
 const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "rush", "hurt"]);
 export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state)
-  && !(a.invincible > 0) && !(a.guard > 0)
+  && !(a.invincible > 0) && !(a.guard > 0) && !a.calm
   && !(a.state === "hurt" && a.t < flinchFrames(a, true));
 export const lying = (a) => !a.gone && a.state === "down";
 // A lying enemy the down-stab can still hit (once per knockdown unless tuned otherwise).
@@ -66,13 +66,14 @@ function react(a, state) { a.state = state; a.t = 0; a.move = null; }
 export function applyHit(world, attacker, target, { power, type, magic = false }, dir = attacker.facing) {
   const wasBeaten = beaten(target);
   damage(target.health, power);
-  if (!wasBeaten && beaten(target)) award(world, attacker, target, { magic });
+  // Locals are never killed (owner's story) and score nothing.
+  if (!wasBeaten && beaten(target) && target.group !== "local") award(world, attacker, target, { magic });
   target.facing = -dir;
   target.lastHitBy = attacker.id;
   if (target.state === "down") {
     // The down-stab (owner's addition): it stays down; with no health left an enemy dies there.
     target.stabbed = true;
-    if (beaten(target) && target.kind !== "hero") react(target, "dead");
+    if (beaten(target) && target.kind !== "hero" && target.group !== "local") react(target, "dead");
     return target;
   }
   if (type === HIT.grab) {
@@ -144,13 +145,13 @@ export function stepReaction(world, a) {
         a.y = 0; a.vx = a.vy = 0;
         if (thrown && tuning.move.throwPower) damage(a.health, tuning.move.throwPower);
         // An enemy with no health left dies on landing; a hero lies down first, then dies.
-        react(a, beaten(a) && !isHero(a) ? "dead" : "down");
+        react(a, beaten(a) && !isHero(a) ? (a.group === "local" ? "dazed" : "dead") : "down");
         a.fromThrow = thrown;
       } else a.t++;
       return true;
     case "down":
       if (++a.t >= lieFrames(a)) {
-        if (beaten(a)) react(a, "dead");
+        if (beaten(a)) react(a, a.group === "local" ? "dazed" : "dead");
         else react(a, "getup");
         a.stabbed = false;
         a.fromThrow = false;
@@ -158,12 +159,23 @@ export function stepReaction(world, a) {
       return true;
     case "getup":
       if (++a.t >= getUpFrames(a)) {
-        react(a, "stand");
+        // A local who was beaten gets up and walks off (owner's story); everyone else fights on.
+        if (beaten(a) && a.group === "local") { react(a, "leave"); a.calm = true; }
+        else react(a, "stand");
         if (isHero(a)) a.guard = S.guardAfterGetUp;
       }
       return true;
-    case "held":
-      return true; // the holder moves it
+    case "dazed":
+      if (++a.t >= tuning.stage.local.dazedFrames) react(a, "getup");
+      return true;
+    case "held": {
+      // The holder moves it. If the holder lost its grip (hit, beaten, gone), it drops free.
+      const holder = world.actors.find((b) => b.id === a.heldBy);
+      if (holder && !holder.gone && holder.move?.victim === a.id) return true;
+      a.heldBy = null;
+      if (beaten(a)) knockDown(world, a, -a.facing || 1); else react(a, "stand");
+      return true;
+    }
     case "dead":
       if (++a.t >= S.deathBlinkFrames) a.gone = true;
       return true;

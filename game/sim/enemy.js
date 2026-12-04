@@ -2,8 +2,9 @@
 // rush, then thinking and moving (ai.js). The thrower's weapon is a "shot" actor, stepped here too.
 
 import { tuning } from "../tuning.js";
-import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps } from "./combat.js";
+import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, throwActor } from "./combat.js";
 import { think } from "./ai.js";
+import { onScreen } from "./stage.js";
 
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
 
@@ -18,7 +19,7 @@ export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, 
     body: K.body.slice(),
     health: makeHealth(bars, tuning.score.healthPointsPerBar.enemy),
     state: "stand", t: 0, move: null,
-    mode: null, targetId: null, pause: 0, farFor: 0,
+    mode: null, targetId: null, pause: 0, farFor: 0, entered: false,
     active,                      // false: stands and takes hits only (tests, not yet in play)
     heldBy: null, lastHitBy: null, gone: false,
   };
@@ -27,15 +28,17 @@ export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, 
 const heroesHit = (world, e, box, hitList, power, type) => {
   for (const h of world.actors) {
     if (h.kind !== "hero" || hitList.includes(h.id) || !hittable(h) || !overlaps(box, bodyBox(h))) continue;
+    if (type === 5 && (e.move.victim || h.riding)) continue; // a grab holds one hero, never a rider
     applyHit(world, e, h, { power, type }, e.facing);
     hitList.push(h.id);
+    if (type === 5) e.move.victim = h.id;
   }
 };
 
 export function startEnemyAttack(world, e, name) {
   e.state = name === "dash" ? "dash" : "attack"; e.t = 0;
   const T = tuning.enemy.attackTimings[e.type]?.[name];
-  e.move = { name, t: 0, hits: (T?.hits ?? [0]).map(() => []), thrown: false, to: null };
+  e.move = { name, t: 0, hits: (T?.hits ?? [0]).map(() => []), thrown: false, to: null, victim: null };
   if (name === "dash") {
     const h = world.actors.find((a) => a.id === e.targetId);
     const dir = Math.sign((h?.x ?? e.x + e.facing) - e.x) || e.facing;
@@ -56,8 +59,15 @@ function stepEnemyAttack(world, e) {
     mv.thrown = true;
     world.actors.push(makeShot(world, e));
   }
+  // The giant's grab: holds the hero up in front, then throws it at the end of the move.
+  const v = mv.victim && world.actors.find((a) => a.id === mv.victim);
+  if (v && (v.state !== "held" || v.heldBy !== e.id)) mv.victim = null;
+  else if (v) { v.x = e.x + e.facing * E.giantHoldOffset; v.z = e.z; v.y = 0; }
   mv.t++; e.t++;
-  if (mv.t >= byVariant(T?.total ?? 1, e.variant)) { e.move = null; e.state = "stand"; e.t = 0; }
+  if (mv.t >= byVariant(T?.total ?? 1, e.variant)) {
+    if (mv.victim && v) throwActor(v, e.facing);
+    e.move = null; e.state = "stand"; e.t = 0;
+  }
 }
 
 function stepDash(world, e) {
@@ -84,7 +94,13 @@ export function stepEnemy(world, e) {
   const busy = stepReaction(world, e);
   if (before === "hurt" && e.state !== "hurt") e.pause = tuning.enemy.pauseAfterFlinch;
   if (busy) return e;
-  if (e.pause > 0) { e.pause--; return e; }
+  if (e.health.bars <= 0 && ["stand", "walk", "attack", "dash", "rush"].includes(e.state)) { // beaten but on its feet (shouldn't happen): finish it the usual way
+    if (e.group === "local") { e.state = "leave"; e.t = 0; e.calm = true; } else { e.state = "dead"; e.t = 0; }
+    return e;
+  }
+  if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
+  if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
+  if (e.state === "leave") { stepLeave(world, e); return e; }
   if (e.state === "attack") stepEnemyAttack(world, e);
   else if (e.state === "dash") stepDash(world, e);
   else if (e.state === "rush") stepRush(world, e);
@@ -95,6 +111,7 @@ export function stepEnemy(world, e) {
   }
   const b = world.bounds;
   if (b) e.z = Math.min(Math.max(e.z, b.zMin), b.zMax);
+  keepOnScreen(world, e);
   return e;
 }
 
@@ -117,4 +134,23 @@ export function stepShot(world, s) {
     return;
   }
   if (Math.abs(s.x - s.x0) > S.range || s.x < world.bounds.xMin || s.x > world.bounds.xMax) s.gone = true;
+}
+
+// A local walking off: away from the screen's nearer edge, gone once well off it.
+function stepLeave(world, e) {
+  const C = world.camera;
+  const dir = C ? (e.x < C.x + C.width / 2 ? -1 : 1) : (e.facing || 1);
+  e.facing = dir;
+  e.x += dir * tuning.stage.local.leaveSpeed;
+  e.t++;
+  if (C ? !onScreen(world, e, 64) : e.t > 300) e.gone = true;
+}
+
+// Once an enemy has walked onto the screen it stays on it while it fights (it can't swing from off-screen).
+function keepOnScreen(world, e) {
+  const C = world.camera;
+  if (!C || e.state === "leave" || e.calm) return;
+  const lo = C.x + 8, hi = C.x + C.width - 8;
+  if (!e.entered) { if (e.x >= lo && e.x <= hi) e.entered = true; else return; }
+  if (["stand", "walk", "attack", "rush"].includes(e.state)) e.x = Math.min(Math.max(e.x, lo), hi);
 }

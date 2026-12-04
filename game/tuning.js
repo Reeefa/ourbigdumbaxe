@@ -87,8 +87,9 @@ export const tuning = {
     movement: {"stopDepthUnder":4,"backOffDepthSpeed":0.5,"wrongSide":{"stepOutToDepth":26,"rushIfDepthAtLeast":10,"rushIfSidewaysAtLeast":88,"rushSpeed":2,"rushPast":30},"waiting":{"repickEvery":60,"speed":1,"keepOut":140},"backAway":{"fromThrustWithinDepth":12,"speedFactor":1.25},"keepSidesIfDistanceGapUnder":48,"targetLockAfterSwitches":{"switches":3,"lockFrames":60},"difficultyChangesMovement":false,"spawnFlag":{"0":"always","1":"easy only","2":"normal and hard","3":"hard only"}},
     attackTimings: {"soldierA":{"doubleSwing":{"hits":[[38,8],[62,8]],"total":[85,85,46,65,46,85]}},"soldierB":{"doubleSwing":{"hits":[[22,8],[46,8]],"total":[69,69,38,54,38,54]}},"tallSoldier":{"doubleSwing":{"hits":[[21,5],[44,5]],"total":[61,46,61]},"backHit":{"hits":[[12,6]],"total":[34,27,22]},"doubleBackHit":{"hits":[[12,6],[30,6]],"total":[52,42,34]}},"giant":{"bigSwing":{"hits":[[13,5]],"total":[28,20,28]},"grab":{"hits":[[0,24]],"total":[70]}},"thrower":{"doubleSwipe":{"hits":[[19,6],[49,6]],"total":[67,85,85]},"throw":{"hits":[[108,12]],"total":[120,102,78]},"quickSwipe":{"hits":[[22,10]],"total":[32,40,32]}},"hulk":{"longSwing":{"hits":[[19,5]],"total":[34]},"closeSwing":{"hits":[[16,6]],"total":[34]}},"knight":{"doubleCut":{"hits":[[9,7],[26,7]],"total":[50,43,34]},"lowThrust":{"hits":[[7,12]],"total":[26,19,14]},"tripleCut":{"hits":[[8,5],[23,5],[41,5]],"total":[56]}}},
     attackBoxes: {"soldierA":[{"box":[32,44,24,20],"power":2,"type":1},{"box":[32,40,24,20],"power":2,"type":1},{"box":[0,24,16,20],"power":4,"type":4}],"soldierB":[{"box":[30,44,24,28],"power":2,"type":1},{"box":[30,44,24,24],"power":2,"type":1},{"box":[16,16,16,16],"power":4,"type":4}],"tallSoldier":[{"box":[32,40,28,24],"power":2,"type":1},{"box":[32,32,28,8],"power":2,"type":1},{"box":[24,28,16,12],"power":4,"type":4},{"box":[-32,24,20,20],"power":8,"type":4}],"giant":[{"box":[0,48,24,40],"power":8,"type":4,"move":"stomp"},{"box":[40,60,40,60],"power":8,"type":4,"move":"big swing"},{"box":[24,24,20,20],"power":8,"type":5,"move":"grab"}],"thrower":[{"box":[28,28,20,4],"power":2,"type":4}],"smallFighter":[{"box":[28,28,20,4],"power":2,"type":4}],"hulk":[{"box":[40,64,56,64],"power":8,"type":4,"move":"long swing"},{"box":[28,60,30,44],"power":8,"type":4}],"knight":[{"box":[28,-4,24,16],"power":4,"type":1},{"box":[40,0,24,16],"power":2,"type":1},{"box":[20,32,16,10],"power":2,"type":4},{"box":[16,12,8,24],"power":4,"type":4},{"box":[12,12,16,14],"power":12,"type":4},{"box":[20,20,20,24],"power":4,"type":4}],"overlord":[{"box":[40,68,66,68],"power":8,"type":4}]},
-    moveBoxes: {"soldierA":{"doubleSwing":[0,1],"dash":[2]},"soldierB":{"doubleSwing":[0,1],"dash":[2]},"smallFighter":{"dash":[0]},"thrower":{"doubleSwipe":[0,0],"quickSwipe":[0],"throw":[]}},
+    moveBoxes: {"soldierA":{"doubleSwing":[0,1],"dash":[2]},"soldierB":{"doubleSwing":[0,1],"dash":[2]},"smallFighter":{"dash":[0]},"thrower":{"doubleSwipe":[0,0],"quickSwipe":[0],"throw":[]},"giant":{"bigSwing":[1],"grab":[2]}},
     pauseAfterFlinch: 20,
+    giantHoldOffset: 24,
     farFramesBeforeDash: 12,
     throwerRanges: {"throw":[80,159],"doubleSwipe":[44,53],"quickSwipeUnder":44},
     shot: {"speed":3,"power":0,"type":4,"release":[108,92,70],"height":28,"box":[0,0,8,8],"range":320},
@@ -118,6 +119,12 @@ export const tuning = {
     sleepingThiefWait: 600,
     foodHeal: {"bars":1,"refillBar":true},
     pickupPopUp: 7,
+    screenWidth: 320,
+    goMarkerFrames: 55,
+    scrollFrom: 160,
+    keepBehindOnScreen: 16,
+    spawnOffscreen: 40,
+    local: {"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25},
   },
 
   // score: Rules of the run: lives, health, continues, scoring, difficulty.

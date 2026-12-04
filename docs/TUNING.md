@@ -108,6 +108,7 @@ Enemy kinds, health by variant, ranges.
 | attackTimings | (see tuning.js) | hits [start, frames], total by variant | Research: script table 07EE64 | confirmed |
 | attackBoxes | (see tuning.js) | [centre in front, centre up, half w, half h], power, type | Research: enemy frame tables | confirmed |
 | moveBoxes | (see tuning.js) | which attackBoxes each move's hits use, in order | Fight: from research's "same order of poses"; the soldiers' dash using the close hit is a guess | guess (asked research) |
+| giantHoldOffset | `24` | px: where a hero held by the giant hangs in front of it | Fight | guess |
 | pauseAfterFlinch | `20` | frames | Research: enemies.md getting hit | confirmed |
 | farFramesBeforeDash | `12` | frames lined up and far before a dash | Research: enemies.md spacing | confirmed |
 | throwerRanges | `{"throw":[80,159],"doubleSwipe":[44,53],"quickSwipeUnder":44}` | px | Research: enemies.md thrower | confirmed |
@@ -141,6 +142,12 @@ Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (
 | sleepingThiefWait | `600` | frames | Research: ROM 0038F6 | confirmed |
 | foodHeal | `{"bars":1,"refillBar":true}` |  | Research: ROM 001A4E | confirmed |
 | pickupPopUp | `7` | px/frame | Research: ROM 002842 | confirmed |
+| screenWidth | `320` | px | Research: stages.md (the screen is 320 wide) | confirmed |
+| goMarkerFrames | `55` | frames after a lock clears before scrolling resumes | Research: stages.md | likely |
+| scrollFrom | `160` | px from the screen's left edge where a hero starts pushing the screen on | Fight: screen middle | guess |
+| keepBehindOnScreen | `16` | px: the screen never scrolls so far that a hero behind drops off it | Fight | guess |
+| spawnOffscreen | `40` | px outside the screen edge where a wave enemy appears | Fight: our own layouts (rule 2) | guess |
+| local | `{"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25}` | frames, px/frame | Owner's story (locals are never killed): fight's numbers | owner's addition |
 
 - `lockPositions`: The original's lock positions are reference only: our stages have our own layout (rule 2).
 

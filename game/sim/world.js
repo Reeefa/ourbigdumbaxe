@@ -8,11 +8,12 @@ import { tuning } from "../tuning.js";
 import { createHero, stepHero } from "./hero.js";
 import { createEnemy, stepEnemy, stepShot } from "./enemy.js";
 import { plan } from "./ai.js";
+import { startStage, stepStage } from "./stage.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
 
-export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default } = {}) {
+export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default, stageId = null } = {}) {
   const w = {
     frame: 0,
     rng: seed >>> 0,
@@ -21,6 +22,7 @@ export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed
     actors: heroes.map((h, i) => createHero({ id: `p${i + 1}`, role: h.role, x: h.x ?? 60 + i * 40, z: h.z ?? 40, facing: h.facing ?? 1, life })),
     nextId: 1,
   };
+  if (stageId !== null) { w.stage = stage === 1 ? stageId : stage; startStage(w, stageId); }
   for (const e of enemies) addEnemy(w, e);
   return w;
 }
@@ -43,6 +45,7 @@ export function stepWorld(w, inputs = []) {
     if (e.kind === "enemy") stepEnemy(w, e);
     else if (e.kind === "shot") stepShot(w, e);
   }
+  stepStage(w, addEnemy);
   w.actors = w.actors.filter((a) => !(a.gone && a.kind !== "hero"));
   w.frame++;
   return w;
