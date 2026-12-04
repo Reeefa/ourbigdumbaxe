@@ -309,6 +309,8 @@ export const SCENES = [
   { name: "end-party", about: "ending: the town's party (canvas)", run: canvasScene(`const p = endingParts(); let t = 0; for (const [n, l] of p) { if (n === "party") break; t += l; } drawEnding(g, w, t + 200);`) },
   { name: "end-credits", about: "ending: the first credits page (canvas)", run: canvasScene(`const p = endingParts(); let t = 0; for (const [n, l] of p) { if (n === "credits0") break; t += l; } drawEnding(g, w, t + 200);`) },
   { name: "easy-end", about: "easy's early end after stage 5 (canvas)", run: canvasScene(`drawEasyEnd(g, w, 120);`) },
+  { name: "map-1", about: "map after stage 1: walking to the river, the note typing (canvas)", run: canvasScene(`drawMap(g, w, 120, { from: 1, to: 2 });`) },
+  { name: "map-5", about: "map after stage 5: at the gate, the note typed (canvas)", run: canvasScene(`drawMap(g, w, 400, { from: 5, to: 6 });`) },
   {
     name: "touch",
     about: "the touch buttons over the game, holding right and attack",

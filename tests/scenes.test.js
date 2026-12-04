@@ -172,3 +172,19 @@ test("stand-in music: every mood's lines are whole bars of real notes", async ()
   playMusic("stage"); // no sound started yet: does nothing, no error
   assert.equal(musicPlaying(), null);
 });
+
+test("map between stages: a letter every 4 frames, held 180, the marker walks from stop to stop", async () => {
+  const { mapAt, mapMarker, wrap } = await import("../game/screens/scenes.js");
+  const { STOPS, NOTES } = await import("../game/data/journey.js");
+  const M = tuning.ui.scenes.map;
+  assert.equal(M.letter, 4); assert.equal(M.hold, 180);
+  for (const n of [1, 2, 3, 4, 5]) assert.ok(NOTES[n] && STOPS[n] && STOPS[n + 1], `stage ${n}`);
+  const note = NOTES[1];
+  assert.equal(mapAt(M.delay + 4 * 5, 1).typed, 5);
+  assert.equal(mapAt(M.delay + 4 * note.length, 1).shown, note);
+  assert.equal(mapAt(M.delay + 4 * note.length + 179, 1).done, false);
+  assert.equal(mapAt(M.delay + 4 * note.length + 180, 1).done, true);
+  assert.deepEqual(mapMarker(1, 2, 0), { x: STOPS[1].x, y: STOPS[1].y });
+  assert.deepEqual(mapMarker(1, 2, 1), { x: STOPS[2].x, y: STOPS[2].y });
+  for (const n of Object.values(NOTES)) assert.ok(wrap(n, 52).length <= 2, `"${n}" fits two lines`);
+});

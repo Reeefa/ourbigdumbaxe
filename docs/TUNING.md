@@ -283,3 +283,4 @@ Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12
 | startSpots | `[[24,30],[8,50],[16,64]]` | x, depth per player at a stage start | Ours: original spots are its own map's | ours |
 
 Knight (enemy.knight), corrected by research 65c65a2: under 55 every other attack is the low thrust, the rest drawn from 8 (double cut 4, triple cut 2, hop 2); hop: crouch 10, up 4, falling cut [20,20,20,24] 4 knockdown; leap: runs 56 px past the hero (leapRunsPast), jumps up 7.5 at a quarter of its run speed, diving strike 12 while falling (confirmed, ROM 0054D2-005558, 005848-0058F2). Turning back toward the hero before the jump is ours (likely: the dive only reaches the hero that way).
+| scenes.map | `{ letter: 4, hold: 180, delay: 30, walk: 90 }` | frames | letter and hold from research (modes.md "Between stages"); delay and the marker's walk are ours | confirmed / ours |
