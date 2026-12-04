@@ -87,6 +87,8 @@ Scene routines: amazon `0082CE` (1–3), `00844A`, `00850C`, `0085C6`, `0087D6`,
 ### "Effects" waits (2026-12-03)
 - Amazon 5: its 10 effect actors (`3A`) drop at 6 px/frame from 56–128 px up the screen until level with the
   caster, then vanish: about **30–50 frames** (likely, depends on where the caster stands).
+- Still open after a second look (2026-12-03): each scene's effect actors are separate actor types with their own
+  movement; only amazon 5's is decoded.
 - The other "effects" waits (amazon 1–4, 6; fighter 1–2; dwarf; fighter 5's 5th step): the scene waits until no
   effect actor is left (`009290`); their lifetimes are not decoded. Keep a guess (60 frames) for those: **open**.
 

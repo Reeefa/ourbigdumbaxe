@@ -3894,11 +3894,27 @@
      304
     ],
     "closeUnder": 100,
-    "castDamage": 8
+    "castDamage": 8,
+    "closeAttack": {
+     "script": "0A:4 0B:4 0C:5 0D:6",
+     "total": 19,
+     "hitFrames": [
+      8,
+      12
+     ],
+     "box": [
+      40,
+      68,
+      66,
+      68
+     ],
+     "power": 8,
+     "type": 4
+    }
    },
    "unit": "frames, px",
    "source": "ROM 00542C-0054D0, 00598A, 0059B6",
-   "confidence": "confirmed (close attack length open)"
+   "confidence": "confirmed"
   },
   "variants": {
    "value": {
@@ -4063,6 +4079,39 @@
    "unit": "px",
    "source": "ROM 00A424, 07529C, 00B2C8, 00D6A6",
    "confidence": "confirmed (depth limits not decoded)"
+  },
+  "stageStart": {
+   "value": {
+    "autoWalkUntilScreenX": 64,
+    "lockedAfter": 10,
+    "storySceneBeforeStage1": false
+   },
+   "unit": "px, frames",
+   "source": "ROM 0098AA-009904, 0004C0, 00C97E",
+   "confidence": "confirmed"
+  },
+  "ending": {
+   "value": {
+    "deathEffect": 180,
+    "heroEffects": 120,
+    "rise": 180,
+    "riseSpeed": 3,
+    "lastActors": 60,
+    "fade": 21,
+    "endingText": 800,
+    "epilogue": [
+     180,
+     60,
+     180,
+     "fade",
+     60
+    ],
+    "credits": "~10 pages, slide at 0.25 px/frame, hold 60",
+    "results": 900
+   },
+   "unit": "frames",
+   "source": "ROM 00B416-00B602, 00B618-00B70C, 00F0A2, 009A52",
+   "confidence": "confirmed (credits timing likely)"
   }
  },
  "bossMoves": {

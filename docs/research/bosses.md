@@ -38,9 +38,10 @@ strong variants, so the faster timings apply.
 - **Cast**: when it is lined up with a hero, **100 px or more** away, and inside the screen (16–304 px from the left
   edge) for **25 frames** in a row: raises the orb 35 frames, then casts magic that hits **both heroes for 8 points**
   (everyone frozen, `magic.md` timeline). Also if the summon finds no free slot.
-- **Close**: lined up and under 100 px: its close attack (sweep box: power 8, knockdown, 106 px reach, very tall).
-  Its scripts are all one held pose, so the pose change for this move is set elsewhere: **how long it lasts: not
-  found** (open).
+- **Close**: lined up and under 100 px: its sweep, script `0A:4 0B:4 0C:5 0D:6` (**19 frames**), hit box out at
+  **frames 8–12** (pose `0C`: [40, 68, 66, 68], power 8, knockdown); then it decides again (confirmed 2026-12-03:
+  kinds 6 and 8 use a script table with no colour variants, `0064DA` → `07F814`).
+- Its other scripts: walk 4 poses × 12 (48), flinch 10 (15 on its third), orb hold / cast pose `05` held.
 - (Correction: earlier notes had summon and cast the other way round.)
 - When its last bar goes, it falls slowly (half gravity) and the ending begins (`005B58`, `005C0E`).
 
