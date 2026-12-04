@@ -193,7 +193,7 @@ section, at most 128 colours, no smoothing. The walkable street starts at y = 14
 | 2 | 2 of 3 (x 620–1212) | `game/art/stages/stage2-2.png` | Waterfront market: awning stalls, an orange umbrella, fish drying racks, a mango tree |
 | 2 | 3 of 3 (x 1213–2076) | `game/art/stages/stage2-3.png` | Ferry landing (end fight): a tin warehouse, the moored ferry, posts, a plank dock as the floor |
 
-Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. The joins show (sky shade, river height); fine for now like stage 1.
+Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. Joins softened (owner, 2026-12-04) by `tools/art/blend-joins.py stage2 3` (and `stage1 3`): reads the unblended cuts in `docs/art/requests/cut/`, shades sky and floor rows towards each other near each join, cross-fades the plain rows and gives the floor a ragged dithered seam. Busy scenery (trees, stalls) still meets edge to edge.
 
 Whole stage: `docs/art/stage1.png` (1760 px; the original's stage 1 runs to ~1900, so the last lock may need moving or a fourth section).
 The joins show a little (light and road colour change); fine for now, the owner may recut.
