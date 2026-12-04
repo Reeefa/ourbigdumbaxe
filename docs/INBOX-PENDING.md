@@ -5,3 +5,4 @@ One line each (what, where, one sentence). The lead passes them to `Games\_libra
 - Screens tool: `tools/screens.mjs` (ui). Shoots every scene at 1440x900 and 390x844 and fails on page errors or a too-wide page; any kit game, change SCENES.
 - Pixel painter: `tools/art/pix.mjs` (art). Shading, outline, rotate and shift, PNG writer, no packages.
 - Body rig: `tools/art/rig.mjs` (art). Draws side-view brawler bodies in poses; any side-on game.
+- Brawler enemy planner: `game/sim/ai.js` (fight). Two attackers per hero, one each side, the rest hover; spacing per kind; any number of heroes; plain JSON, seeded.

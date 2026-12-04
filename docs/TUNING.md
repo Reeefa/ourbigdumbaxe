@@ -53,6 +53,7 @@ Attacks: ranges, the combo string, each move's frames, hit box and power.
 | jumpAttackSteps | `{"windUp":2,"hit":4}` | frames | Research: heroes.md jump attacks (2-frame wind-up, hitting pose 4) | likely |
 | dashAttackActive | `[0,20]` | [first frame, frames] | Research: the whole slide until it connects (000BB4/000BCC) | confirmed |
 | back | (see tuning.js) | per hero: hits {frames [first, last], box, sendsBack}, launch/hop px/frame, frames | Research: heroes.md back attack, 000A38-000AF4, scripts 072E52 | confirmed |
+| downStab | (see tuning.js) | range/depth px to a lying enemy, frames, active [first, frames], box, power; once per knockdown; lyingBody = the flat body of a lying actor | Owner's addition (2026-12-03), numbers by fight; lying body from research (half width about 20, half height 8) | owner's addition |
 | thrown | (see tuning.js) | an enemy thrown by a hero: flight px/frame, knocks down others it touches (power 8, depth under 12), lies 30 | Research: numbers.json move.thrownBody | confirmed |
 
 ## magic
@@ -69,6 +70,13 @@ Pots and spells.
 | chooseNextStep | `10` | frames | Research: ROM 00EDB6 | confirmed |
 | enemySpellPower | `8` | points to each hero | Research: ROM 009058 | confirmed |
 | stage1StartPots | `1` | pots | Research: ROM 00A46A (stage 1 only) | confirmed |
+| castTimeline | `{"freezeAt":0,"start":1,"dim":17,"pause":10,"restore":1,"brighten":15,"end":3}` | frames | Research: spell driver 007C02 | confirmed |
+| effectsWait | `60` | frames a spell's effects take to clear where research says "effects" | Fight: research says likely under a second or two | guess (asked research) |
+| sceneDamageAt | (see tuning.js) | frames from the scene start to the damage, per hero and level | Research: magic.md scene table; amazon 5 = effects + 230 and fighter 5 = effects + 31 use effectsWait | confirmed (two with effectsWait) |
+| sceneAfterDamage | (see tuning.js) | frames from the damage to the scene's end | Research: magic.md; "effects" = effectsWait | likely |
+| throwerPots | `2` | pots the thrower carries, one dropped per knockdown | Research: stages.md 0020CC, 005B04 | confirmed |
+| pickupDrift | `0.5` | px/frame | Research: stages.md pickups | confirmed |
+| pickupBody | `[0,8,8,8]` | [centre in front, centre up, half w, half h] | Fight | guess |
 
 - `spendAllByDefault`: Default is hold to choose the level; an option spends all pots.
 - `targets`: Spells hit every enemy in play, never the other player.
@@ -91,6 +99,11 @@ The three beasts and riding them.
 | leaveAfterKnockoffs | `3` | knock-offs | Research: ROM 0066E2 | confirmed |
 | runAwaySpeed | `4` | px/frame | Research: ROM 006708 | confirmed |
 | riddenJumpLaunch | `3.5` | px/frame | Research: ROM 0068A0 | confirmed |
+| body | (see tuning.js) | beast body boxes | Research: frame tables 0597A2, 05B24A | confirmed |
+| enemyClaim | (see tuning.js) | which enemy goes for a free beast, and how fast | Research: 00965C-00974A | confirmed |
+| enemyRider | `{"near":48,"attackUnder":80,"far":115,"lineUp":8,"walk":[1,1]}` | px, px/frame | Research: mounts.md enemy riders (also in enemy.spacing.riding) | confirmed |
+| attackHits | (see tuning.js) | per beast: [first frame, frames(, breath reach step)] the hit is out | Fight: placed in each attack's frames from mounts.md poses | guess (asked research) |
+| sweepTurnAt | `13` | frame the sweep beast turns between its two halves | Research: two halves of 13 | likely |
 
 ## enemy
 
@@ -100,7 +113,21 @@ Enemy kinds, health by variant, ranges.
 | --- | --- | --- | --- | --- |
 | kinds | (see tuning.js) | bars by variant (8 points each); body [centre in front, centre up, half width, half height] | Research: ROM 001F22, 001F8E, 001EEE; bodies from frame tables 058990... | confirmed |
 | easierSettingBars | `-1` | bars (min 1) | Research: ROM 001EBC | confirmed |
-| walk | `0.5` | px/frame | Research: ROM 00517C | confirmed |
+| attackersPerHero | `2` | enemies | Research: planner 0092C0 | confirmed |
+| spacing | (see tuning.js) | px per kind: near, attackUnder, far (by variant), lineUp (strict) | Research: tables 07EFA8, 0063A6-00648C | confirmed |
+| walkSpeeds | (see tuning.js) | px/frame [sideways, depth] by variant | Research: table 07EED0 | confirmed |
+| movement | (see tuning.js) | stopping, wrong side, waiting crowd, backing away | Research: 0060F0-006496 | confirmed |
+| hitsByVariant | (see tuning.js) | per kind and animation, per colour variant: total frames, hits [start, frames, power, type] | Research: scripts 07EE64 (2026-12-03) | confirmed |
+| moveAnims | (see tuning.js) | which animation each move name plays | Research: enemies.md attack table (anim numbers) | confirmed |
+| charge | (see tuning.js) | soldiers' charge: run 5 px/frame (no hit), leap 88 px short of the hero (up 3.75), close-hit pose until landing | Research: 005592-00566C | confirmed |
+| attackTimings | (see tuning.js) | variant 0 hits [start, frames], total by variant (hitsByVariant is what the game uses) | Research: script table 07EE64 | confirmed |
+| attackBoxes | (see tuning.js) | [centre in front, centre up, half w, half h], power, type | Research: enemy frame tables | confirmed |
+| moveBoxes | (see tuning.js) | which attackBoxes each move's hits use, in order | Research: same order of poses; the close hit is the charge's leap | confirmed |
+| giantHoldOffset | `24` | px: where a hero held by the giant hangs in front of it | Fight | guess |
+| pauseAfterFlinch | `20` | frames | Research: enemies.md getting hit | confirmed |
+| farFramesBeforeDash | `12` | frames lined up and far before a dash | Research: enemies.md spacing | confirmed |
+| throwerRanges | `{"throw":[80,159],"doubleSwipe":[44,53],"quickSwipeUnder":44}` | px | Research: enemies.md thrower | confirmed |
+| shot | (see tuning.js) | the thrower's weapon: 3 px/frame straight, knockdown; release frame by variant | Research: bosses.md actor 20 (power 0 likely); height, box and range by fight | likely |
 | lineUpDepth | `4` | px | Research: ROM 00614E | confirmed |
 | dashSpeed | `5` | px/frame | Research: ROM 0055B0 | confirmed |
 | dashOvershoot | `88` | px | Research: ROM 005592 | confirmed |
@@ -130,6 +157,12 @@ Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (
 | sleepingThiefWait | `600` | frames | Research: ROM 0038F6 | confirmed |
 | foodHeal | `{"bars":1,"refillBar":true}` |  | Research: ROM 001A4E | confirmed |
 | pickupPopUp | `7` | px/frame | Research: ROM 002842 | confirmed |
+| screenWidth | `320` | px | Research: stages.md (the screen is 320 wide) | confirmed |
+| goMarkerFrames | `55` | frames after a lock clears before scrolling resumes | Research: stages.md | likely |
+| scrollFrom | `160` | px from the screen's left edge where a hero starts pushing the screen on | Fight: screen middle | guess |
+| keepBehindOnScreen | `16` | px: the screen never scrolls so far that a hero behind drops off it | Fight | guess |
+| spawnOffscreen | `40` | px outside the screen edge where a wave enemy appears | Fight: our own layouts (rule 2) | guess |
+| local | `{"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25}` | frames, px/frame | Owner's story (locals are never killed): fight's numbers | owner's addition |
 
 - `lockPositions`: The original's lock positions are reference only: our stages have our own layout (rule 2).
 

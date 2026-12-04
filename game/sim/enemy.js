@@ -1,27 +1,179 @@
-// Enemies: making one from tuning.enemy.kinds, and its frame. Patterns (walking up, attacking) come later;
-// for now an enemy stands, takes hits and reacts.
+// Enemies: making one from tuning.enemy.kinds, and its frame: reactions first, then its attack, dash or
+// rush, then thinking and moving (ai.js). The thrower's weapon is a "shot" actor, stepped here too.
 
 import { tuning } from "../tuning.js";
-import { makeHealth, stepReaction } from "./combat.js";
+import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, throwActor } from "./combat.js";
+import { think } from "./ai.js";
+import { onScreen } from "./stage.js";
+import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 
-export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, difficulty = "normal" }) {
+const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
+
+export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, difficulty = "normal", group = null, active = true }) {
   const K = tuning.enemy.kinds[kind];
   if (!K) throw new Error(`Unknown enemy kind: ${kind}`);
   let bars = K.bars[Math.min(variant, K.bars.length - 1)];
   if (difficulty === "easy") bars = Math.max(1, bars + tuning.enemy.easierSettingBars);
   return {
-    id, kind: "enemy", type: kind, variant,
+    id, kind: "enemy", type: kind, variant, group,
     x, z, y: 0, vx: 0, vz: 0, vy: 0, facing,
     body: K.body.slice(),
     health: makeHealth(bars, tuning.score.healthPointsPerBar.enemy),
     state: "stand", t: 0, move: null,
+    mode: null, targetId: null, pause: 0, farFor: 0, entered: false,
+    active,                      // false: stands and takes hits only (tests, not yet in play)
     heldBy: null, lastHitBy: null, gone: false,
+    carry: kind === "thrower" ? { pots: tuning.magic.throwerPots } : null,
   };
+}
+
+const heroesHit = (world, e, box, hitList, power, type) => {
+  for (const h of world.actors) {
+    if (h.kind !== "hero" || hitList.includes(h.id) || !hittable(h) || !overlaps(box, bodyBox(h))) continue;
+    if (type === 5 && (e.move.victim || h.riding)) continue; // a grab holds one hero, never a rider
+    applyHit(world, e, h, { power, type }, e.facing);
+    hitList.push(h.id);
+    if (type === 5) e.move.victim = h.id;
+  }
+};
+
+// This enemy's script for a move: { total, hits: [[start, frames, power, type], ...] } for its colour variant.
+export function scriptOf(e, name) {
+  const E = tuning.enemy, anim = E.moveAnims[e.type]?.[name];
+  const list = anim && E.hitsByVariant[e.type]?.[anim];
+  return list ? list[Math.min(e.variant, list.length - 1)] : null;
+}
+
+export function startEnemyAttack(world, e, name) {
+  e.state = name === "dash" ? "dash" : "attack"; e.t = 0;
+  const S = scriptOf(e, name);
+  e.move = { name, t: 0, hits: (S?.hits ?? [0]).map(() => []), thrown: false, leaping: false, victim: null };
+  if (name === "dash") {
+    const h = world.actors.find((a) => a.id === e.targetId);
+    e.facing = Math.sign((h?.x ?? e.x + e.facing) - e.x) || e.facing;
+  }
+}
+
+function stepEnemyAttack(world, e) {
+  const E = tuning.enemy, mv = e.move, S = scriptOf(e, mv.name);
+  const boxes = E.moveBoxes[e.type]?.[mv.name] ?? [];
+  (S?.hits ?? []).forEach(([start, len, power, type], i) => {
+    if (mv.t < start || mv.t >= start + len || boxes[i] === undefined) return;
+    const A = E.attackBoxes[e.type][boxes[i]];
+    heroesHit(world, e, moveBox(e, A.box), mv.hits[i], power ?? A.power, type ?? A.type);
+  });
+  if (mv.name === "throw" && !mv.thrown && mv.t >= byVariant(E.shot.release, e.variant)) {
+    mv.thrown = true;
+    world.actors.push(makeShot(world, e));
+  }
+  // The giant's grab: holds the hero up in front, then throws it at the end of the move.
+  const v = mv.victim && world.actors.find((a) => a.id === mv.victim);
+  if (v && (v.state !== "held" || v.heldBy !== e.id)) mv.victim = null;
+  else if (v) { v.x = e.x + e.facing * E.giantHoldOffset; v.z = e.z; v.y = 0; }
+  mv.t++; e.t++;
+  if (mv.t >= (S?.total ?? 1)) {
+    if (mv.victim && v) throwActor(v, e.facing);
+    e.move = null; e.state = "stand"; e.t = 0;
+  }
+}
+
+// The soldiers' charge: runs at the hero (no hit), leaps from 88 px short in its close-hit pose until it lands.
+function stepDash(world, e) {
+  const E = tuning.enemy, C = E.charge, mv = e.move, H = tuning.hero;
+  const h = world.actors.find((a) => a.id === e.targetId);
+  if (!mv.leaping) {
+    e.x += e.facing * C.runSpeed;
+    if (!h || (h.x - e.x) * e.facing <= C.leapAtShortOfHero) { mv.leaping = true; e.vy = C.leapUp; }
+    e.t++; mv.t++;
+    return;
+  }
+  const box = E.moveBoxes[e.type]?.dash?.[0];
+  if (box !== undefined) {
+    const A = E.attackBoxes[e.type][box];
+    heroesHit(world, e, moveBox(e, A.box), mv.hits[0], A.power, A.type);
+  }
+  e.x += e.facing * C.runSpeed; e.y += e.vy;
+  e.vy = Math.max(e.vy - H.gravity, -H.maxFall);
+  e.t++; mv.t++;
+  if (e.y <= 0) { e.y = 0; e.vy = 0; e.move = null; e.state = "stand"; e.t = 0; e.farFor = 0; }
+}
+
+function stepRush(world, e) {
+  const step = tuning.enemy.movement.wrongSide.rushSpeed;
+  if (Math.abs(e.rushTo - e.x) <= step) { e.x = e.rushTo; e.state = "stand"; e.t = 0; }
+  else { e.x += Math.sign(e.rushTo - e.x) * step; e.t++; }
 }
 
 export function stepEnemy(world, e) {
   if (e.gone) return e;
-  if (stepReaction(world, e)) return e;
-  e.t++;
+  if (stepRiderBusy(world, e)) return e;
+  const before = e.state;
+  const busy = stepReaction(world, e);
+  if (before === "hurt" && e.state !== "hurt") e.pause = tuning.enemy.pauseAfterFlinch;
+  if (busy) return e;
+  if (e.health.bars <= 0 && ["stand", "walk", "attack", "dash", "rush"].includes(e.state)) { // beaten but on its feet (shouldn't happen): finish it the usual way
+    if (e.group === "local") { e.state = "leave"; e.t = 0; e.calm = true; } else { e.state = "dead"; e.t = 0; }
+    return e;
+  }
+  if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
+  if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
+  if (e.state === "leave") { stepLeave(world, e); return e; }
+  if (e.state === "attack") stepEnemyAttack(world, e);
+  else if (e.state === "dash") stepDash(world, e);
+  else if (e.state === "rush") stepRush(world, e);
+  else if (e.goingFor && stepGoingFor(world, e)) e.t++;
+  else if (e.active !== false) {
+    const pick = think(world, e);
+    if (pick === "beast") startBeastAttack(world, e);
+    else if (pick) { startEnemyAttack(world, e, pick); if (e.state === "attack") stepEnemyAttack(world, e); }
+    else e.t++;
+  }
+  const b = world.bounds;
+  if (b) e.z = Math.min(Math.max(e.z, b.zMin), b.zMax);
+  keepOnScreen(world, e);
   return e;
+}
+
+// ---- The thrower's weapon: flies straight at shot.speed, knocks down the first hero it touches.
+
+function makeShot(world, e) {
+  const S = tuning.enemy.shot;
+  return { id: `s${world.nextId++}`, kind: "shot", from: e.id, x: e.x + e.facing * 16, z: e.z, y: S.height, x0: e.x, facing: e.facing, gone: false };
+}
+
+export function stepShot(world, s) {
+  const S = tuning.enemy.shot;
+  s.x += s.facing * S.speed;
+  const box = { x: s.x, y: s.y, z: s.z, hw: S.box[2], hh: S.box[3] };
+  for (const h of world.actors) {
+    if (h.kind !== "hero" || !hittable(h) || !overlaps(box, bodyBox(h))) continue;
+    const owner = world.actors.find((a) => a.id === s.from) ?? s;
+    applyHit(world, owner, h, { power: S.power, type: S.type }, s.facing);
+    s.gone = true;
+    return;
+  }
+  if (Math.abs(s.x - s.x0) > S.range || s.x < world.bounds.xMin || s.x > world.bounds.xMax) s.gone = true;
+}
+
+// A local walking off: away from the screen's nearer edge, gone once well off it.
+function stepLeave(world, e) {
+  const C = world.camera;
+  const dir = C ? (e.x < C.x + C.width / 2 ? -1 : 1) : (e.facing || 1);
+  e.facing = dir;
+  e.x += dir * tuning.stage.local.leaveSpeed;
+  e.t++;
+  if (C ? !onScreen(world, e, 64) : e.t > 300) e.gone = true;
+}
+
+// Once an enemy has walked onto the screen it stays on it while it fights (it can't swing from off-screen).
+function keepOnScreen(world, e) {
+  const C = world.camera;
+  if (!C || e.state === "leave" || e.calm) return;
+  const lo = C.x + 8, hi = C.x + C.width - 8;
+  if (!e.entered) { if (e.x >= lo && e.x <= hi) e.entered = true; else return; }
+  if (["stand", "walk", "attack", "rush"].includes(e.state)) {
+    const x = Math.min(Math.max(e.x, lo), hi);
+    if (x !== e.x && e.state === "rush") { e.state = "stand"; e.t = 0; } // can't rush off the screen
+    e.x = x;
+  }
 }

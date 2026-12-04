@@ -7,6 +7,8 @@
 import { tuning } from "../tuning.js";
 import { stepReaction } from "./combat.js";
 import { fullHealth, stepDeath } from "./run.js";
+import { stepMagicButton } from "./magic.js";
+import { stepRiderBusy, startBeastAttack } from "./mount.js";
 import { startAttack, stepAttack, startAirAttack, stepAirAttack, stepDashHit, startBackAttack, stepBackAttack } from "./moves.js";
 
 export const ROLES = ["amazon", "fighter", "dwarf"];
@@ -29,7 +31,8 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1, life = tuning.s
     deaths: 0,                   // lives lost, for the strength rating
     score: 0,
     pots: 0,
-    magicLevel: null,            // the level being chosen while magic is held (magic comes later)
+    magicLevel: null,            // the level being chosen while magic is held
+    magicHeld: 0, lastSpell: 0,
     invincible: 0,               // frames left of the respawn blink
     move: null,                  // the attack being played (moves.js)
     combo: { count: 0, lastHitFrame: -1000, targetId: null, alt: false },
@@ -71,8 +74,11 @@ export function stepHero(world, h, input = NO_INPUT) {
     h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic };
     return h;
   }
+  if (stepRiderBusy(world, h)) { h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic }; return h; }
   const busy = stepReaction(world, h);
 
+  if (!busy) stepMagicButton(world, h, inp.magic, pressed.magic);
+  if (h.state === "cast") { h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic }; return h; }
   if (!busy && h.state === "attack") stepAttack(world, h, pressed, dirX);
   if (!busy && h.state === "back" && stepBackAttack(world, h)) setState(h, dirX || dirZ ? "walk" : "stand");
 
@@ -81,17 +87,20 @@ export function stepHero(world, h, input = NO_INPUT) {
     if (doubleTap) { h.facing = dirX; if (h.state !== "run") setState(h, "run"); }
     if (h.state === "run" && dirX !== h.facing) setState(h, dirX || dirZ ? "walk" : "stand");
 
-    if (pressed.back) {
+    if (h.riding && pressed.attack) {
+      if (dirX) h.facing = dirX;
+      startBeastAttack(world, h);
+    } else if (pressed.back && !h.riding) {
       if (dirX) h.facing = dirX;
       startBackAttack(world, h);
     } else if (pressed.jump) {
       const fromRun = h.state === "run";
       h.runJump = fromRun;
-      h.vy = (fromRun ? T.runJumpLaunch : T.jumpLaunch)[h.role];
+      h.vy = h.riding ? tuning.mount.riddenJumpLaunch : (fromRun ? T.runJumpLaunch : T.jumpLaunch)[h.role];
       h.vx = fromRun ? h.facing * T.run[h.role] : dirX * T.airSteer;
       h.vz = dirZ * T.walkDepth;
       setState(h, "jump");
-    } else if (pressed.attack && h.state === "run") {
+    } else if (pressed.attack && h.state === "run" && !h.riding) {
       setState(h, "dash"); h.dashHit = null;
     } else if (pressed.attack) {
       if (dirX) h.facing = dirX;
@@ -110,7 +119,7 @@ export function stepHero(world, h, input = NO_INPUT) {
   }
 
   if (h.state === "jump") {
-    if (pressed.attack) startAirAttack(world, h);
+    if (pressed.attack && !h.riding) startAirAttack(world, h);
     if (!h.runJump && h.t > 0) h.vx = dirX * T.airSteer; // steer a standing jump while holding a direction
     h.x += h.vx; h.z += h.vz; h.y += h.vy;
     h.vy = Math.max(h.vy - T.gravity, -T.maxFall);

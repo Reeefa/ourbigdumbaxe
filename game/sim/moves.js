@@ -2,10 +2,12 @@
 // (hit boxes, the combo counter, grab and throw). Numbers from tuning.move; rules from docs/research/heroes.md.
 
 import { tuning } from "../tuning.js";
-import { HIT, applyHit, bodyBox, moveBox, overlaps, hittable, lying, beaten, throwActor } from "./combat.js";
+import { HIT, applyHit, bodyBox, moveBox, overlaps, hittable, lying, stabbable, beaten, throwActor } from "./combat.js";
 
 const byRole = (v, role) => (typeof v === "object" ? v[role] : v);
-const foes = (world, h) => world.actors.filter((a) => a.kind !== h.kind && !a.gone && !beaten(a));
+const FIGHTERS = new Set(["hero", "enemy"]);
+const isFoe = (h, a) => a.kind !== h.kind && FIGHTERS.has(a.kind);
+const foes = (world, h) => world.actors.filter((a) => isFoe(h, a) && !a.gone && !beaten(a));
 const STANDING = new Set(["stand", "walk", "attack", "hurt"]);
 
 // The target the button looks at: the last enemy hit, else the nearest one sideways.
@@ -18,9 +20,17 @@ export function targetOf(world, h) {
   return best;
 }
 
+// A lying enemy close in front (or right underfoot), same depth: the down-stab's target.
+export function lyingFoeNear(world, h) {
+  const D = tuning.move.downStab;
+  return world.actors.find((a) => isFoe(h, a) && stabbable(a)
+    && (a.x - h.x) * h.facing > -8 && Math.abs(a.x - h.x) < D.range && Math.abs(a.z - h.z) < D.depth) ?? null;
+}
+
 // Which move the attack button gives right now (heroes.md, "How the attack button picks a move").
 export function chooseMove(world, h) {
   const M = tuning.move, c = h.combo;
+  if (lyingFoeNear(world, h)) return "downStab"; // owner's addition: stab an enemy lying at your feet
   if (world.frame - c.lastHitFrame > M.comboWindow) { c.count = 0; c.targetId = null; }
   if (c.count === 0) return "slash";
   const t = targetOf(world, h);
@@ -68,6 +78,7 @@ function endMove(world, h) {
 export function stepAttack(world, h, pressed, dirX) {
   const M = tuning.move, mv = h.move;
   if (mv.name === "grab") return stepGrab(world, h, dirX);
+  if (mv.name === "downStab") return stepDownStab(world, h);
   if (pressed.attack && mv.t >= M.chainFromStep) mv.queued = true;
   const m = M.moves[mv.name];
   const [start, len] = M.active[mv.name][h.role];
@@ -79,6 +90,21 @@ export function stepAttack(world, h, pressed, dirX) {
   }
   mv.t++; h.t++;
   if (mv.t >= m.frames[h.role]) endMove(world, h);
+}
+
+// Down-stab (owner's addition): one low stab at lying enemies only; doesn't count toward the combo.
+function stepDownStab(world, h) {
+  const D = tuning.move.downStab, mv = h.move, [start, len] = D.active;
+  if (mv.t >= start && mv.t < start + len) {
+    const box = moveBox(h, D.box);
+    for (const a of world.actors) {
+      if (!isFoe(h, a) || mv.hit.includes(a.id) || !stabbable(a) || !overlaps(box, bodyBox(a), D.depth)) continue;
+      applyHit(world, h, a, { power: D.power, type: D.type });
+      mv.hit.push(a.id);
+    }
+  }
+  mv.t++; h.t++;
+  if (mv.t >= D.frames) endMove(world, h);
 }
 
 // Grab: reach in (seize), hold (left/right picks the side), throw. Phases from tuning.move.grabPhases.
@@ -164,7 +190,7 @@ export function startBackAttack(world, h) {
   const B = tuning.move.back[h.role];
   h.state = "back"; h.t = 0;
   h.vx = h.vz = h.vy = 0;
-  h.move = { name: "backAttack", t: 0, hits: [], air: null, airHit: [] };
+  h.move = { name: "backAttack", t: 0, hits: B.hits.map(() => []), air: null, airHit: [] };
   if (B.launch) { h.vy = B.launch.up; h.vx = -h.facing * B.launch.back; }
 }
 
@@ -183,7 +209,6 @@ export function stepBackAttack(world, h) {
     if (hit.turnsRoundAt === t) h.facing = -h.facing;
     const [from, to] = hit.frames;
     if (t < from || t > to) return;
-    mv.hits[i] ??= [];
     const dir = hit.box[0] < 0 ? -h.facing : h.facing;
     strike(world, h, moveBox(h, hit.box), "backAttack", mv.hits[i], dir);
   });

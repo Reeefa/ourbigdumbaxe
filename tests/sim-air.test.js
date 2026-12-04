@@ -11,7 +11,7 @@ const foe = (w, i = 0) => w.actors.filter((a) => a.kind === "enemy")[i];
 const pts = (a) => (a.health.bars - 1) * a.health.perBar + a.health.points;
 
 function setup({ role = "fighter", dx = 40, kind = "soldierA", variant = 3, more = [] } = {}) {
-  return createWorld({ heroes: [{ role, x: 100, z: 40 }], enemies: [{ kind, variant, x: 100 + dx, z: 40 }, ...more] });
+  return createWorld({ heroes: [{ role, x: 100, z: 40 }], enemies: [{ active: false, kind, variant, x: 100 + dx, z: 40 }, ...more] });
 }
 
 // Double tap right, then keep holding: running by the end.
@@ -114,15 +114,47 @@ test("no down-stab: the thrust does nothing to an enemy lying down", () => {
   assert.equal(pts(e), before);
 });
 
-test("ordinary attacks still skip enemies lying down", () => {
+test("down-stab (owner's addition): attack over a lying enemy stabs it once; it stays down", () => {
   const w = setup({ dx: 30 });
   const e = foe(w);
   knockDown(w, e, 1);
-  for (let i = 0; i < 40 && e.state !== "down"; i++) stepWorld(w, [{}]);
-  e.x = 130;
-  const before = pts(e);
-  runFrames(w, 20, (i) => [{ attack: i % 2 === 0 }]);
-  assert.equal(pts(e), before);
+  for (let i = 0; i < 60 && e.state !== "down"; i++) stepWorld(w, [{}]);
+  e.x = 120; // at the hero's feet
+  const before = pts(e), D = tuning.move.downStab;
+  stepWorld(w, [{ attack: true }]);
+  assert.equal(hero(w).move.name, "downStab");
+  runFrames(w, D.frames, [{}]);
+  assert.equal(before - pts(e), D.power);
+  assert.equal(e.state, "down");
+  stepWorld(w, [{ attack: true }]); // once per knockdown: now an ordinary swing, which passes over
+  assert.notEqual(hero(w).move?.name, "downStab");
+  runFrames(w, 25, [{}]);
+  assert.equal(before - pts(e), D.power);
+});
+
+test("down-stab finishes a lying enemy with no health left, and scores", () => {
+  const w = setup({ dx: 30, variant: 0 });
+  const e = foe(w);
+  e.health.bars = 1; e.health.points = 2;
+  knockDown(w, e, 1);
+  for (let i = 0; i < 60 && e.state !== "down"; i++) stepWorld(w, [{}]);
+  e.x = 120;
+  stepWorld(w, [{ attack: true }]);
+  runFrames(w, tuning.move.downStab.frames, [{}]);
+  assert.equal(e.state === "dead" || e.gone, true);
+  assert.equal(hero(w).score, 1);
+});
+
+test("no down-stab on an enemy lying behind the hero or out of range", () => {
+  for (const x of [60, 170]) {
+    const w = setup({ dx: 30 });
+    const e = foe(w);
+    knockDown(w, e, 1);
+    for (let i = 0; i < 60 && e.state !== "down"; i++) stepWorld(w, [{}]);
+    e.x = x;
+    stepWorld(w, [{ attack: true }]);
+    assert.notEqual(hero(w).move?.name, "downStab", `x ${x}`);
+  }
 });
 
 test("case 10: dash attack that connects bounces back a quarter of run speed, rising 1.5", () => {
@@ -159,7 +191,7 @@ for (const role of ["amazon", "fighter", "dwarf"]) {
   test(`${role} back attack: attack and jump together, the role's hits for 6, ends on the ground`, () => {
     const w = createWorld({
       heroes: [{ role, x: 200, z: 40 }],
-      enemies: [{ kind: "soldierA", variant: 3, x: 228, z: 40 }, { kind: "soldierA", variant: 3, x: 172, z: 40 }],
+      enemies: [{ active: false, kind: "soldierA", variant: 3, x: 228, z: 40 }, { active: false, kind: "soldierA", variant: 3, x: 172, z: 40 }],
     });
     const [front, back] = [foe(w, 0), foe(w, 1)];
     const p0 = [pts(front), pts(back)];

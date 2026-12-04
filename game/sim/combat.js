@@ -5,6 +5,8 @@
 
 import { tuning } from "../tuning.js";
 import { award } from "./run.js";
+import { dropCarried } from "./magic.js";
+import { hitRider } from "./mount.js";
 
 export const HIT = { light: 1, combo: 3, knockdown: 4, grab: 5 };
 
@@ -26,7 +28,7 @@ export const beaten = (a) => a.health.bars <= 0;
 // Body box of an actor. a.body is [centre in front, centre up from the feet, half width, half height]
 // (research's boxes; soldiers float a little clear of the ground). Placed in world space.
 export function bodyBox(a) {
-  const [cx, cy, hw, hh] = a.body;
+  const [cx, cy, hw, hh] = a.state === "down" ? tuning.move.downStab.lyingBody : a.body;
   return { x: a.x + cx * a.facing, y: a.y + cy, z: a.z, hw, hh };
 }
 
@@ -47,11 +49,13 @@ export function overlaps(box, body, depth = tuning.move.hitDepth) {
 // States in which an actor can be hit. A hit lands once per reaction: a flinching hero can be hit again
 // after hittableAgainAfterFlinch frames, a flinching enemy only when the flinch ends. Knocked down: not
 // while flying, lying or getting up, and a hero who just got up is guarded a little longer.
-const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "hurt"]);
+const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "rush", "hurt", "rideAttack"]);
 export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state)
-  && !(a.invincible > 0) && !(a.guard > 0)
+  && !(a.invincible > 0) && !(a.guard > 0) && !a.calm
   && !(a.state === "hurt" && a.t < flinchFrames(a, true));
 export const lying = (a) => !a.gone && a.state === "down";
+// A lying enemy the down-stab can still hit (once per knockdown unless tuned otherwise).
+export const stabbable = (a) => lying(a) && !beaten(a) && !(tuning.move.downStab.oncePerKnockdown && a.stabbed);
 
 const isHero = (a) => a.kind === "hero";
 export const flinchFrames = (a, again = false) => isHero(a)
@@ -62,11 +66,20 @@ function react(a, state) { a.state = state; a.t = 0; a.move = null; }
 
 // One hit lands. `dir` is the way the hit pushes (1 right, -1 left).
 export function applyHit(world, attacker, target, { power, type, magic = false }, dir = attacker.facing) {
+  // Any hit on a rider knocks it off its beast and does no damage (mounts.md).
+  if (target.riding) { hitRider(world, attacker, target, dir); return target; }
   const wasBeaten = beaten(target);
   damage(target.health, power);
-  if (!wasBeaten && beaten(target)) award(world, attacker, target, { magic });
+  // Locals are never killed (owner's story) and score nothing.
+  if (!wasBeaten && beaten(target) && target.group !== "local") award(world, attacker, target, { magic });
   target.facing = -dir;
   target.lastHitBy = attacker.id;
+  if (target.state === "down") {
+    // The down-stab (owner's addition): it stays down; with no health left an enemy dies there.
+    target.stabbed = true;
+    if (beaten(target) && target.kind !== "hero" && target.group !== "local") react(target, "dead");
+    return target;
+  }
   if (type === HIT.grab) {
     react(target, "held");
     target.heldBy = attacker.id;
@@ -84,6 +97,7 @@ export function knockDown(world, target, dir) {
   const S = tuning.score, E = tuning.enemy;
   react(target, "knocked");
   target.heldBy = null;
+  dropCarried(world, target);
   let x, up;
   if (isHero(target)) { x = world.stage === 7 ? S.knockdownFlightStage7 : S.knockdownFlight.x; up = S.knockdownFlight.up; }
   else { x = target.type === "smallFighter" ? E.knockdownFlight.smallFighterX : E.knockdownFlight.x; up = E.knockdownFlight.up; }
@@ -136,25 +150,37 @@ export function stepReaction(world, a) {
         a.y = 0; a.vx = a.vy = 0;
         if (thrown && tuning.move.throwPower) damage(a.health, tuning.move.throwPower);
         // An enemy with no health left dies on landing; a hero lies down first, then dies.
-        react(a, beaten(a) && !isHero(a) ? "dead" : "down");
+        react(a, beaten(a) && !isHero(a) ? (a.group === "local" ? "dazed" : "dead") : "down");
         a.fromThrow = thrown;
       } else a.t++;
       return true;
     case "down":
       if (++a.t >= lieFrames(a)) {
-        if (beaten(a)) react(a, "dead");
+        if (beaten(a)) react(a, a.group === "local" ? "dazed" : "dead");
         else react(a, "getup");
+        a.stabbed = false;
         a.fromThrow = false;
       }
       return true;
     case "getup":
       if (++a.t >= getUpFrames(a)) {
-        react(a, "stand");
+        // A local who was beaten gets up and walks off (owner's story); everyone else fights on.
+        if (beaten(a) && a.group === "local") { react(a, "leave"); a.calm = true; }
+        else react(a, "stand");
         if (isHero(a)) a.guard = S.guardAfterGetUp;
       }
       return true;
-    case "held":
-      return true; // the holder moves it
+    case "dazed":
+      if (++a.t >= tuning.stage.local.dazedFrames) react(a, "getup");
+      return true;
+    case "held": {
+      // The holder moves it. If the holder lost its grip (hit, beaten, gone), it drops free.
+      const holder = world.actors.find((b) => b.id === a.heldBy);
+      if (holder && !holder.gone && holder.move?.victim === a.id) return true;
+      a.heldBy = null;
+      if (beaten(a)) knockDown(world, a, -a.facing || 1); else react(a, "stand");
+      return true;
+    }
     case "dead":
       if (++a.t >= S.deathBlinkFrames) a.gone = true;
       return true;
