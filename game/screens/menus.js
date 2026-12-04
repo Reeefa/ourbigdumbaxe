@@ -14,7 +14,7 @@ import tuning from "../tuning.js";
 import { LAYOUTS, maxPlayers } from "../input.js";
 import { NAME } from "../data/name.js";
 import { HEROES, heroById, magicPots } from "./roster.js";
-import { play, unlock, applyVolumes } from "../sound.js";
+import { play, unlock, applyVolumes, playMusic } from "../sound.js";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -237,7 +237,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
 
   function act(btn) {
     if (!btn) return;
-    unlock();
+    unlock(); playMusic("title"); // the title tune once sound may start (a stand-in until the owner's)
     const d = btn.dataset;
     if (d.do !== "back" && d.do !== "hero") play(d.do === "step" ? "move" : "pick");
     if (d.do === "play") show("mode");
@@ -283,7 +283,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     const nowPads = input.padCount?.() ?? 0;
     if (nowPads !== pads) { pads = nowPads; if (state.screen === "mode") { const keep = state.focus; render(); state.focus = Math.min(keep, stops().length - 1); highlight(); } }
     const any = (k) => frames.some((f) => f.pressed[k]);
-    if (["up", "down", "left", "right", "attack", "jump", "start"].some(any)) { usingPad = true; unlock(); }
+    if (["up", "down", "left", "right", "attack", "jump", "start"].some(any)) { usingPad = true; unlock(); playMusic("title"); }
 
     if (state.screen === "heroes") {
       frames.forEach((f, p) => {

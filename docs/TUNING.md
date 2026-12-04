@@ -252,6 +252,8 @@ The rest between stages 1-4, when thieves come for the sacks. Research: stages.m
 | sleepSpots | `[[64,40],[256,40],[160,60]]` | x, depth per player | Ours: player 1 on the left and 2 on the right as in research; 3 between | ours |
 
 Also guesses, in the code: heroes sleep until their player presses any button, and the camp's fight starts when the first one wakes; every hit knocks a thief down (research: likely); thieves can't be grabbed; beating up thieves scores nothing.
+| scenes.ending | `{ burst: 180, glow: 120, rise: 180, hush: 60, fade: 21, text: 800, party: 501, creditPage: 420 }` | frames | Research modes.md "Ending" (steps 2-9); creditPage is ours within research's "about 7-10 s, likely" | confirmed / likely |
+| scenes.easyEnd | `360` | frames | Ours: research only knows easy stops after stage 5 | ours |
 
 ## overlord (fight)
 

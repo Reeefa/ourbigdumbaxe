@@ -8,7 +8,8 @@
 //   unlock();            // on the first tap or key: browsers start sound only after one
 //   play("hit");         // by id; unknown ids are silent
 //
-// Music isn't here yet: it waits for the owner's tracks (docs/MUSIC-REQUEST.md).
+// Music: stand-in loops built in the browser, one per mood (MUSIC below), until the owner's tracks come
+// (docs/MUSIC-REQUEST.md). playMusic("stage"), stopMusic(). Its own volume (setMusicVolume).
 
 // Stand-in recipes: a tone that slides from `f` to `to` Hz, or a burst of noise through a filter at `f`.
 // dur in seconds, gain 0-1. `then` adds a second part after the first.
@@ -82,8 +83,8 @@ const files = new Map(); // id -> AudioBuffer, or null when there's no file (use
 
 export function setVolume(v) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; }
 // Music has its own level for when there is music (docs/MUSIC-REQUEST.md); kept here until then.
-let musicVolume = 0.6;
-export function setMusicVolume(v) { musicVolume = Math.max(0, Math.min(1, v)); }
+let musicVolume = 0.6, musicGain = null;
+export function setMusicVolume(v) { musicVolume = Math.max(0, Math.min(1, v)); if (musicGain) musicGain.gain.value = musicVolume * 0.5; }
 export const volumes = () => ({ sound: volume, music: musicVolume });
 // From the options (0-10 each). Missing values leave the level as it is.
 export function applyVolumes(options = {}) {
@@ -97,6 +98,7 @@ export function unlock() {
   if (!ctx) {
     ctx = new AudioContext();
     master = ctx.createGain(); master.gain.value = volume; master.connect(ctx.destination);
+    musicGain = ctx.createGain(); musicGain.gain.value = musicVolume * 0.5; musicGain.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     let r = 12345; // fixed noise, so it sounds the same each time (no Math.random)
@@ -153,3 +155,103 @@ export function play(id, { pitch = 1 } = {}) {
     r = r.then;
   }
 }
+
+// ---------- stand-in music ----------
+// Each mood: tempo, 8 steps a bar, a bass line, a lead line (note names, "." to rest, "|" between bars
+// for reading), a drum bar repeated (k kick, s snare, h hat, t hand drum, "." rest), and the lead's sound.
+// The hero tune is D F# A B A F# E D; the robots' tune is a wobbly organ line (the fusion the owner liked).
+export const MUSIC = {
+  title: { bpm: 124, lead: "square", drums: "k.h.s.hh",
+    bass: "D2 . D3 . D2 . D3 . | B1 . B2 . B1 . B2 . | G1 . G2 . G1 . G2 . | A1 . A2 . A1 . A2 .",
+    melody: "D4 . F#4 A4 B4 . A4 . | F#4 . E4 . D4 . . . | G4 . B4 . A4 . F#4 . | E4 . F#4 . A4 . . ." },
+  stage: { bpm: 132, lead: "pluck", drums: "k.tt.st.",
+    bass: "D2 D2 . D2 F#2 . A2 . | C2 C2 . C2 E2 . G2 . | B1 B1 . B1 D2 . F#2 . | A1 A1 . A1 C#2 . E2 .",
+    melody: "D5 . F#5 . A5 B5 A5 . | G5 . E5 . C5 . . . | F#5 . D5 . B4 . D5 . | E5 . . . A4 . . ." },
+  robots: { bpm: 120, lead: "organ", drums: "k.s.k.s.",
+    bass: "C3 . G2 . C3 . G2 . | F2 . C3 . F2 . C3 . | C3 . G2 . C3 . G2 . | G2 . D3 . G2 . B2 .",
+    melody: "C5 . E5 . G5 . E5 . | F5 . A5 . G5 . . . | E5 . C5 . D5 . B4 . | C5 . . . G4 . . ." },
+  boss: { bpm: 150, lead: "organ", drums: "kks.kks.",
+    bass: "D2 D2 D2 D2 D2 D2 F2 E2 | A#1 A#1 A#1 A#1 A#1 A#1 D2 C2 | G1 G1 G1 G1 G1 G1 A#1 A1 | A1 A1 A1 A1 C#2 C#2 E2 E2",
+    melody: "D5 . F5 . A5 . F5 . | G5 . A#5 . A5 . . . | F5 . D5 . E5 . C#5 . | D5 . . . A4 . . ." },
+  camp: { bpm: 84, lead: "pluck", drums: "t...h...",
+    bass: "D2 . . . A2 . . . | G2 . . . D2 . . . | B1 . . . F#2 . . . | A1 . . . E2 . . .",
+    melody: "A4 . D5 . F#5 . . . | B4 . D5 . G5 . . . | F#5 . D5 . B4 . . . | A4 . . . . . . ." },
+  duel: { bpm: 140, lead: "square", drums: "k.t.ks.t",
+    bass: "E2 . E2 . E2 . G2 . | E2 . E2 . E2 . D2 . | C2 . C2 . C2 . D2 . | B1 . B1 . D#2 . F#2 .",
+    melody: ". . . . E5 . . . | . . . . D5 . . . | . . . . C5 . . . | B4 . . . . . . ." },
+  ending: { bpm: 100, lead: "pluck", drums: "k...s...",
+    bass: "D2 . A2 . D3 . A2 . | G1 . D2 . G2 . D2 . | B1 . F#2 . B2 . F#2 . | A1 . E2 . A2 . E2 .",
+    melody: "D5 . F#5 . A5 . B5 . | A5 . F#5 . E5 . D5 . | F#5 . E5 . D5 . B4 . | A4 . . . D5 . . ." },
+  continue: { bpm: 100, lead: "square", drums: "h.h.h.h.",
+    bass: "A1 . . . A1 . . . | A1 . . . A1 . . .", melody: "E5 . . . . . . . | E5 . . . A5 . . ." },
+  clear: { bpm: 140, lead: "square", drums: "k.s.k...", once: true,
+    bass: "D2 . A2 . D3 . . .", melody: "D5 F#5 A5 . D6 . . ." },
+  gameover: { bpm: 90, lead: "organ", drums: "........", once: true,
+    bass: "C2 . . . F1 . . . | C2 . . . . . . .", melody: "C5 . B4 . A#4 . A4 . | . . . . . . . ." },
+};
+
+const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+// "F#4" -> frequency in Hz; "." -> null.
+export function noteHz(name) {
+  if (!name || name === ".") return null;
+  const m = /^([A-G])(#?)(-?\d)$/.exec(name);
+  if (!m) throw new Error(`Bad note: ${name}`);
+  const midi = 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] ? 1 : 0);
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+export const steps = (line) => line.split(/\s+/).filter((t) => t && t !== "|");
+
+let song = null; // { id, step, next, timer }
+
+function voice(type, hz, at, dur, gain) {
+  const g = ctx.createGain(), o = ctx.createOscillator();
+  o.type = type === "organ" ? "square" : type === "pluck" ? "triangle" : type;
+  o.frequency.setValueAtTime(hz, at);
+  if (type === "organ") { // the robots' wobble: a slow, slightly sour vibrato
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = 5.5; depth.gain.value = hz * 0.012;
+    lfo.connect(depth).connect(o.frequency); lfo.start(at); lfo.stop(at + dur + 0.05);
+  }
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(gain, at + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur * (type === "pluck" ? 0.9 : 0.98));
+  o.connect(g).connect(musicGain);
+  o.start(at); o.stop(at + dur + 0.02);
+}
+function drum(kind, at) {
+  if (kind === "k") { const g = ctx.createGain(), o = ctx.createOscillator(); o.frequency.setValueAtTime(120, at); o.frequency.exponentialRampToValueAtTime(40, at + 0.12); g.gain.setValueAtTime(0.6, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.15); o.connect(g).connect(musicGain); o.start(at); o.stop(at + 0.16); return; }
+  const len = { s: 0.12, h: 0.03, t: 0.15 }[kind];
+  if (!len) return;
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noiseBuf;
+  f.type = kind === "h" ? "highpass" : "bandpass"; f.frequency.value = { s: 1800, h: 7000, t: 300 }[kind];
+  g.gain.setValueAtTime({ s: 0.35, h: 0.12, t: 0.5 }[kind], at); g.gain.exponentialRampToValueAtTime(0.001, at + len);
+  src.connect(f).connect(g).connect(musicGain); src.start(at, 0, len + 0.01);
+}
+
+// Start a mood's loop (stops the one playing). Unknown ids stop the music. Jingles play once.
+export function playMusic(id) {
+  if (song?.id === id) return;
+  stopMusic();
+  const m = MUSIC[id];
+  if (!m || !ctx) return;
+  const bass = steps(m.bass), mel = steps(m.melody), drums = m.drums.split(""), stepLen = 60 / m.bpm / 2;
+  song = { id, step: 0, next: ctx.currentTime + 0.05, timer: 0 };
+  const total = Math.max(bass.length, mel.length);
+  const tick = () => {
+    if (!song || song.id !== id) return;
+    while (song.next < ctx.currentTime + 0.15) {
+      const i = song.step;
+      if (m.once && i >= total) { stopMusic(); return; }
+      const at = song.next, b = noteHz(bass[i % bass.length]), n = noteHz(mel[i % mel.length]);
+      if (b) voice("triangle", b, at, stepLen * 1.8, 0.35);
+      if (n) voice(m.lead, n, at, stepLen * (m.lead === "pluck" ? 1.6 : 0.95), m.lead === "square" ? 0.12 : 0.18);
+      drum(drums[i % drums.length], at);
+      song.step++; song.next += stepLen;
+    }
+  };
+  tick();
+  song.timer = setInterval(tick, 25);
+}
+export function stopMusic() { if (song) clearInterval(song.timer); song = null; }
+export const musicPlaying = () => song?.id ?? null;

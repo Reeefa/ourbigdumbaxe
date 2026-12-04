@@ -197,7 +197,11 @@ export const tuning = {
     // Top and bottom names from research; the six between are stand-ins until the owner names them.
     gradeNames: ["SA", "S", "A", "B", "C", "D", "E", "F"],
     // Canvas moments (game/screens/scenes.js), in frames. Our feel, not the original's numbers.
-    scenes: { goBlink: 16, titleIn: 20, titleHold: 90, titleOut: 30, tallyDelay: 30, tallyFrames: 60, tallyHold: 90, campHintFrames: 240, campEndFrames: 150, duelIntro: 180, roundWon: 120, duelResults: 300 },
+    scenes: { goBlink: 16, titleIn: 20, titleHold: 90, titleOut: 30, tallyDelay: 30, tallyFrames: 60, tallyHold: 90, campHintFrames: 240, campEndFrames: 150, duelIntro: 180, roundWon: 120, duelResults: 300,
+      // The ending (research, modes.md "Ending"): burst 180, glow 120, rise 180, hush 60, fades about 21, text 800,
+      // epilogue 180 + 60 + 180 + fade + 60 = about 501. Credit pages: research says about 7-10 s each (likely); ours 420.
+      ending: { burst: 180, glow: 120, rise: 180, hush: 60, fade: 21, text: 800, party: 501, creditPage: 420 },
+      easyEnd: 360 },
     // duelIntro and duelResults are the original's (research, modes.md "Duel, in full"); the rest are ours.
   },
   // fight: camp: the rest between stages 1-4, when thieves come for the sacks (research: stages.md "Thieves in full").
