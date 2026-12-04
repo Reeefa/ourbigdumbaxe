@@ -1,5 +1,4 @@
 # ui: NEXT
-The game is on the page (`game/play.js`, lead's). New screens in your own files; note the lead how to call them.
-- [x] Ending screens (research: the ending's steps and lengths; plain words, our own story: heroes beat the overlord, locals celebrate): a function the lead calls after the last stage.
-- [x] Easy mode's early ending after stage 5 (research is pinning it down): a short screen saying to try normal for the full story.
-- [x] Stand-in music: one short loop per mood in sound.js (built in the browser like the stand-in sounds), so play has music until the owner's tracks come.
+- [ ] The map screen between stages (research is pinning it down; start from modes.md/stages.md): a canvas scene `drawMap(g, w, t, { from, to })` that returns true when done, with the story note per stage as DRAFT words in game/data/ (owner rewrites). Art draws the map picture; use a stand-in until then.
+- [ ] Ending words: tell the owner in the chat that game/data/ending.js is a draft for them, show the end screens.
+- [ ] Music: make sure menus -> play -> menus never leaves two songs playing (play.js calls playMusic per mood; stopMusic on close).
