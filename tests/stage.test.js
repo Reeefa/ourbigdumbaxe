@@ -18,13 +18,13 @@ export function bot(w, h, i) {
   if (!list.length) return { right: true };
   let t = list[0];
   for (const e of list) if (Math.abs(e.x - h.x) + Math.abs(e.z - h.z) < Math.abs(t.x - h.x) + Math.abs(t.z - h.z)) t = e;
-  const dx = t.x - h.x, dz = t.z - h.z, side = dx >= 0 ? 1 : -1;
+  const dx = t.x - h.x, dz = t.z - h.z, side = dx >= 0 ? 1 : -1, adx = Math.abs(dx);
   const inp = {};
   if (Math.abs(dz) >= 4) inp[dz > 0 ? "down" : "up"] = true;
-  if (Math.abs(dx) > 34) inp[side > 0 ? "right" : "left"] = true;
-  else if (Math.abs(dx) < 18) inp[side > 0 ? "left" : "right"] = true;
-  else if (h.facing !== side) inp[side > 0 ? "right" : "left"] = true;
-  if (Math.abs(dz) < 8 && Math.abs(dx) <= 44 && i % 2 === 0) inp.attack = true;
+  const toward = side > 0 ? "right" : "left", away = side > 0 ? "left" : "right";
+  if (adx > 34) inp[toward] = true;
+  else if (adx < 18 && Math.abs(h.x - (side > 0 ? w.bounds.xMin : w.bounds.xMax)) > 4) inp[away] = true; // step back to swing room
+  else if (Math.abs(dz) < 8 && i % 2 === 0) { inp.attack = true; inp[toward] = true; } // swing (pressing toward faces it)
   return inp;
 }
 

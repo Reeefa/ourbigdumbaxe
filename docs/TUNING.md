@@ -99,6 +99,11 @@ The three beasts and riding them.
 | leaveAfterKnockoffs | `3` | knock-offs | Research: ROM 0066E2 | confirmed |
 | runAwaySpeed | `4` | px/frame | Research: ROM 006708 | confirmed |
 | riddenJumpLaunch | `3.5` | px/frame | Research: ROM 0068A0 | confirmed |
+| body | (see tuning.js) | beast body boxes | Research: frame tables 0597A2, 05B24A | confirmed |
+| enemyClaim | (see tuning.js) | which enemy goes for a free beast, and how fast | Research: 00965C-00974A | confirmed |
+| enemyRider | `{"near":48,"attackUnder":80,"far":115,"lineUp":8,"walk":[1,1]}` | px, px/frame | Research: mounts.md enemy riders (also in enemy.spacing.riding) | confirmed |
+| attackHits | (see tuning.js) | per beast: [first frame, frames(, breath reach step)] the hit is out | Fight: placed in each attack's frames from mounts.md poses | guess (asked research) |
+| sweepTurnAt | `13` | frame the sweep beast turns between its two halves | Research: two halves of 13 | likely |
 
 ## enemy
 

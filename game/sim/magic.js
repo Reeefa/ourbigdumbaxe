@@ -5,6 +5,7 @@
 import { tuning } from "../tuning.js";
 import { damage, beaten, knockDown, bodyBox, overlaps } from "./combat.js";
 import { award, lifeBars } from "./run.js";
+import { knockOff } from "./mount.js";
 
 const MG = () => tuning.magic;
 const FREE = new Set(["stand", "walk", "run"]);
@@ -79,7 +80,8 @@ export function stepSpell(world) {
       const e = world.actors.find((a) => a.id === id);
       if (!e || e.gone) continue;
       e.heldBy = null;
-      knockDown(world, e, caster && caster.x < e.x ? 1 : -1);
+      const dir = caster && caster.x < e.x ? 1 : -1;
+      if (e.riding) knockOff(world, e, dir); else knockDown(world, e, dir);
     }
     if (caster && caster.state === "cast") { caster.state = "stand"; caster.t = 0; }
     world.spell = null;

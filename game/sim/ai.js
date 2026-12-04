@@ -15,7 +15,7 @@ export const liveHeroes = (world) => world.actors.filter((a) => a.kind === "hero
 // Enemies the planner hands out: on the field, not busy being hit or thrown, not a local who has
 // stopped fighting, not riding (riders come with mounts).
 const FREE = new Set(["stand", "walk", "attack", "dash", "rush"]);
-const plannable = (e) => e.kind === "enemy" && !e.gone && !beaten(e) && FREE.has(e.state) && e.active !== false && !e.calm;
+const plannable = (e) => e.kind === "enemy" && !e.gone && !beaten(e) && FREE.has(e.state) && e.active !== false && !e.calm && !e.goingFor;
 
 export const gap = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
 
@@ -158,6 +158,7 @@ function waitStep(world, e, h) {
 // Which attack this kind starts when lined up with its hero `adx` px away (null: none now).
 function pickAttack(world, e, adx, sp) {
   const R = E().throwerRanges;
+  if (e.riding) return adx >= sp.near && adx < sp.attackUnder ? "beast" : null; // the beast's own attack
   switch (e.type) {
     case "thrower":
       if (adx >= R.throw[0] && adx <= R.throw[1]) return "throw";

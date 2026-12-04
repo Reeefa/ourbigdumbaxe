@@ -6,6 +6,7 @@
 import { tuning } from "../tuning.js";
 import { award } from "./run.js";
 import { dropCarried } from "./magic.js";
+import { hitRider } from "./mount.js";
 
 export const HIT = { light: 1, combo: 3, knockdown: 4, grab: 5 };
 
@@ -48,7 +49,7 @@ export function overlaps(box, body, depth = tuning.move.hitDepth) {
 // States in which an actor can be hit. A hit lands once per reaction: a flinching hero can be hit again
 // after hittableAgainAfterFlinch frames, a flinching enemy only when the flinch ends. Knocked down: not
 // while flying, lying or getting up, and a hero who just got up is guarded a little longer.
-const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "rush", "hurt"]);
+const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "rush", "hurt", "rideAttack"]);
 export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state)
   && !(a.invincible > 0) && !(a.guard > 0) && !a.calm
   && !(a.state === "hurt" && a.t < flinchFrames(a, true));
@@ -65,6 +66,8 @@ function react(a, state) { a.state = state; a.t = 0; a.move = null; }
 
 // One hit lands. `dir` is the way the hit pushes (1 right, -1 left).
 export function applyHit(world, attacker, target, { power, type, magic = false }, dir = attacker.facing) {
+  // Any hit on a rider knocks it off its beast and does no damage (mounts.md).
+  if (target.riding) { hitRider(world, attacker, target, dir); return target; }
   const wasBeaten = beaten(target);
   damage(target.health, power);
   // Locals are never killed (owner's story) and score nothing.

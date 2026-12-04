@@ -82,6 +82,11 @@ export const tuning = {
     leaveAfterKnockoffs: 3,
     runAwaySpeed: 4,
     riddenJumpLaunch: 3.5,
+    body: {"tailBeast":[0,24,24,16],"breathBeast":[0,24,24,16],"sweepBeast":[0,24,24,24]},
+    enemyClaim: {"onScreenFrom":16,"onScreenTo":304,"onePerBeast":true,"walkSpeed":1.25,"pick":"nearest eligible enemy (sideways + depth gap)"},
+    enemyRider: {"near":48,"attackUnder":80,"far":115,"lineUp":8,"walk":[1,1]},
+    attackHits: {"tailBeast":[[6,5]],"breathBeast":[[6,6,0],[12,6,1],[18,12,2]],"sweepBeast":[[4,5],[17,5]]},
+    sweepTurnAt: 13,
   },
 
   // enemy: Enemy kinds, health by variant, ranges.

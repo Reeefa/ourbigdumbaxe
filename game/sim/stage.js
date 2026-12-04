@@ -9,6 +9,7 @@
 import { tuning } from "../tuning.js";
 import { STAGES } from "../data/stages.js";
 import { beaten } from "./combat.js";
+import { createBeast } from "./mount.js";
 
 const ST = () => tuning.stage;
 const FLAG_OK = {
@@ -41,9 +42,15 @@ const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && 
 
 function spawn(w, r, addEnemy) {
   const C = w.camera, off = ST().spawnOffscreen;
-  const x = r.side === "left" ? C.x - off : C.x + C.width + off;
+  const x = r.x ?? (r.side === "left" ? C.x - off : C.x + C.width + off);
+  let beast = null;
+  if (r.beast) {
+    beast = createBeast(w, { type: r.beast, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1 });
+    if (!r.kind) return beast; // a free beast standing on the street
+  }
   const e = addEnemy(w, { kind: r.kind, variant: r.variant ?? 0, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: r.group ?? null });
   if (r.boss) e.boss = true;
+  if (beast) { e.riding = beast.id; beast.riderId = e.id; beast.state = "ridden"; }
   if (!r.group && !w.robotsHere) robotsArrive(w);
   return e;
 }
@@ -58,7 +65,7 @@ function robotsArrive(w) {
   }
 }
 
-const slotFree = (w, r) => r.boss || regulars(w).length < ST().maxRegularEnemies;
+const slotFree = (w, r) => r.boss || (r.beast && !r.kind) || regulars(w).length < ST().maxRegularEnemies;
 
 // One frame of the stage, after everyone has moved.
 export function stepStage(w, addEnemy) {

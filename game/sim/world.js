@@ -9,6 +9,7 @@ import { createHero, stepHero } from "./hero.js";
 import { createEnemy, stepEnemy, stepShot } from "./enemy.js";
 import { plan } from "./ai.js";
 import { stepSpell, stepPickup } from "./magic.js";
+import { stepBeast } from "./mount.js";
 import { startStage, stepStage } from "./stage.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
@@ -60,6 +61,7 @@ export function stepWorld(w, inputs = []) {
     else if (e.kind === "shot") stepShot(w, e);
     else if (e.kind === "pickup") stepPickup(w, e);
   }
+  for (const b of w.actors.slice()) if (b.kind === "beast") stepBeast(w, b);
   stepStage(w, addEnemy);
   w.actors = w.actors.filter((a) => !(a.gone && a.kind !== "hero"));
   w.frame++;

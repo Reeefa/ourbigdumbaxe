@@ -5,6 +5,7 @@ import { tuning } from "../tuning.js";
 import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, throwActor } from "./combat.js";
 import { think } from "./ai.js";
 import { onScreen } from "./stage.js";
+import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
 
@@ -91,6 +92,7 @@ function stepRush(world, e) {
 
 export function stepEnemy(world, e) {
   if (e.gone) return e;
+  if (stepRiderBusy(world, e)) return e;
   const before = e.state;
   const busy = stepReaction(world, e);
   if (before === "hurt" && e.state !== "hurt") e.pause = tuning.enemy.pauseAfterFlinch;
@@ -105,9 +107,11 @@ export function stepEnemy(world, e) {
   if (e.state === "attack") stepEnemyAttack(world, e);
   else if (e.state === "dash") stepDash(world, e);
   else if (e.state === "rush") stepRush(world, e);
+  else if (e.goingFor && stepGoingFor(world, e)) e.t++;
   else if (e.active !== false) {
     const pick = think(world, e);
-    if (pick) { startEnemyAttack(world, e, pick); if (e.state === "attack") stepEnemyAttack(world, e); }
+    if (pick === "beast") startBeastAttack(world, e);
+    else if (pick) { startEnemyAttack(world, e, pick); if (e.state === "attack") stepEnemyAttack(world, e); }
     else e.t++;
   }
   const b = world.bounds;
@@ -153,5 +157,9 @@ function keepOnScreen(world, e) {
   if (!C || e.state === "leave" || e.calm) return;
   const lo = C.x + 8, hi = C.x + C.width - 8;
   if (!e.entered) { if (e.x >= lo && e.x <= hi) e.entered = true; else return; }
-  if (["stand", "walk", "attack", "rush"].includes(e.state)) e.x = Math.min(Math.max(e.x, lo), hi);
+  if (["stand", "walk", "attack", "rush"].includes(e.state)) {
+    const x = Math.min(Math.max(e.x, lo), hi);
+    if (x !== e.x && e.state === "rush") { e.state = "stand"; e.t = 0; } // can't rush off the screen
+    e.x = x;
+  }
 }
