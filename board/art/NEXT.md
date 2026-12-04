@@ -1,7 +1,5 @@
 # art: NEXT
-Our own pictures only (rule 2). Show every new picture to the owner in the chat. Check in play: `node tools/screens.mjs --only play-1p,play-2p,play-camp`.
-- [x] The portal (opening the story: heroes and robots come through) for stage 1's start.
-- [x] Camp picture.
-- [x] Spell scenes in full per hero and level (`game/art/magic.js`): what the screen shows, frame by frame; the page now draws only a dim and one effect on each enemy.
-- [x] Stage 2 background (owner's Midjourney, cut to game size like stage 1).
-- [x] Poses for fight's new enemy moves (stalker: backHit, doubleBackHit; gulper: closeSwing, longSwing; spore: doubleCut, lowThrust2, tripleCut, leap). Research is adding frame counts; name ANIM entries after the move names so the page maps them by name.
+Our own pictures only (rule 2). Show every new picture to the owner in the chat.
+- [ ] The map between stages (one 320×224 picture of our own Africa route: portal town, river, ... ending at the overlord's place), with a marker; ui draws the screen on it.
+- [ ] The overlord's spell scene (fight: w.spell.byEnemy, role "overlord"): play.js stands in a storm on the heroes; add an "overlord" scene to spells.js.
+- [ ] Stage 3's place with the owner, then its Midjourney prompts and layout like stage 2.
