@@ -1,4 +1,6 @@
 # ui: NEXT
-- [x] The map screen between stages (research is pinning it down; start from modes.md/stages.md): a canvas scene `drawMap(g, w, t, { from, to })` that returns true when done, with the story note per stage as DRAFT words in game/data/ (owner rewrites). Art draws the map picture; use a stand-in until then.
-- [x] Ending words: tell the owner in the chat that game/data/ending.js is a draft for them, show the end screens.
-- [x] Music: make sure menus -> play -> menus never leaves two songs playing (play.js calls playMusic per mood; stopMusic on close).
+- [ ] Merge origin/main first. The lead wired your map into play.js; journey.js STOPS now come from art's game/art/map.js.
+- [ ] Map: draw art's ROUTE dots (game/art/map.js) for the route instead of straight lines, and art's MARKER flag instead of the axe pin.
+- [ ] Map notes (game/data/journey.js): still a draft, but match the owner's places: stage 2 riverside market, stage 3 by ferry to a fishing village, the overlord's place an abandoned funfair. Show the owner the new drafts in the chat.
+- [ ] Easy's end message: type it a letter every 4 frames over 800 frames like the original (rule 1: the original's spec first).
+- [ ] Duel menus and results screen with fight (wording, results 300 frames).
