@@ -142,3 +142,14 @@ test("pickups and thieves", () => {
   assert.ok(ITEMS.pot.length && ITEMS.meat.length && ITEMS.bread.length);
   for (const t of Object.values(THIEVES)) for (const a of Object.values(THIEF_ANIM)) for (const f of a.frames) assert.ok(t.frames[f], f);
 });
+
+import { SIZE as P_SIZE, PALETTE as P_PAL, ANIM as P_ANIM, FRAMES as P_FRAMES, AT as P_AT } from "../game/art/portal.js";
+test("portal: every animation's frames exist, fit the frame and use its palette", () => {
+  assert.ok(P_PAL.length <= 15);
+  for (const [name, a] of Object.entries(P_ANIM)) for (const f of a.frames) assert.ok(P_FRAMES[f], `${name}: missing ${f}`);
+  for (const [f, fr] of Object.entries(P_FRAMES)) {
+    assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= P_SIZE.w && fr.y + fr.rows.length <= P_SIZE.h, `${f}: out of the frame`);
+    for (const r of fr.rows) { const px = unpack(r); assert.equal(px.length, fr.w); for (const n of px) assert.ok(n <= P_PAL.length); }
+  }
+  assert.ok(P_AT.x > 0 && P_AT.y > 0);
+});

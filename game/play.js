@@ -13,6 +13,7 @@ import { ANIM as HERO_ANIM } from "./art/heroes.js";
 import { BEASTS, ANIM as BEAST_ANIM, SIZE as BEAST_SIZE, FOOT as BEAST_FOOT, RIDER_SEAT, FLAMES } from "./art/beasts.js";
 import { ITEMS } from "./art/items.js";
 import { EFFECTS, SPELLS } from "./art/magic.js";
+import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openContinue, openGameOver } from "./screens/overlays.js";
 import { play as sound, unlock } from "./sound.js";
@@ -207,6 +208,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     g.fillStyle = "#16130f"; g.fillRect(0, 0, W, H);
     let x0 = 0;
     for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
+    if (stageId === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
 
     const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !(a.kind !== "beast" && a.riding));
     list.sort((a, b) => a.z - b.z);
@@ -227,6 +229,14 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       g.fillStyle = "#f4c632"; g.font = "bold 16px system-ui, sans-serif"; g.textAlign = "right";
       g.fillText("Go →", W - 10, 40);
     }
+  }
+
+  // The portal the heroes and robots came through (art): opens at the start, then keeps turning.
+  function drawPortal(cx) {
+    const t = w.frame ?? 0, o = PORTAL_ANIM.open, open = o.frames.length * o.each;
+    const a = t < open ? o : PORTAL_ANIM.swirl, f = a.frames[Math.floor((t < open ? t : t - open) / a.each) % a.frames.length];
+    const fr = PORTAL_FRAMES[f];
+    g.drawImage(paint(`portal/${f}`, PORTAL_PAL, fr.rows, PORTAL_SIZE, fr), PORTAL_AT.x - PORTAL_CENTRE.x - cx, PORTAL_AT.y - PORTAL_CENTRE.y);
   }
 
   function drawBeast(b, sx, sy) {
