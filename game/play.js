@@ -16,13 +16,14 @@ import { drawSpellScene } from "./art/spells.js";
 import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openGameOver, continueQueue } from "./screens/overlays.js";
-import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd } from "./screens/scenes.js";
+import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, endingAt, endingSkip } from "./screens/scenes.js";
+import { nextStage } from "./sim/stage.js";
 import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
 import { startCamp } from "./sim/thief.js";
 import { FIRE, FLAME } from "./art/camp.js";
 import { playEvents } from "./sfx.js";
-import { play as sound, unlock, applyVolumes } from "./sound.js";
+import { play as sound, unlock, applyVolumes, playMusic, stopMusic } from "./sound.js";
 
 const W = tuning.stage.screenWidth, H = 224, STEP = 1000 / 60;
 
@@ -158,13 +159,20 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   const canvas = el.querySelector("canvas"), g = canvas.getContext("2d");
   g.imageSmoothingEnabled = false;
 
-  const stageId = 1, S = STAGES[stageId];
-  const bg = S.art.map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
+  // The stage on show: its pictures load when the world moves on to it (fight's nextStage).
+  let S = null, bg = [], shownStage = 0;
+  function showStage(id) {
+    shownStage = id; S = STAGES[id];
+    bg = (S.art ?? []).map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
+  }
+  showStage(1);
+  const LAST = Math.max(...Object.keys(STAGES).map(Number));
+  const BOSS_MUSIC_AT = 0.85; // of the stage's length: the end fight's music (stand-in rule)
   const campBg = new Image(); campBg.src = "art/stages/camp.png";
   const heroIds = settings.heroes.map((h) => h.id);
   const w = createWorld({
     heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
-    stageId, difficulty: settings.difficulty, life: settings.bars, seed: (Date.now() & 0x7fffffff) || 1,
+    stageId: 1, walkIn: true, difficulty: settings.difficulty, life: settings.bars, seed: (Date.now() & 0x7fffffff) || 1,
   });
   w.magicSpendAll = settings.magic === "spendAll";
   input.setPlayers(settings.players);
@@ -173,7 +181,8 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   const hud = openHud({ settings });
   let raf = 0, last = 0, acc = 0, paused = false, overlay = null, over = false;
-  let titleT = 0, clearT = null, campT = null, prevSnap = null;
+  let titleT = 0, clearT = null, campT = null, endT = null, easyT = null, prevSnap = null, music = null;
+  const tune = (id) => { if (music !== id) { music = id; playMusic(id); } };
   applyVolumes(cleanOptions({ ...(prefs?.get?.("options") ?? {}), ...settings }));
   const names = settings.heroes.map((h) => heroById(h.id).name);
   // A player out of lives gets a countdown; the others play on (ui's queue). One poll a frame, shared.
@@ -188,9 +197,10 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     paused = true; sound("pause");
     overlay = openPause({ input, prefs, onResume: () => { overlay = null; paused = false; }, onQuit: quit });
   }
-  function gameOver() {
+  function gameOver(title) {
     over = true; paused = true; continues.close();
-    overlay = openGameOver({ input, heroes: heroesOf(w), settings, onDone: quit });
+    if (!title) { music = null; playMusic("gameover"); }
+    overlay = openGameOver({ input, heroes: heroesOf(w), settings, ...(title ? { title } : {}), onDone: quit });
   }
 
   function step() {
@@ -198,19 +208,34 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     if (polled.some((p, i) => p.pressed?.start && !continues.seat(i))) return pause();
     continues.step(polled);
     const heroes = heroesOf(w);
-    if (clearT !== null || campT !== null) return; // a tally or the camp's end card is showing; draw() moves on
+    if (endT !== null) { if (polled.some((p) => p.pressed?.attack || p.pressed?.jump || p.pressed?.start)) endT = endingSkip(endT); return; }
+    if (clearT !== null || campT !== null || easyT !== null) return; // a card is showing; draw() moves on
     if (!continues.holds(heroes)) stepWorld(w, toInputs(continues.mask(polled)));
     prevSnap = playEvents(w, prevSnap);
     if (heroes.every(finished)) return gameOver();
     if (w.camp?.done) { campT = 0; continues.close(); return; } // morning card, then on
-    if (w.stageDone) { clearT = 0; continues.close(); return; }
+    if (w.stageDone) {
+      continues.close();
+      if (w.stageId === LAST && LAST >= 7) { endT = 0; return; } // the overlord has fallen: the ending
+      clearT = 0; music = null; playMusic("clear"); return;
+    }
+    if (!w.camp && !w.walkIn) {
+      const near = (w.camera?.x ?? 0) + W >= (w.camera?.length ?? Infinity) * BOSS_MUSIC_AT;
+      tune(w.actors.some((a) => a.type === "overlord" || a.type === "giant") || near ? "boss" : "stage");
+    }
     heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0) continues.ask(h, i); });
   }
-  // After the tally: the camp (stages 1-4), else the score screen.
+  // After the tally: easy ends after stage 5; else the camp (stages 1-4), else straight on.
   function afterClear() {
     clearT = null;
-    if (startCamp(w)) { titleT = null; prevSnap = null; return; }
-    gameOver();
+    if (w.difficulty === "easy" && w.stageId === 5) { easyT = 0; return; }
+    if (startCamp(w)) { titleT = null; prevSnap = null; music = null; tune("camp"); return; }
+    onward();
+  }
+  // On to the next stage; until fight has it, the score screen.
+  function onward() {
+    if (!nextStage(w)) return gameOver();
+    showStage(w.stageId); titleT = 0; prevSnap = null; music = null;
   }
 
   function frame(now) {
@@ -229,9 +254,10 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     else {
       let x0 = 0;
       for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
-      if (stageId === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
+      if (shownStage === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
     }
 
+    if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
     const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !(a.kind !== "beast" && a.riding));
     list.sort((a, b) => a.z - b.z);
     for (const a of list) {
@@ -246,15 +272,33 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       else if (a.kind === "beast") drawBeast(a, sx, sy);
       else if (a.kind === "shot") drawPan(a, sx, sy);
       else if (a.kind === "pickup") drawItem(a, sx, sy);
+      else if (a.kind === "orb") drawOrb(sx, sy);
+      if (a.type === "overlord" && a.move?.orbUp) drawOrb(sx, sy - 70);
       if (a.kind === "hero" && a.state === "sleep") drawZs(sx - a.facing * 20, sy - 26, a.t ?? w.frame);
     }
     if (w.spell) drawSpell();
     if (w.go > 0) drawGo(g, w, w.frame);
     if (titleT !== null && drawTitleCard(g, w, titleT++)) titleT = null;
     if (w.camp && campT === null) drawCampHints(g, w, { top: S.street.top });
-    // Until fight's next stage is in, the run ends after the camp's morning card.
-    if (campT !== null && drawCampEnd(g, w, campT++, { names }) && !over && !paused) { campT = null; gameOver(); }
+    if (campT !== null && drawCampEnd(g, w, campT++, { names }) && !over && !paused) { campT = null; onward(); }
+    if (easyT !== null && drawEasyEnd(g, w, easyT++) && !over && !paused) { easyT = null; gameOver("Well fought"); }
+    if (endT !== null && !over) drawEnd();
     if (clearT !== null && drawStageClear(g, w, clearT++, { names }) && !over && !paused) afterClear();
+  }
+
+  // The ending (ui's scenes): over the world at first, then the party and the credits.
+  let endPart = null;
+  function drawEnd() {
+    const boss = w.actors.find((a) => a.type === "overlord"), cx = w.camera?.x ?? 0;
+    const bossAt = boss ? { x: Math.round(boss.x - cx), y: Math.round(S.street.top + boss.z) } : { x: W / 2, y: 170 };
+    const part = endingAt(endT).part;
+    if (part !== endPart) { endPart = part; if (part === "hush") { stopMusic(); music = null; } if (part === "fade") tune("ending"); }
+    if (drawEnding(g, w, endT++, { bossAt, top: S.street.top }) && !paused) { endT = null; gameOver("The end"); }
+  }
+  function drawOrb(sx, sy) {
+    const P = PROPS.orb; if (!P) return;
+    const n = (w.frame >> 3) % P.frames.length, size = P.size ?? 16;
+    g.drawImage(paint(`orb/${n}`, P.palette, P.frames[n], { w: size, h: size }), sx - (size >> 1), sy - size);
   }
 
   // The camp between stages (art): the night picture, then the flames on the fire.
@@ -326,12 +370,14 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   // The spell playing (art's scenes in art/spells.js): dim, the hero's scene, flash and shake on the hit.
   function drawSpell() {
     const sp = w.spell, caster = w.actors.find((a) => a.id === sp.casterId), cx = w.camera?.x ?? 0, top = S.street.top;
-    const heroId = caster ? heroIds[heroesOf(w).indexOf(caster)] ?? "mike" : "mike";
+    // The overlord's spell (sp.byEnemy) has no scene of its own yet: a storm on the heroes stands in.
+    const heroId = sp.byEnemy ? "mike" : caster ? heroIds[heroesOf(w).indexOf(caster)] ?? "mike" : "mike";
     const at = (a) => ({ x: Math.round(a.x - cx), y: Math.round(top + a.z - (a.y || 0)) });
     drawSpellScene(g, {
-      t: sp.t, sceneStart: sp.sceneStart, damageAt: sp.damageAt, end: sp.end, heroId, level: sp.level,
+      t: sp.t, sceneStart: sp.sceneStart, damageAt: sp.damageAt, end: sp.end, heroId,
       caster: caster ? at(caster) : { x: W / 2, y: top + 40 },
-      targets: w.actors.filter((e) => e.kind === "enemy" && !e.gone && e.type !== "thief").map(at),
+      level: sp.byEnemy ? 4 : sp.level,
+      targets: w.actors.filter((e) => (sp.byEnemy ? e.kind === "hero" && e.state !== "out" : e.kind === "enemy" && e.type !== "thief") && !e.gone).map(at),
       W, H, floorTop: top, floorBottom: H - 4,
     });
   }
@@ -340,6 +386,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   function close() {
     if (closed) return; closed = true;
     cancelAnimationFrame(raf);
+    stopMusic();
     overlay?.close?.();
     continues.close();
     hud.close();

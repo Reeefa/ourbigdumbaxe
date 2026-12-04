@@ -38,9 +38,11 @@ A box is ticked when it's on `main` and tested.
 - [ ] Biological aliens in the roster, a good variety of enemies; no children as enemies
 
 ## Enemies and stages
-- [ ] Enemies with their own patterns
-- [ ] Bosses with their own patterns
+- [x] Enemies with their own patterns
+- [x] Bosses with their own patterns
 - [ ] The stage list, each with our own layout
+- [ ] A map between stages with a short story note (in the original; research 2026-12-04)
+- [ ] An ending, and easy mode stopping after stage 5 (in the original)
 
 ## Rules of the run
 - [x] Lives

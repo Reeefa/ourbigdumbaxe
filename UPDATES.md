@@ -2,6 +2,13 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-04: Magic scenes and music
+Live: not yet
+- Every hero's magic plays its own scene: fire pillars, a fire bird and a falling sun; sparks, lightning and a storm; earthquakes.
+- The heroes march in at the start of a stage.
+- Music plays: the street, the big fights, the camp, the stage clear (stand-ins until the real tracks).
+- The alien stalker, gulper and spore knight move through their own attacks.
+
 ## 2026-12-03: Camp, thieves and sound
 Live: not yet
 - Rest by the fire at night between stages. A hint shows who's asleep and to kick the thieves; morning shows your pots.
