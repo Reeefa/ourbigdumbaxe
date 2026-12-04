@@ -1,6 +1,7 @@
 # fight handover
-Status: nextStage(w) and the stage-start walk-in done on branch fight (81ec636); stage 2 layout waits for art's background; next: duel mode.
-- Files: stage.js (nextStage, startWalkIn, walkInInputs), world.js (walkIn in stepWorld, createWorld walkIn option), tuning stage.walkInUntil/walkInLocked/startSpots, enemy.js stepKnightJump (leap and hop), ai.js knight pick; tests/next-stage.test.js. Earlier: boss.js, thief.js.
-- Research not applied yet (small): beast hit frames; ending (mode.ending) and easy ending after stage 5 (mode.easyEnding) are the page's/ui's; map screen between stages (mode.mapScreen) is a page scene before nextStage.
-- Still guesses: TUNING.md (camp, nearEdge, moveTurns, knight turn before its leap, overlord knightVariant and spell scene, startSpots).
-- Not built yet: stages 2-7 layouts; enemy edge guard (40 frames); duel; two-player camera rules; in-stage runner scenery; overlord sits still until its entrance.
+Status: stage 2 done on branch fight (layout on research's pacing, plays through); next: duel mode.
+- Files: game/data/stages.js (stage 2, `item` spawns), stage.js (item spawn, nextStage, walk-in), tests/stage2.test.js, tests/bot.js. Earlier: boss.js, thief.js, knight hop/leap in enemy.js.
+- Open: the dwarf's low slash may not reach a rider on the tail beast (bot stalled at lock 1000 with a dwarf); check against research's rider hit rules.
+- Research not applied yet (small): beast hit frames.
+- Still guesses: TUNING.md.
+- Not built yet: stages 3-7; enemy edge guard (40 frames); duel; two-player camera rules; in-stage runner scenery; overlord sits still until its entrance.
