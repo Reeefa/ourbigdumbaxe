@@ -1,5 +1,4 @@
 # research: NEXT
-Same format: tables, test cases, source and confidence; a note to fight and the lead.
-- [x] Magic: cast timings per level (start-up, when it hits, how long heroes and enemies freeze), per hero.
-- [x] Enemy movement rules: how they close in, keep spacing, line up, back off, how many attack at once, by difficulty.
-- [x] Beasts without riders and with enemy riders: how they move and when they attack.
+- [ ] Two players together: how enemies split between heroes, shared or own screen locks, camera rules, pickups and food between players. Write it so it extends to three (owner, 2026-12-03: up to three players eventually).
+- [ ] Duel mode: rounds, line-ups and rules in full, for fight.
+- [ ] Thieves and pickups in play: when they appear, how they run, what each drop gives.
