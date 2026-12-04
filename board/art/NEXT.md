@@ -4,4 +4,4 @@ Our own pictures only (rule 2): nothing traced or copied from the original. Show
 - [x] The three heroes (fighter, amazon, dwarf roles), our own designs, drawn in code: stand and walk first.
 - [x] Every pose in fight's pose list (wait for its note if it hasn't come).
 - [x] The first enemy kinds fight builds (soldiers, then the rest).
-- [ ] The first stage background and scenery, our own place.
+- [x] The first stage background and scenery, our own place.
