@@ -3393,6 +3393,35 @@
    "unit": "px, px/frame",
    "source": "ROM 005592-00566C",
    "confidence": "confirmed"
+  },
+  "knightPick": {
+   "value": {
+    "under": 55,
+    "alternatesLowThrust": true,
+    "randomOf8": {
+     "doubleCut": 4,
+     "tripleCut": 2,
+     "hopAttack": 2
+    },
+    "leap": {
+     "band": [
+      118,
+      149
+     ],
+     "chance": 0.5,
+     "up": 7.5,
+     "sidewaysFactor": 0.25,
+     "divePower": 12
+    },
+    "hop": {
+     "crouch": 10,
+     "up": 4,
+     "fallPower": 4
+    }
+   },
+   "unit": "px, px/frame, frames",
+   "source": "ROM 0054D2-005558, 005848-0058F2",
+   "confidence": "confirmed"
   }
  },
  "stage": {
@@ -4135,6 +4164,36 @@
    "unit": "frames",
    "source": "ROM 00B416-00B602, 00B618-00B70C, 00F0A2, 009A52",
    "confidence": "confirmed (credits timing likely)"
+  },
+  "easyEnding": {
+   "value": {
+    "afterStage": 5,
+    "fade": 21,
+    "textFrames": 800,
+    "letterEvery": 4,
+    "results": 900,
+    "bossEpilogueCredits": false
+   },
+   "unit": "frames",
+   "source": "ROM 009CE8, 009CA6, 009BE4, 009C22, 00EFD4",
+   "confidence": "confirmed"
+  },
+  "mapScreen": {
+   "value": {
+    "afterStages": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "letterEvery": 4,
+    "holdAfterText": 180,
+    "skippable": true
+   },
+   "unit": "frames",
+   "source": "ROM 009E2A-009EE8, 00EFD4, texts 074772",
+   "confidence": "confirmed"
   }
  },
  "bossMoves": {

@@ -227,6 +227,46 @@ close-hit pose: soldiers A/B [0, 24, 16, 20] / [16, 16, 16, 16], power 4, knockd
 pose; knight: its 4-power low hit). The close-hit pose is used only here. (Earlier note "rushes past to 88 px
 beyond" was wrong.)
 
+## Poses per move, for art (confirmed 2026-12-03, scripts `07EE64`, frame tables `0592F0` tall soldier, `05A274` hulk, `05A772` knight)
+Each move is a list of **pose:frames** (pose numbers are the original's frame ids, only so the steps line up: draw
+our own). **Bold** = the pose with the hit box. `~` = the enemy turns round at that pose. Variants: 0 / 1 / 2 (hulk:
+0–2 / 3–5). Box = [centre in front (negative = behind), centre up, half width, half height].
+
+### Tall soldier
+| Move | Variant 0 | Variant 1 | Variant 2 | Poses to draw |
+| --- | --- | --- | --- | --- |
+| Back hit (anim 15) | ~1C:12 **1D:6** 1E:16 (34) | ~1C:10 **1D:5** 1E:12 (27) | ~1C:8 **1D:4** 1E:10 (22) | 1C turning, 1D swing behind ([−32, 24, 20, 20], power 8, knockdown), 1E recover |
+| Two back hits (16) | ~1C:12 **1D:6** 1E:12 ~**1D:6** 1E:16 (52) | ~1C:10 **1D:5** 1E:10 ~**1D:5** 1E:12 (42) | ~1C:8 **1D:4** 1E:8 ~**1D:4** 1E:10 (34) | same three poses; turns again before the second hit |
+| Double swing (5) | 0C:16 0D:5 **0E:5** 0F:5 10:13 **11:5** 12:12 (61) | 0C:11 0D:3 **0E:3** 0F:4 10:11 **11:3** 12:11 (46) | as variant 1 | 7 poses: wind-up, swing 1, follow, wind-up 2, swing 2, recover |
+
+### Hulk
+| Move | Variants 0–2 | Variants 3–5 | Poses to draw |
+| --- | --- | --- | --- |
+| Long swing (anim 5) | 03:6 04:8 05:5 **06:5** 07:10 (34) | 03:3 04:7 05:3 **06:3** 07:7 (23) | 03–05 big wind-up, 06 swing out ([40, 64, 56, 64], 8, knockdown: 96 px reach), 07 recover |
+| Close swing (15) | 08:10 09:6 **0A:6** 0B:12 (34) | 08:8 09:4 **0A:4** 0B:10 (26) | 08–09 wind-up, 0A swing ([28, 60, 30, 44], 8, knockdown), 0B recover |
+(Hulk scripts 3 and 4 are a slower copy of the long swing, 44 frames: not picked by its brain; likely unused.)
+
+### Knight
+| Move | Variant 0 | Variant 1 | Variant 2 | Poses to draw |
+| --- | --- | --- | --- | --- |
+| Double cut (anim 5) | 09:9 **0A:7** 0B:10 **0C:7** 0D:7 09:10 (50) | 09:8 **0A:5** 0B:10 **0C:5** 0D:5 09:10 (43) | 09:7 **0A:3** 0B:9 **0C:3** 0D:3 09:9 (34) | 09 guard, 0A cut 1 ([28, −4, 24, 16] power 4: a low cut), 0B, 0C cut 2 ([40, 0, 24, 16] power 2), 0D |
+| Triple cut (17) | 09:8 **0A:5** 0B:10 **0C:5** 0D:5 09:8 **0A:5** 0B:10 (56) | 09:6 **0A:4** 0B:8 **0C:4** 0D:4 09:7 **0A:4** 0B:9 (46) | 09:5 **0A:3** 0B:7 **0C:3** 0D:3 09:6 **0A:3** 0B:7 (37) | same poses as the double cut |
+| Low thrust (15) | 0E:7 **0F:12** 0E:7 (26) | same | same | 0E crouch, 0F thrust ([20, 32, 16, 10] power 2, knockdown) |
+| Low thrust, quick (16) | 0E:7 **0F:12** 0E:7 (26) | 0E:5 **0F:9** 0E:5 (19) | 0E:3 **0F:8** 0E:3 (14) | same |
+| Leap (states `11`–`13`, `005848`) | runs (06:6 07:6 08:6 loop) to its target spot past the hero, then jumps: pose **19** rising (up 7.5 px/frame, sideways speed ÷ 4), pose **17** falling ([12, 12, 16, 14], **power 12**, knockdown) until it lands | same | same | 06–08 run, 19 jump, 17 diving strike |
+| Hop attack (states `14`, `15`, `005558`, `0058BC`) | crouch 1A:10, then hop up 4 px/frame in pose **19**; falling in pose **18** ([20, 20, 20, 24], power 4, knockdown) until it lands | same | same | 1A crouch, 19 jump, 18 falling cut |
+Knight's pick under 55 px (`0054F0`): alternates a low thrust with a random pick from 8: double cut ×4, triple cut ×2,
+hop attack ×2 (corrects "random table" above). 118–149 px lined up: 50% leap.
+Knight walk: 04:12 05:12 04:12 03:12 04:12 05:12 (72) and 01:12 02:12 01:12 00:12 01:12 02:12; run 06/07/08 ×6.
+
+### Shared poses for the same three kinds
+| | Tall soldier | Hulk | Knight |
+| --- | --- | --- | --- |
+| Stand | 00 | 00 | 01 |
+| Walk | 04–07 ×15 (×12, ×9 by variant) / 00–03 | 00 01 02 01 ×15 | see above |
+| Flinch | 16 17 16 / 18 19 18 (×5) | 0C 0D 0E (×5) | 01 11 01 / 12 13 12 (×5) |
+| Thrown / lying / getting up | 1A / 1B / 18 | 0F / 10 / 0C | 15 / 16 / 13 |
+
 ## Open
 - The thrower's weapon (actor `20`), the Overlord's orb (actor `21`), actor `75`: see `bosses.md`.
 - Which variant each stage loads is worked out in `bosses.md` for the boss waves only.
