@@ -10,6 +10,7 @@ import { tuning } from "../tuning.js";
 import { STAGES } from "../data/stages.js";
 import { beaten } from "./combat.js";
 import { createBeast } from "./mount.js";
+import { dropPickup } from "./magic.js";
 
 const ST = () => tuning.stage;
 const FLAG_OK = {
@@ -77,6 +78,7 @@ const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && 
 function spawn(w, r, addEnemy) {
   const C = w.camera, off = ST().spawnOffscreen;
   const x = r.x ?? (r.side === "left" ? C.x - off : C.x + C.width + off);
+  if (r.item) { const p = dropPickup(w, { x: r.x, z: r.z ?? 40, y: 0, facing: 1 }, r.item); p.vx = 0; return p; }
   let beast = null;
   if (r.beast) {
     beast = createBeast(w, { type: r.beast, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1 });
@@ -99,7 +101,7 @@ function robotsArrive(w) {
   }
 }
 
-const slotFree = (w, r) => r.boss || (r.beast && !r.kind) || regulars(w).length < ST().maxRegularEnemies;
+const slotFree = (w, r) => r.boss || r.item || (r.beast && !r.kind) || regulars(w).length < ST().maxRegularEnemies;
 
 // One frame of the stage, after everyone has moved.
 export function stepStage(w, addEnemy) {
