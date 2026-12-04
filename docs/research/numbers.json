@@ -1454,7 +1454,7 @@
   },
   "dashOvershoot": {
    "value": 88,
-   "unit": "px",
+   "unit": "px short of the hero where the charge leaps (not past it)",
    "source": "ROM 005592",
    "confidence": "confirmed"
   },
@@ -2361,6 +2361,912 @@
    "unit": "px, px/frame, frames",
    "source": "ROM 006132-006246, 0057FE, 00605E, 00AF8A",
    "confidence": "confirmed (target lock likely)"
+  },
+  "hitsByVariant": {
+   "value": {
+    "soldierA": {
+     "anim5": [
+      {
+       "total": 85,
+       "hits": [
+        [
+         38,
+         8,
+         2,
+         1
+        ],
+        [
+         62,
+         8,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 85,
+       "hits": [
+        [
+         38,
+         8,
+         2,
+         1
+        ],
+        [
+         62,
+         8,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 46,
+       "hits": [
+        [
+         21,
+         4,
+         2,
+         1
+        ],
+        [
+         33,
+         4,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 65,
+       "hits": [
+        [
+         30,
+         6,
+         2,
+         1
+        ],
+        [
+         48,
+         6,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 46,
+       "hits": [
+        [
+         21,
+         4,
+         2,
+         1
+        ],
+        [
+         33,
+         4,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 85,
+       "hits": [
+        [
+         38,
+         8,
+         2,
+         1
+        ],
+        [
+         62,
+         8,
+         2,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "soldierB": {
+     "anim5": [
+      {
+       "total": 69,
+       "hits": [
+        [
+         22,
+         8,
+         2,
+         1
+        ],
+        [
+         46,
+         8,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 69,
+       "hits": [
+        [
+         22,
+         8,
+         2,
+         1
+        ],
+        [
+         46,
+         8,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 38,
+       "hits": [
+        [
+         13,
+         4,
+         2,
+         1
+        ],
+        [
+         25,
+         4,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 54,
+       "hits": [
+        [
+         18,
+         6,
+         2,
+         1
+        ],
+        [
+         36,
+         6,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 38,
+       "hits": [
+        [
+         13,
+         4,
+         2,
+         1
+        ],
+        [
+         25,
+         4,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 54,
+       "hits": [
+        [
+         18,
+         6,
+         2,
+         1
+        ],
+        [
+         36,
+         6,
+         2,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "tallSoldier": {
+     "anim5": [
+      {
+       "total": 61,
+       "hits": [
+        [
+         21,
+         5,
+         2,
+         1
+        ],
+        [
+         44,
+         5,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 46,
+       "hits": [
+        [
+         14,
+         3,
+         2,
+         1
+        ],
+        [
+         32,
+         3,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 46,
+       "hits": [
+        [
+         14,
+         3,
+         2,
+         1
+        ],
+        [
+         32,
+         3,
+         2,
+         1
+        ]
+       ]
+      }
+     ],
+     "anim15": [
+      {
+       "total": 34,
+       "hits": [
+        [
+         12,
+         6,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 27,
+       "hits": [
+        [
+         10,
+         5,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 22,
+       "hits": [
+        [
+         8,
+         4,
+         8,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim16": [
+      {
+       "total": 52,
+       "hits": [
+        [
+         12,
+         6,
+         8,
+         4
+        ],
+        [
+         30,
+         6,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 42,
+       "hits": [
+        [
+         10,
+         5,
+         8,
+         4
+        ],
+        [
+         25,
+         5,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 34,
+       "hits": [
+        [
+         8,
+         4,
+         8,
+         4
+        ],
+        [
+         20,
+         4,
+         8,
+         4
+        ]
+       ]
+      }
+     ]
+    },
+    "giant": {
+     "anim5": [
+      {
+       "total": 28,
+       "hits": [
+        [
+         13,
+         5,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 20,
+       "hits": [
+        [
+         9,
+         3,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 28,
+       "hits": [
+        [
+         13,
+         5,
+         8,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim16": [
+      {
+       "total": 70,
+       "hits": [
+        [
+         0,
+         24,
+         8,
+         5
+        ]
+       ]
+      },
+      {
+       "total": 70,
+       "hits": [
+        [
+         0,
+         24,
+         8,
+         5
+        ]
+       ]
+      },
+      {
+       "total": 70,
+       "hits": [
+        [
+         0,
+         24,
+         8,
+         5
+        ]
+       ]
+      }
+     ]
+    },
+    "thrower": {
+     "anim5": [
+      {
+       "total": 67,
+       "hits": [
+        [
+         19,
+         6,
+         2,
+         4
+        ],
+        [
+         49,
+         6,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 85,
+       "hits": [
+        [
+         23,
+         8,
+         2,
+         4
+        ],
+        [
+         62,
+         8,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 85,
+       "hits": [
+        [
+         23,
+         8,
+         2,
+         4
+        ],
+        [
+         62,
+         8,
+         2,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim15": [
+      {
+       "total": 120,
+       "hits": [
+        [
+         108,
+         12,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 102,
+       "hits": [
+        [
+         92,
+         10,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 78,
+       "hits": [
+        [
+         70,
+         8,
+         2,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim16": [
+      {
+       "total": 32,
+       "hits": [
+        [
+         22,
+         10,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 40,
+       "hits": [
+        [
+         28,
+         12,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 40,
+       "hits": [
+        [
+         28,
+         12,
+         2,
+         4
+        ]
+       ]
+      }
+     ]
+    },
+    "hulk": {
+     "anim5": [
+      {
+       "total": 34,
+       "hits": [
+        [
+         19,
+         5,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 34,
+       "hits": [
+        [
+         19,
+         5,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 34,
+       "hits": [
+        [
+         19,
+         5,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 23,
+       "hits": [
+        [
+         13,
+         3,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 23,
+       "hits": [
+        [
+         13,
+         3,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 23,
+       "hits": [
+        [
+         13,
+         3,
+         8,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim15": [
+      {
+       "total": 34,
+       "hits": [
+        [
+         16,
+         6,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 34,
+       "hits": [
+        [
+         16,
+         6,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 34,
+       "hits": [
+        [
+         16,
+         6,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 26,
+       "hits": [
+        [
+         12,
+         4,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 26,
+       "hits": [
+        [
+         12,
+         4,
+         8,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 26,
+       "hits": [
+        [
+         12,
+         4,
+         8,
+         4
+        ]
+       ]
+      }
+     ]
+    },
+    "knight": {
+     "anim5": [
+      {
+       "total": 50,
+       "hits": [
+        [
+         9,
+         7,
+         4,
+         1
+        ],
+        [
+         26,
+         7,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 43,
+       "hits": [
+        [
+         8,
+         5,
+         4,
+         1
+        ],
+        [
+         23,
+         5,
+         2,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 34,
+       "hits": [
+        [
+         7,
+         3,
+         4,
+         1
+        ],
+        [
+         19,
+         3,
+         2,
+         1
+        ]
+       ]
+      }
+     ],
+     "anim15": [
+      {
+       "total": 26,
+       "hits": [
+        [
+         7,
+         12,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 26,
+       "hits": [
+        [
+         7,
+         12,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 26,
+       "hits": [
+        [
+         7,
+         12,
+         2,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim16": [
+      {
+       "total": 26,
+       "hits": [
+        [
+         7,
+         12,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 19,
+       "hits": [
+        [
+         5,
+         9,
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "total": 14,
+       "hits": [
+        [
+         3,
+         8,
+         2,
+         4
+        ]
+       ]
+      }
+     ],
+     "anim17": [
+      {
+       "total": 56,
+       "hits": [
+        [
+         8,
+         5,
+         4,
+         1
+        ],
+        [
+         23,
+         5,
+         2,
+         1
+        ],
+        [
+         41,
+         5,
+         4,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 46,
+       "hits": [
+        [
+         6,
+         4,
+         4,
+         1
+        ],
+        [
+         18,
+         4,
+         2,
+         1
+        ],
+        [
+         33,
+         4,
+         4,
+         1
+        ]
+       ]
+      },
+      {
+       "total": 37,
+       "hits": [
+        [
+         5,
+         3,
+         4,
+         1
+        ],
+        [
+         15,
+         3,
+         2,
+         1
+        ],
+        [
+         27,
+         3,
+         4,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "unit": "per kind, per move anim, per colour variant: total frames and hits [start, frames, power, type]",
+   "source": "ROM scripts 07EE64 with frame tables",
+   "confidence": "confirmed"
+  },
+  "charge": {
+   "value": {
+    "runSpeed": 5,
+    "leapAtShortOfHero": 88,
+    "leapUp": 3.75,
+    "keepsForward": true,
+    "hitDuringRun": false,
+    "hitDuringLeap": "close-hit pose until landing"
+   },
+   "unit": "px, px/frame",
+   "source": "ROM 005592-00566C",
+   "confidence": "confirmed"
   }
  },
  "stage": {
@@ -2537,6 +3443,47 @@
    "unit": "px/frame",
    "source": "ROM 006F22",
    "confidence": "confirmed"
+  },
+  "thief": {
+   "value": {
+    "bars": 100,
+    "cannotDie": true,
+    "runToPotHolders": 2.5,
+    "wander": {
+     "sideways": [
+      1.25,
+      1.5
+     ],
+     "depth": [
+      0.75,
+      1
+     ],
+     "frames": [
+      30,
+      80
+     ]
+    },
+    "dropPerKnockdown": 1,
+    "leaveSpeed": 2.5,
+    "campHop": {
+     "speeds": [
+      1.25,
+      1.5,
+      1.75,
+      2
+     ],
+     "up": 3,
+     "rest": [
+      14,
+      20,
+      26,
+      30
+     ]
+    }
+   },
+   "unit": "px/frame, frames",
+   "source": "ROM 006EB2-0071B4, 005FF4, 002104",
+   "confidence": "confirmed"
   }
  },
  "boss": {
@@ -2624,6 +3571,50 @@
    "unit": "",
    "source": "ROM hero select 00D1B4-00D2CC: a front hero equal to either player's pick ($FF07AA/$FF07AB) cannot be picked; 00D240 marks the picked hero in both carousels; 00D264 turns the other carousel off it. One select routine serves every mode (the picks are written only at 00D1DC/00D226/00D352)",
    "confidence": "confirmed (duel: likely, same routine)"
+  },
+  "duel": {
+   "value": {
+    "lives": 1,
+    "pots": 0,
+    "continues": 0,
+    "introFrames": 180,
+    "resultsFrames": 300,
+    "scoreAddsBarsLeftAfterRound15": true,
+    "twoPlayer": {
+     "rounds": 1,
+     "bars": 10,
+     "enemies": 0
+    }
+   },
+   "unit": "",
+   "source": "ROM 00A0A2-00A3F8",
+   "confidence": "confirmed"
+  },
+  "camera": {
+   "value": {
+    "scrollSpeed": 1,
+    "scrollWhenPastMiddle": 160,
+    "twoPlayerMaxGap": 224,
+    "forwardOnly": true,
+    "heroesKeptOnScreen": [
+     0,
+     320
+    ],
+    "ridenBeastKept": [
+     48,
+     272
+    ],
+    "threePlayers": "midpoint and spread of leftmost and rightmost (our extension)"
+   },
+   "unit": "px, px/frame",
+   "source": "ROM 00D8C6-00D942, 004BE0-004C46",
+   "confidence": "confirmed"
+  },
+  "attackersPerHero": {
+   "value": 2,
+   "unit": "one per side; extends to three heroes",
+   "source": "ROM 0092C0",
+   "confidence": "confirmed"
   }
  },
  "bossMoves": {
