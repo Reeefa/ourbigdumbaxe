@@ -99,7 +99,7 @@ test("knight under 55: every other attack is the low thrust; the rest come 4:2:2
   for (let i = 0; i < 400; i++) { e.x = 440; e.z = 40; picks.push(think(w, e)); }
   picks.forEach((p, i) => { if (i % 2 === 0) assert.equal(p, "lowThrust2"); else assert.notEqual(p, "lowThrust2"); });
   const others = picks.filter((p, i) => i % 2), n = (m) => others.filter((p) => p === m).length;
-  assert.ok(n("doubleCut") > 70 && n("tripleCut") > 25 && n("hop") > 25, JSON.stringify([n("doubleCut"), n("tripleCut"), n("hop")]));
+  assert.ok(n("doubleCut") > 70 && n("tripleCut") > 25 && n("hopAttack") > 25, JSON.stringify([n("doubleCut"), n("tripleCut"), n("hopAttack")]));
 });
 
 test("knight's hop attack: crouches 10 frames, hops straight up, the falling cut knocks down for 4", () => {
@@ -107,7 +107,7 @@ test("knight's hop attack: crouches 10 frames, hops straight up, the falling cut
   const e = foes(w)[0], h = heroesOf(w)[0];
   stepWorld(w, [{}]);
   const x = e.x, before = pts(h);
-  startMove(w, e, "hop");
+  startMove(w, e, "hopAttack");
   runFrames(w, E.knight.hopCrouch - 1, [{}]);
   assert.equal(e.y, 0);
   stepWorld(w, [{}]); stepWorld(w, [{}]);

@@ -47,7 +47,7 @@ export function scriptOf(e, name) {
 }
 
 export function startEnemyAttack(world, e, name) {
-  e.state = name === "dash" || name === "leap" || name === "hop" ? "dash" : "attack"; e.t = 0;
+  e.state = name === "dash" || name === "leap" || name === "hopAttack" ? "dash" : "attack"; e.t = 0;
   const S = scriptOf(e, name);
   e.move = { name, t: 0, hits: (S?.hits ?? [0]).map(() => []), thrown: false, leaping: false, victim: null };
   if (name === "dash" || name === "leap") {
@@ -59,7 +59,7 @@ export function startEnemyAttack(world, e, name) {
     const K = tuning.enemy.knight, h = world.actors.find((a) => a.id === e.targetId);
     e.move.phase = "run"; e.move.spot = (h?.x ?? e.x) + e.facing * K.leapRunsPast;
   }
-  if (name === "hop") { e.move.phase = "crouch"; }
+  if (name === "hopAttack") { e.move.phase = "crouch"; }
 }
 
 function stepEnemyAttack(world, e) {
@@ -114,7 +114,7 @@ function stepKnightJump(world, e) {
 
 function stepDash(world, e) {
   const E = tuning.enemy, C = E.charge, mv = e.move, H = tuning.hero;
-  if (mv.name === "leap" || mv.name === "hop") return stepKnightJump(world, e);
+  if (mv.name === "leap" || mv.name === "hopAttack") return stepKnightJump(world, e);
   const h = world.actors.find((a) => a.id === e.targetId);
   if (!mv.leaping) {
     e.x += e.facing * C.runSpeed;
