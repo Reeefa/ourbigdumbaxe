@@ -1,9 +1,7 @@
 # fight handover
-Status: research's confirmed numbers swapped in on branch fight (332888a); next is enemy patterns and movement.
-- Bodies are now [centre in front, centre up, half w, half h] (tuning.hero.body, enemy kinds .body); bodyBox turns with facing. overlaps() is strict on all three axes; hitDepth 8, grabHitDepth 12.
-- hittable(): flinching hero hittable again after 10 frames, enemy after its 15-frame flinch; guard (20 frames) after a hero gets up. Lying/flying/getting up never hittable: no down-stab.
-- Timers by side: tuning.score (heroes: lie 30, get up 20) and tuning.enemy (flinch 15, flight 3.5/4, small fighter 1, lie 60, get up 20). A beaten hero lies 30 then dies; a beaten enemy dies on landing.
-- Thrown enemies use tuning.move.thrown (4/3, lie 30, knock down others for 8); throwFlight is for heroes thrown by enemies.
-- Back attacks run tuning.move.back[role] straight from research's numbers.json shape.
-- Not done: enemy edge guard (40 frames if it got up at the screen edge) and the actor-12 10-frame get-up; need the screen/stage first.
-- Next, item 2: research's enemies.md "Movement rules in full" + numbers.json enemy.attackersPerHero/spacing/walkSpeeds/movement; soldiers and thrower first, seeded from world.rng.
+Status: all NEXT items done on branch fight (0b9c95a): down-stab, enemy minds, stage 1, magic, beasts; waiting for a new NEXT list.
+- Files: game/sim/ai.js (planner: two attackers per hero, sides, wait crowd; think() per enemy), enemy.js (scripts by variant via tuning.enemy.hitsByVariant + moveAnims + moveBoxes, charge, rush, thrower's shot, giant grab, locals' cheer/leave, keepOnScreen), stage.js + game/data/stages.js (camera, spawns with slots and flags, locks and waves, robots' arrival, beasts in records), magic.js (button, spell timeline, pickups, thrower's pots), mount.js (beasts, riding, knock-offs, enemy claims).
+- World: createWorld({ heroes, stageId, difficulty, life }); while world.spell runs everything else is frozen.
+- Tests: tests/stage.test.js has a bot (exported) that plays stage 1 through with 1 and 3 heroes, on easy and hard.
+- Still guesses (asked research): magic effectsWait 60, beast attack hit frames, scrollFrom/keepBehindOnScreen/spawnOffscreen, holdOffset, giantHoldOffset, shot height/box/range, pickupBody.
+- Not built yet: tall soldier, hulk, knight, overlord minds (pickAttack returns null for them); thieves and camps; enemy edge guard (40 frames); duel; two-player camera rules from research 9ea2ead; kind 6 is a thief per research (tuning key still smallFighter).
