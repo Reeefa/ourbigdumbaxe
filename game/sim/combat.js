@@ -42,7 +42,7 @@ export function overlaps(box, body, depth = tuning.move.hitDepth) {
 }
 
 // States in which an actor can be hit by an ordinary move.
-const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "hurt"]);
+const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "hurt"]);
 export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state) && !(a.invincible > 0);
 export const lying = (a) => !a.gone && a.state === "down";
 
@@ -53,6 +53,11 @@ export function applyHit(world, attacker, target, { power, type }, dir = attacke
   damage(target.health, power);
   target.facing = -dir;
   target.lastHitBy = attacker.id;
+  if (target.state === "down") {
+    // Stabbed while lying: it stays down (no new lie timer) unless that was the last of its health.
+    if (beaten(target)) react(target, "dead");
+    return target;
+  }
   if (type === HIT.grab) {
     react(target, "held");
     target.heldBy = attacker.id;
