@@ -61,6 +61,7 @@ Hero frames by move (`ANIM` in `heroes.js`; the pose that can hit is `hit`):
 | jump attack | `jatk0` wind-up, `jatk1` hit (held to landing) |
 | dash attack | `dash0` (hop) |
 | dash-jump thrust, down-stab | `thrust0` (weapon down) |
+| down-stab (owner, 2026-12-03) | `stab0` raise point down, `stab1` stab into the ground ahead (hit), then `stand0` |
 | back attack | `back0` behind, `back1` in front; amazon front then behind, fighter front, behind, front, `jatk1`; dwarf behind then front |
 | magic | `cast0` raise (held), `cast1` release |
 | hurt | `hurt0` |
@@ -107,7 +108,8 @@ writes them into `game/art/enemies.js` with the ape and rat. Same frame, ground 
 | **Locals** (15) | soldier A (heavy builds) or B | The people where the portal opens, from the owner's two sheets (adults only). Everyday clothes; most fight with fists, one with a broom, one with a frying pan. Kept as plain, even-handed people: no exaggerated features. |
 
 | **Giant** | giant | The owner's design (2026-12-03): huge heavy wrestler, short white hair, grey goatee, black trunks with hanging straps, dark wraps on the upper arms and forearms. Bigger frame (below). |
-| **Boss** | overlord | The owner's brief (2026-12-03): the rat crossed with the giant. Huge sandy rat on the giant's frame, torn ear, glowing red eye, steel jaw bolt, pink tail, the giant's trunks and arm wraps, a plum waistcoat with gold buttons and a watch chain over a furry belly, a cigar, a black bowler hat. |
+| **Boss** | overlord | Walking cane (black, gold knob) for the long sweep, like the original's boss; lobs `PROPS.orb`, a spore pod that becomes a spore knight. |
+| **Boss (look)** | overlord | The owner's brief (2026-12-03): the rat crossed with the giant. Huge sandy rat on the giant's frame, torn ear, glowing red eye, steel jaw bolt, pink tail, the giant's trunks and arm wraps, a plum waistcoat with gold buttons and a watch chain over a furry belly, a cigar, a black bowler hat. |
 
 **Big frame**: the giant and the boss are 128×112 with the ground point (64, 108) (`size` and `foot` in their
 `enemies.js` entries; `drawEnemy` reads them). Both are about 90 px tall. Extra moves: `grab` (`grab0` reach,
@@ -127,6 +129,47 @@ Moves only some enemies have (`MORE_ANIM`; an enemy lists its own in `more`):
 The pan in flight is `PROPS.pan`: 4 spinning frames, 16×16, centre 8,8.
 Every alien and local also has every shared enemy pose (stand to ride). Previews: `docs/art/enemies-<id>.png`,
 `enemies-cast.png`, `enemies-locals.gif` (fists, knocked down, dazed, up, cheer).
+
+## The beasts (our own: worn-out coin-op kiddie rides)
+Drawn by `tools/art/beasts.mjs` into `game/art/beasts.js`. Frames 128×96, feet on (64, 92), facing right.
+
+![Beasts with riders](art/beasts-ridden.png)
+
+| Beast | Kind (research) | Look | Attack frames |
+| --- | --- | --- | --- |
+| **Ostrich** | tail | Plum body, pink neck and legs, white tail plume, orange beak, red saddle | `atk0` plume up, `atk1` plume whipped behind (hit), `atk2` |
+| **Dragon** | breath | Green, yellow belly, red spines, little wings, blue saddle | `atk0` rears back, `atk1` jaw open (hit, flame from `mouth`), `atk2` |
+| **Croc** | sweep | Long green croc on four legs, cream belly, orange saddle | `atk0` tail coiled, `atk1` tail swept low behind (hit), `atk2` |
+
+All have `stand0-1`, `walk0-3`, `hurt0` (rider knocked off), `jump0` (air). Each frame has `saddle`; draw the rider's
+`ride0` so its `RIDER_SEAT` lands there. The flame is `FLAMES` (76, 92, 108 px long). Every beast shows a coin plate.
+Sheets: `docs/art/beasts-<id>.png`.
+
+## Magic, pickups and thieves
+Drawn by `tools/art/items.mjs` into `game/art/magic.js` and `game/art/items.js`.
+
+![Magic](art/magic.png)
+
+| Hero | Levels | Scene |
+| --- | --- | --- |
+| Joe (amazon) | 1–6 | Fire pillars under every enemy, more and taller with the level |
+| | 7 | A fire bird sweeps the screen |
+| | 8 | A sun falls and bursts across the screen |
+| Mike (fighter) | 1–2 | Sparks on every enemy |
+| | 3–4 | A cloud rolls in, a bolt hits every enemy |
+| | 5 | Thunderstorm: bolts twice |
+| Cretched (dwarf) | 1–4 | Quake: stone spikes under every enemy, falling rocks, dust |
+
+![Items](art/items.png)
+
+Pickups: a clay **pot** with blue magic (2 shimmer frames), **meat**, **bread**. Thieves are **meerkats** carrying
+a sack (blue = pots, green = food): `run0-3`, `sleep0-1`, kicked `fly0` + `lie0`. 48×40 frames, feet on (24, 37).
+
+## Share picture and icons
+`tools/art/share.py` makes `game/og-image.jpg` (1200×630: the heroes on stage 1 under the title), `game/apple-touch-icon.png`
+(180) and `game/favicon.ico` (16, 32, 48) from Cretched's helmet and face.
+
+![Share picture](art/share-preview.png)
 
 ## Borrowed
 Checked `Games\_library\ART-INDEX.md` (2026-12-02). Nothing fits: the 16×16 pixel enemies are

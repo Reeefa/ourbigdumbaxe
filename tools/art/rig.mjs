@@ -46,8 +46,8 @@ export const EXTRA = {
   // giant and boss: reach out and grab, hold the hero up (then throw0-1 to throw), cast magic
   grab0: { lean: 14, ...LUNGE, arm: { sw: 82, bend: 6 }, w: 0, farArm: { sw: 70, bend: 10 }, farFree: true, empty: true },
   grab1: { lean: -6, ...BRACE, arm: { sw: 168, bend: 20 }, w: 0, farArm: { sw: 160, bend: 24 }, farFree: true, empty: true },
-  cast0: { lean: -10, ...BRACE, arm: { sw: 172, bend: -10 }, w: 0, farArm: { sw: 165, bend: -10 }, farFree: true, empty: true },
-  cast1: { lean: 10, ...LUNGE, arm: { sw: 96, bend: 0 }, w: 0, farArm: { sw: 84, bend: 0 }, farFree: true, empty: true },
+  cast0: { lean: -10, ...BRACE, arm: { sw: 172, bend: -10 }, w: 0, farArm: { sw: 165, bend: -10 }, farFree: true },
+  cast1: { lean: 10, ...LUNGE, arm: { sw: 96, bend: 0 }, w: 80, farArm: { sw: 84, bend: 0 }, farFree: true },
   // thrower: wind back with the pan, then let it fly
   throw0: { lean: -10, ...BRACE, arm: { sw: -120, bend: 40 }, w: -100, farArm: { sw: 60, bend: 20 }, farFree: true },
   throw1: { lean: 14, ...LUNGE, arm: { sw: 100, bend: 0 }, w: 90, farArm: { sw: -40, bend: 20 }, empty: true },
