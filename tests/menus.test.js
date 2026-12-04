@@ -6,14 +6,14 @@ import { HEROES, magicPots } from "../game/screens/roster.js";
 import tuning from "../game/tuning.js";
 
 test("options start at the original's defaults (from tuning)", () => {
-  assert.deepEqual(defaultOptions(), { difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" });
+  assert.deepEqual(defaultOptions(), { difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto", sound: 7, music: 6 });
   assert.equal(OPTIONS.find((o) => o.key === "bars").values.join(), tuning.score.lifeOption.choices.join());
 });
 
 test("a broken or old save falls back option by option", () => {
   assert.deepEqual(cleanOptions(null), defaultOptions());
   assert.deepEqual(cleanOptions({ difficulty: "hard", bars: 9, magic: "nope", layout: 4, extra: 1 }),
-    { difficulty: "hard", bars: 3, magic: "choose", layout: 4, touch: "auto" });
+    { difficulty: "hard", bars: 3, magic: "choose", layout: 4, touch: "auto", sound: 7, music: 6 });
 });
 
 test("options step both ways and wrap", () => {
@@ -74,4 +74,17 @@ test("three players: offered only with a gamepad; everyone has a different hero"
   const ids = HEROES.map((h) => h.id);
   assert.equal(stepHeroCursor(0, 1, taken, ids), 2);
   assert.equal(stepHeroCursor(2, 1, taken, ids), 2); // nowhere else to go
+});
+
+test("volumes go 0-10, stop at the ends, and set sound.js's levels", async () => {
+  const { volumes, applyVolumes } = await import("../game/sound.js");
+  let o = { ...defaultOptions(), sound: 10, music: 0 };
+  assert.equal(stepOption(o, "sound", 1).sound, 10);
+  assert.equal(stepOption(o, "music", -1).music, 0);
+  assert.equal(stepOption(o, "sound", -1).sound, 9);
+  assert.equal(optionText("sound", 0), "Off");
+  assert.equal(optionText("music", 6), "60%");
+  applyVolumes({ sound: 5, music: 3 });
+  assert.deepEqual(volumes(), { sound: 0.5, music: 0.3 });
+  assert.equal(cleanOptions({ sound: 11 }).sound, 7); // out of range: default
 });

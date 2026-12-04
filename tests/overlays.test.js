@@ -55,3 +55,15 @@ test("every sound id in the sound list has a stand-in", () => {
   for (const id of ids) if (id !== "robotsong" && id !== "portal") assert.ok(STANDINS[id], `no stand-in for ${id}`);
   assert.equal(FILES.size, 0); // no real files until the owner's library is copied in
 });
+
+test("duel ladder: 15 rungs with research's enemy bars; done, next and the rest", async () => {
+  const { ladderView, duelResultText } = await import("../game/screens/overlays.js");
+  const v = ladderView(4, 6);
+  assert.equal(v.rungs.length, 15);
+  assert.deepEqual(v.rungs.map((r) => r.bars), [2, 2, 4, 2, 3, 2, 4, 7, 5, 5, 3, 5, 7, 5, 8]);
+  assert.deepEqual(v.rungs.slice(0, 5).map((r) => [r.done, r.next]), [[true, false], [true, false], [true, false], [false, true], [false, false]]);
+  assert.equal(v.heroBars, 6);
+  assert.deepEqual(duelResultText({ versus: true, winner: "Joe" }), { top: "Joe wins", sub: "" });
+  assert.deepEqual(duelResultText({ won: true, bars: 4 }), { top: "Duel won", sub: "All 15 rounds, 4 bars left" });
+  assert.deepEqual(duelResultText({ round: 9 }), { top: "Duel over", sub: "You reached round 9 of 15" });
+});

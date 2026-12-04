@@ -3,8 +3,8 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-03 late: on the page (`game/play.js`): menus -> stage 1 (portal, title card, go arrow, HUD, sounds from `game/sfx.js`) -> stage-clear tally -> camp with thieves (fight's `startCamp`) -> score screen. Continues let the others play on (ui's `continueQueue`). No stage 2 yet: the camp ends the run until fight's `nextStage`. 257 tests; screens clean incl. play-camp.
-Stand-ins in play.js: the camp's night scene (art has the camp picture on its list), the spell scene (dim + one effect per enemy).
+2026-12-03 late: on the page (`game/play.js`): menus -> stage 1 (portal, title card, go arrow, HUD, sounds from `game/sfx.js`) -> stage-clear tally -> camp with thieves (art's camp picture, ui's hints) -> morning card -> score screen. Continues let the others play on (ui's `continueQueue`). No stage 2 yet: the camp ends the run until fight's `nextStage`. 257 tests; screens clean incl. play-camp.
+Stand-ins in play.js: the spell scene (dim + one effect per enemy). Fight's tall soldier, hulk and knight fight (not placed in a stage yet). ui's duel screens wait for fight's duel.
 
 ## Heroes (owner, 2026-12-02)
 Mike = fighter (balanced), Joe = amazon role (strong magic), Cretched = dwarf (strong attacks). Looks in `docs/ART.md`. Two players can't pick the same hero (research).

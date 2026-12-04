@@ -14,9 +14,12 @@ import tuning from "../tuning.js";
 import { LAYOUTS, maxPlayers } from "../input.js";
 import { NAME } from "../data/name.js";
 import { HEROES, heroById, magicPots } from "./roster.js";
-import { play, unlock } from "../sound.js";
+import { play, unlock, applyVolumes } from "../sound.js";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+const VOLUMES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const volumeText = (v) => (v === 0 ? "Off" : `${v * 10}%`);
 
 export const OPTIONS = [
   { key: "difficulty", label: "Difficulty", values: tuning.score.difficulty.levels, default: tuning.score.difficulty.default, text: cap },
@@ -27,6 +30,9 @@ export const OPTIONS = [
     text: (v) => cap(LAYOUTS[v].join(", ")) },
   { key: "touch", label: "Touch buttons", values: ["auto", "on", "off"], default: "auto",
     text: (v) => ({ auto: "When you touch the screen", on: "Always", off: "Never" })[v] },
+  // Volumes 0-10; they stop at the ends rather than wrapping round.
+  { key: "sound", label: "Sound volume", values: VOLUMES, default: 7, text: volumeText, clamp: true },
+  { key: "music", label: "Music volume", values: VOLUMES, default: 6, text: volumeText, clamp: true },
 ];
 
 export const defaultOptions = () => Object.fromEntries(OPTIONS.map((o) => [o.key, o.default]));
@@ -40,7 +46,8 @@ export function cleanOptions(saved) {
 
 export function stepOption(options, key, dir) {
   const o = OPTIONS.find((x) => x.key === key), i = o.values.indexOf(options[key]);
-  return { ...options, [key]: o.values[(i + dir + o.values.length) % o.values.length] };
+  const j = o.clamp ? Math.max(0, Math.min(o.values.length - 1, i + dir)) : (i + dir + o.values.length) % o.values.length;
+  return { ...options, [key]: o.values[j] };
 }
 
 export const optionText = (key, value) => OPTIONS.find((o) => o.key === key).text(value);
@@ -105,6 +112,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
   document.body.classList.add("in-menus"); // menus are tapped directly: no touch buttons over them
 
   let options = cleanOptions(prefs?.get("options"));
+  applyVolumes(options);
   input?.setLayout(options.layout);
   input?.showTouch(options.touch === "auto" ? null : options.touch === "on");
 
@@ -253,6 +261,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
       options = stepOption(options, d.key, +d.dir); save();
       if (d.key === "layout") input?.setLayout(options.layout);
       if (d.key === "touch") input?.showTouch(options.touch === "auto" ? null : options.touch === "on");
+      if (d.key === "sound" || d.key === "music") applyVolumes(options);
       const keep = OPTIONS.findIndex((o) => o.key === focusKey);
       render(); state.focus = keep; highlight();
     }

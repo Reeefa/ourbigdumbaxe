@@ -16,11 +16,13 @@ import { EFFECTS, SPELLS } from "./art/magic.js";
 import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openGameOver, continueQueue } from "./screens/overlays.js";
-import { drawGo, drawTitleCard, drawStageClear } from "./screens/scenes.js";
+import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd } from "./screens/scenes.js";
+import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
 import { startCamp } from "./sim/thief.js";
+import { FIRE, FLAME } from "./art/camp.js";
 import { playEvents } from "./sfx.js";
-import { play as sound, unlock } from "./sound.js";
+import { play as sound, unlock, applyVolumes } from "./sound.js";
 
 const W = tuning.stage.screenWidth, H = 224, STEP = 1000 / 60;
 
@@ -75,7 +77,7 @@ function heroFrame(h) {
     case "thrown": return h.y > 0 ? "thrown0" : "lie0";
     case "getup": return pick(A.getUp, h.t, h.role, false);
     case "held": return "held0";
-    case "sleep": return "lie0";
+    case "sleep": return pick(A.sleep, h.t, h.role, true);
     case "mount": return "mount0";
     case "rideAttack": return "ride1";
     default: return h.riding ? "ride0" : pick(A.stand, h.t, h.role, true);
@@ -156,6 +158,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   const stageId = 1, S = STAGES[stageId];
   const bg = S.art.map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
+  const campBg = new Image(); campBg.src = "art/stages/camp.png";
   const heroIds = settings.heroes.map((h) => h.id);
   const w = createWorld({
     heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
@@ -168,7 +171,8 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   const hud = openHud({ settings });
   let raf = 0, last = 0, acc = 0, paused = false, overlay = null, over = false;
-  let titleT = 0, clearT = null, prevSnap = null;
+  let titleT = 0, clearT = null, campT = null, prevSnap = null;
+  applyVolumes(cleanOptions({ ...(prefs?.get?.("options") ?? {}), ...settings }));
   const names = settings.heroes.map((h) => heroById(h.id).name);
   // A player out of lives gets a countdown; the others play on (ui's queue). One poll a frame, shared.
   const continues = continueQueue({ players: settings.players, onYes: (h) => continueHero(w, h), onNo: (h) => { h.continues = 0; } });
@@ -192,11 +196,11 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     if (polled.some((p, i) => p.pressed?.start && !continues.seat(i))) return pause();
     continues.step(polled);
     const heroes = heroesOf(w);
-    if (clearT !== null) return; // the stage-clear tally is showing; draw() moves on when it's done
+    if (clearT !== null || campT !== null) return; // a tally or the camp's end card is showing; draw() moves on
     if (!continues.holds(heroes)) stepWorld(w, toInputs(continues.mask(polled)));
     prevSnap = playEvents(w, prevSnap);
     if (heroes.every(finished)) return gameOver();
-    if (w.camp?.done) return gameOver(); // until fight's next stage: the camp ends the run
+    if (w.camp?.done) { campT = 0; continues.close(); return; } // morning card, then on
     if (w.stageDone) { clearT = 0; continues.close(); return; }
     heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0) continues.ask(h, i); });
   }
@@ -240,21 +244,33 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       else if (a.kind === "beast") drawBeast(a, sx, sy);
       else if (a.kind === "shot") drawPan(a, sx, sy);
       else if (a.kind === "pickup") drawItem(a, sx, sy);
+      if (a.kind === "hero" && a.state === "sleep") drawZs(sx - a.facing * 20, sy - 26, a.t ?? w.frame);
     }
     if (w.spell) drawSpell();
     if (w.go > 0) drawGo(g, w, w.frame);
     if (titleT !== null && drawTitleCard(g, w, titleT++)) titleT = null;
+    if (w.camp && campT === null) drawCampHints(g, w, { top: S.street.top });
+    // Until fight's next stage is in, the run ends after the camp's morning card.
+    if (campT !== null && drawCampEnd(g, w, campT++, { names }) && !over && !paused) { campT = null; gameOver(); }
     if (clearT !== null && drawStageClear(g, w, clearT++, { names }) && !over && !paused) afterClear();
   }
 
-  // The camp between stages: a stand-in night scene until art's camp picture is in.
+  // The camp between stages (art): the night picture, then the flames on the fire.
   function drawCamp() {
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#0d1230"); sky.addColorStop(0.55, "#2a2440"); sky.addColorStop(0.56, "#4a3424"); sky.addColorStop(1, "#2e2016");
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const fx = 160, fy = S.street.top + 48, flick = (w.frame >> 3) % 2;
-    g.fillStyle = "#f07828"; g.beginPath(); g.moveTo(fx - 8, fy); g.lineTo(fx, fy - 18 - flick * 3); g.lineTo(fx + 8, fy); g.fill();
-    g.fillStyle = "#f8c040"; g.beginPath(); g.moveTo(fx - 4, fy); g.lineTo(fx, fy - 10 - flick * 2); g.lineTo(fx + 4, fy); g.fill();
+    if (campBg.complete && campBg.naturalWidth) g.drawImage(campBg, 0, 0);
+    const n = Math.floor((w.frame ?? 0) / FLAME.each) % FLAME.frames.length, fr = FLAME.frames[n];
+    g.drawImage(paint(`flame/camp/${n}`, FLAME.palette, fr.rows, FLAME.size, fr), FIRE.x - FLAME.foot.x, S.street.top + FIRE.z + 1 - FLAME.foot.y);
+  }
+
+  // Little z's rising off a sleeping hero.
+  function drawZs(x, y, t) {
+    g.fillStyle = "#e8e8f8";
+    for (let i = 0; i < 2; i++) {
+      const k = ((t + i * 45) % 90) / 90, zx = Math.round(x + k * 6 + i * 3), zy = Math.round(y - k * 14), s = 2 + i;
+      g.globalAlpha = 1 - k;
+      g.fillRect(zx, zy, s + 1, 1); g.fillRect(zx + s - 1, zy + 1, 1, 1); g.fillRect(zx + 1, zy + s - 1, 1, 1); g.fillRect(zx, zy + s, s + 1, 1);
+    }
+    g.globalAlpha = 1;
   }
 
   function drawThief(a, sx, sy) {

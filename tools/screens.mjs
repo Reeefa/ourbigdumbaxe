@@ -76,7 +76,8 @@ const overlay = (code, players = 1) => async (page) => {
     const settings = { players, heroes: roles.map((role, i) => ({ id: ids[i], role })), bars: 3 };
     openHud({ settings }).update(hudView(createWorld({ heroes: roles.map((role) => ({ role })) }), settings));
     const input = createInput({ players });
-    await new Function("openPause", "openContinue", "openGameOver", "createWorld", "input", code)(o.openPause, o.openContinue, o.openGameOver, createWorld, input);
+    const run = new (Object.getPrototypeOf(async () => {}).constructor)("openPause", "openContinue", "openGameOver", "createWorld", "input", code);
+    await run(o.openPause, o.openContinue, o.openGameOver, createWorld, input);
   }, { code, players });
   await page.waitForSelector(".menus.overlay");
 };
@@ -107,9 +108,9 @@ const playing = (players, frames) => async (page) => {
 };
 
 // A canvas moment (game/screens/scenes.js) drawn over stage 1's first picture on a play-size canvas.
-// `code` runs in the page with g, w (a stage-1 world), drawGo, drawTitleCard, drawStageClear, heroesOf.
-const canvasScene = (code, players = 1) => async (page) => {
-  await page.evaluate(async ({ code, players }) => {
+// `code` runs (async) in the page with g, w (a stage-1 world), heroesOf and everything scenes.js exports.
+const canvasScene = (code, players = 1, second = "amazon") => async (page) => {
+  await page.evaluate(async ({ code, players, second }) => {
     const sc = await import("./screens/scenes.js");
     const { createWorld, heroesOf } = await import("./sim/world.js");
     globalThis.__axe?.menus?.close?.();
@@ -120,10 +121,11 @@ const canvasScene = (code, players = 1) => async (page) => {
     const img = new Image(); img.src = "art/stages/stage1-1.png";
     await new Promise((r) => { img.onload = img.onerror = r; });
     if (img.naturalWidth) g.drawImage(img, -200, 0);
-    const roles = ["fighter", "amazon", "dwarf"].slice(0, players);
+    const roles = ["fighter", second, second === "amazon" ? "dwarf" : "amazon"].slice(0, players);
     const w = createWorld({ heroes: roles.map((role) => ({ role })), stageId: 1 });
-    new Function("g", "w", "drawGo", "drawTitleCard", "drawStageClear", "heroesOf", code)(g, w, sc.drawGo, sc.drawTitleCard, sc.drawStageClear, heroesOf);
-  }, { code, players });
+    const run = new (Object.getPrototypeOf(async () => {}).constructor)("g", "w", "heroesOf", ...Object.keys(sc), code);
+    await run(g, w, heroesOf, ...Object.values(sc));
+  }, { code, players, second });
   await page.waitForSelector(".play-screen canvas");
 };
 
@@ -267,6 +269,40 @@ export const SCENES = [
     about: "stage clear, three players, tally finished (canvas)",
     run: canvasScene(`heroesOf(w).forEach((h, i) => { h.score = [96, 1204, 310][i]; });
       drawStageClear(g, w, 400, { names: ["Mike", "Joe", "Cretched"] });`, 3),
+  },
+  {
+    name: "scene-camp",
+    about: "camp: Mike awake, Cretched asleep with 'press a button', thieves hint (canvas)",
+    run: canvasScene(`const { startCamp } = await import("./sim/thief.js");
+      w.stageDone = true; startCamp(w); w.camp.t = 10; heroesOf(w)[0].state = "stand";
+      w.actors.push({ id: "t1", type: "thief", kind: "enemy", gone: false });
+      g.fillStyle = "#1a1830"; g.fillRect(0, 0, 320, 224);
+      drawCampHints(g, w);`, 2, "dwarf"),
+  },
+  { name: "scene-morning", about: "the morning card after the camp, two players (canvas)", run: canvasScene(`heroesOf(w)[0].pots = 3; heroesOf(w)[1].pots = 2; w.camp = { after: 1, done: true }; drawCampEnd(g, w, 200, { names: ["Mike", "Cretched"] });`, 2, "dwarf") },
+  { name: "scene-round", about: "duel: round 3's card (canvas)", run: canvasScene(`drawRoundStart(g, w, 60, { round: 3 });`) },
+  { name: "scene-fight", about: "duel: 'Fight' at the end of the round card (canvas)", run: canvasScene(`drawRoundStart(g, w, 160, { round: 3 });`) },
+  { name: "scene-roundwon", about: "duel: round won, 6 bars carry on (canvas)", run: canvasScene(`heroesOf(w)[0].health.bars = 6; drawRoundWon(g, w, 60, { round: 3 });`) },
+  {
+    name: "duel-ladder",
+    about: "duel ladder before round 4, Joe with 6 bars",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "amazon" }] }); w.actors[0].health.bars = 6;
+      const { openDuelLadder } = await import("./screens/overlays.js");
+      openDuelLadder({ input, round: 4, hero: w.actors[0], heroId: "joe" });`, 1),
+  },
+  {
+    name: "duel-versus",
+    about: "two-player duel result: player 2 wins",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }] });
+      const { openDuelResult } = await import("./screens/overlays.js");
+      openDuelResult({ input, versus: true, heroes: w.actors, settings: { heroes: [{ id: "mike" }, { id: "cretched" }] }, winnerSlot: 2 });`, 2),
+  },
+  {
+    name: "duel-over",
+    about: "one-player duel over at round 9",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "amazon" }] }); w.actors[0].score = 140;
+      const { openDuelResult } = await import("./screens/overlays.js");
+      openDuelResult({ input, heroes: w.actors, settings: { heroes: [{ id: "joe" }] }, round: 9 });`, 1),
   },
   {
     name: "touch",
