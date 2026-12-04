@@ -304,6 +304,11 @@ export const SCENES = [
       const { openDuelResult } = await import("./screens/overlays.js");
       openDuelResult({ input, heroes: w.actors, settings: { heroes: [{ id: "joe" }] }, round: 9 });`, 1),
   },
+  { name: "end-glow", about: "ending: the heroes glow and rise over the stage (canvas)", run: canvasScene(`const a = endingAt(0); drawEnding(g, w, 180 + 120 + 60, { bossAt: { x: 200, y: 180 } });`, 2) },
+  { name: "end-text", about: "ending: the first text page (canvas)", run: canvasScene(`drawEnding(g, w, 561 + 120);`) },
+  { name: "end-party", about: "ending: the town's party (canvas)", run: canvasScene(`const p = endingParts(); let t = 0; for (const [n, l] of p) { if (n === "party") break; t += l; } drawEnding(g, w, t + 200);`) },
+  { name: "end-credits", about: "ending: the first credits page (canvas)", run: canvasScene(`const p = endingParts(); let t = 0; for (const [n, l] of p) { if (n === "credits0") break; t += l; } drawEnding(g, w, t + 200);`) },
+  { name: "easy-end", about: "easy's early end after stage 5 (canvas)", run: canvasScene(`drawEasyEnd(g, w, 120);`) },
   {
     name: "touch",
     about: "the touch buttons over the game, holding right and attack",

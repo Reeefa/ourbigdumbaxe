@@ -192,11 +192,12 @@ export function openContinue({ root = document.body, input, slot = 1, players = 
 }
 
 // Game over, then each player's points, deaths, strength and grade. Attack or the button goes on.
-export function openGameOver({ root = document.body, input, heroes = [], settings = {}, onDone } = {}) {
+// `title` is "Game over" unless the run was won ("The end" after the ending, or the easy end).
+export function openGameOver({ root = document.body, input, heroes = [], settings = {}, title = "Game over", onDone } = {}) {
   const lines = scoreLines(heroes, settings);
   const html = () => `
       <div class="menu-screen">
-        <h2 class="game-over">Game over</h2>
+        <h2 class="game-over">${title}</h2>
         <div class="scores">
           ${lines.map((l) => `
           <div class="score-card p${l.slot}" style="--hero:${l.colour}">

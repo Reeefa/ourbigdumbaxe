@@ -139,3 +139,36 @@ test("duel round cards: the intro is the original's 180 frames", async () => {
   assert.equal(roundStartDone(180), true);
   assert.equal(roundWonDone(tuning.ui.scenes.roundWon), true);
 });
+
+test("ending: research's lengths in order, skippable only after the world scene", async () => {
+  const { endingParts, endingAt, endingSkip, endingLength, easyEndText, easyEndDone } = await import("../game/screens/scenes.js");
+  const E = tuning.ui.scenes.ending;
+  const parts = endingParts();
+  assert.deepEqual(parts.slice(0, 5), [["burst", 180], ["glow", 120], ["rise", 180], ["hush", 60], ["fade", E.fade]]);
+  assert.equal(parts.slice(0, 4).reduce((n, [, l]) => n + l, 0), 540); // 9 s before the screen darkens (research test 13)
+  const text = parts.filter(([p]) => p.startsWith("text")).reduce((n, [, l]) => n + l, 0);
+  assert.ok(Math.abs(text - 800) <= 2); // the text holds about 800 frames
+  assert.equal(endingAt(0).part, "burst");
+  assert.equal(endingSkip(100), 100); // can't skip the scene
+  const t0 = endingAt(600);
+  assert.equal(endingSkip(600), t0.start + t0.len);
+  assert.equal(endingAt(endingLength()).done, true);
+  assert.equal(easyEndText().lines.join(" ").includes("normal or hard"), true);
+  assert.equal(easyEndDone(tuning.ui.scenes.easyEnd), true);
+});
+
+test("stand-in music: every mood's lines are whole bars of real notes", async () => {
+  const { MUSIC, steps, noteHz, playMusic, musicPlaying } = await import("../game/sound.js");
+  for (const [id, m] of Object.entries(MUSIC)) {
+    const b = steps(m.bass), n = steps(m.melody);
+    assert.equal(b.length % 8, 0, `${id} bass`);
+    assert.equal(n.length, b.length, `${id} melody`);
+    assert.equal(m.drums.length, 8, `${id} drums`);
+    for (const t of [...b, ...n]) noteHz(t); // throws on a bad note
+  }
+  assert.ok(Math.abs(noteHz("A4") - 440) < 1e-9);
+  assert.equal(noteHz("."), null);
+  for (const id of ["title", "stage", "robots", "boss", "camp", "duel", "ending", "continue", "clear", "gameover"]) assert.ok(MUSIC[id]);
+  playMusic("stage"); // no sound started yet: does nothing, no error
+  assert.equal(musicPlaying(), null);
+});

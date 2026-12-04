@@ -9,12 +9,16 @@
 //   const done = drawCampEnd(g, w, t, { names })  // once w.camp.done; true when the morning card is over
 //   const done = drawRoundStart(g, w, t, { round }) // duel: before each round (research: 180 frames)
 //   const done = drawRoundWon(g, w, t, { round })   // duel: every enemy of the round beaten
+//   const done = drawEnding(g, w, t, { bossAt })     // after the overlord falls; then the score screen
+//   const done = drawEasyEnd(g, w, t)                // easy: after stage 5 instead of stage 6
 //
 // The top half is plain logic (tests use it); the draw functions only paint.
 
 import tuning from "../tuning.js";
 import { STAGES } from "../data/stages.js";
 import { heroesOf } from "../sim/world.js";
+import { ENDING_PAGES, EPILOGUE, CREDITS } from "../data/ending.js";
+import { NAME } from "../data/name.js";
 
 const S = () => tuning.ui.scenes;
 const W = () => tuning.stage.screenWidth;
@@ -71,6 +75,38 @@ export const roundWonDone = (t) => t >= tuning.ui.scenes.roundWon;
 export function roundStartText(round, total = tuning.mode.duelRounds) {
   return { top: round === total ? "Last round" : `Round ${round}`, sub: `${round} of ${total}`, go: "Fight" };
 }
+
+// The ending, in parts with the original's lengths where research found them (modes.md "Ending"):
+// the scene over the world (steps 2-5: 180 + 120 + 180 + 60), a fade, the text pages (800 in all), a fade,
+// the party (epilogue: 180 + 60 + 180 + fade + 60), then the credits a page at a time.
+export function endingParts() {
+  const E = S().ending;
+  return [
+    ["burst", E.burst], ["glow", E.glow], ["rise", E.rise], ["hush", E.hush], ["fade", E.fade],
+    ...ENDING_PAGES.map((_, i) => [`text${i}`, Math.round(E.text / ENDING_PAGES.length)]),
+    ["fade2", E.fade], ["party", E.party],
+    ...CREDITS.map((_, i) => [`credits${i}`, E.creditPage]),
+    ["name", E.creditPage],
+  ];
+}
+// Which part `t` is in, and frames into it. Past the end: done.
+export function endingAt(t) {
+  let start = 0;
+  for (const [part, len] of endingParts()) {
+    if (t < start + len) return { part, t: t - start, len, start, done: false };
+    start += len;
+  }
+  return { part: "end", t: t - start, len: 0, start, done: true };
+}
+export const endingLength = () => endingParts().reduce((n, [, len]) => n + len, 0);
+// A button skips to the next part, once the world scene is over (the text and credits can be skipped).
+export function endingSkip(t) {
+  const at = endingAt(t);
+  return ["burst", "glow", "rise", "hush"].includes(at.part) ? t : at.start + at.len;
+}
+
+export const easyEndText = () => ({ top: "Well fought", lines: ["That's as far as easy goes.", "Play on normal or hard", "for the whole story."] });
+export const easyEndDone = (t) => t >= S().easyEnd;
 
 // ---------- drawing ----------
 
@@ -208,4 +244,95 @@ export function drawRoundWon(g, w, t, { round = 1 } = {}) {
     text(g, `${bars} bar${bars === 1 ? "" : "s"} carry on`, W() / 2, 114, { size: 12 });
   }
   return roundWonDone(t);
+}
+
+// Seeded little numbers for sparks and confetti (no Math.random: same every time).
+const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+
+function sparks(g, x, y, t, n, colour, spread) {
+  for (let i = 0; i < n; i++) {
+    const a = hash(i * 7 + 1) * Math.PI * 2, sp = 0.6 + hash(i * 13 + 5) * 1.4, life = (t * sp + hash(i) * 40) % 60;
+    const r = life * spread / 60;
+    g.globalAlpha = 1 - life / 60;
+    g.fillStyle = colour;
+    g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y - 10 + Math.sin(a) * r * 0.6), 2, 2);
+  }
+  g.globalAlpha = 1;
+}
+
+// The ending. Draw it over the world for the first parts (play.js keeps drawing the world, stops
+// stepping it); then it covers the screen. `bossAt` is where the overlord fell ({ x, y } on screen).
+// Returns true when it's over: show openGameOver({ title: "The end" }).
+export function drawEnding(g, w, t, { bossAt = { x: W() / 2, y: 160 }, top = 147 } = {}) {
+  const at = endingAt(t), cx = w.camera?.x ?? 0;
+  const heroes = heroesOf(w).filter((h) => h.state !== "out").map((h) => ({ x: Math.round(h.x - cx), y: Math.round(top + h.z - (h.y || 0)) }));
+  const k = at.len ? at.t / at.len : 1;
+  if (at.part === "burst") sparks(g, bossAt.x, bossAt.y, at.t, 40, "#ff7a4a", 40);
+  if (at.part === "glow" || at.part === "rise" || at.part === "hush") {
+    for (const h of heroes) {
+      const lift = at.part === "glow" ? 0 : at.part === "rise" ? at.t * 0.5 : 90; // rises 90 px, then holds
+      g.save(); g.globalAlpha = 0.75 + 0.2 * Math.sin(t / 6);
+      const grad = g.createRadialGradient(h.x, h.y - 24 - lift, 2, h.x, h.y - 24 - lift, 40);
+      grad.addColorStop(0, "#fffbe0"); grad.addColorStop(0.4, "rgba(255,226,120,.7)"); grad.addColorStop(1, "rgba(244,198,50,0)");
+      g.fillStyle = grad; g.fillRect(h.x - 40, h.y - 64 - lift, 80, 80);
+      if (at.part !== "glow") { g.globalAlpha = 0.35; g.fillStyle = "#fff6c8"; g.fillRect(h.x - 6, 0, 12, h.y - lift); } // a column of light
+      g.restore();
+      sparks(g, h.x, h.y - lift, t, 12, GOLD, 24);
+    }
+    if (at.part !== "glow") { g.save(); g.globalAlpha = Math.min(0.5, (at.part === "hush" ? 1 : k) * 0.5); g.fillStyle = "#fff6c8"; g.fillRect(0, 0, W(), H); g.restore(); }
+  }
+  if (at.part === "fade" || at.part === "fade2") {
+    g.save(); g.globalAlpha = at.part === "fade" ? k : 1; g.fillStyle = "#000"; g.fillRect(0, 0, W(), H); g.restore();
+    return false;
+  }
+  if (at.part.startsWith("text")) {
+    const lines = ENDING_PAGES[+at.part.slice(4)];
+    g.fillStyle = "#000"; g.fillRect(0, 0, W(), H);
+    const a = Math.min(1, at.t / 20, (at.len - at.t) / 20);
+    lines.forEach((l, i) => text(g, l, W() / 2, 90 + i * 20 - (lines.length - 1) * 10, { size: 12, alpha: a }));
+  }
+  if (at.part === "party") {
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#1b1640"); sky.addColorStop(0.6, "#5a2c3c"); sky.addColorStop(0.61, "#6e3a1e"); sky.addColorStop(1, "#3a2010");
+    g.fillStyle = sky; g.fillRect(0, 0, W(), H);
+    for (let i = 0; i < 16; i++) { // bunting
+      const x = i * 21, y = 40 + Math.sin(i / 2.5) * 6;
+      g.fillStyle = ["#c8553d", "#f4c632", "#3d7cc8", "#5c9e3e"][i % 4];
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16, y); g.lineTo(x + 8, y + 12); g.fill();
+    }
+    for (let i = 0; i < 70; i++) { // confetti falling
+      const x = hash(i * 3) * W(), y = (hash(i * 5) * H + at.t * (0.6 + hash(i) * 0.8)) % H;
+      g.fillStyle = ["#c8553d", "#f4c632", "#3d7cc8", "#5c9e3e", "#f1e9dc"][i % 5];
+      g.fillRect(Math.round(x), Math.round(y), 2, 3);
+    }
+    g.fillStyle = "#1a0f0a";
+    for (let i = 0; i < 20; i++) { // the crowd, bobbing: heads, shoulders, some arms up
+      const x = Math.round(4 + i * 16.5 + hash(i * 11) * 6), bob = Math.round(Math.abs(Math.sin(at.t / 8 + i)) * 3);
+      const top = H - 46 - Math.round(hash(i) * 12) - bob, wide = 12 + Math.round(hash(i * 3) * 4);
+      g.beginPath(); g.arc(x, top, 5, 0, 7); g.fill();                                          // head
+      g.beginPath(); g.moveTo(x - wide / 2, H); g.lineTo(x - wide / 2, top + 12); g.quadraticCurveTo(x - wide / 2, top + 6, x - 3, top + 6);
+      g.lineTo(x + 3, top + 6); g.quadraticCurveTo(x + wide / 2, top + 6, x + wide / 2, top + 12); g.lineTo(x + wide / 2, H); g.fill(); // shoulders
+      if (i % 2 === 0) { g.fillRect(x - wide / 2 - 1, top - 8 + (bob ? 0 : 2), 3, 18); g.fillRect(x + wide / 2 - 2, top - 8 + (bob ? 2 : 0), 3, 18); } // arms up
+    }
+    text(g, EPILOGUE, W() / 2, 80, { size: 13, colour: GOLD, alpha: Math.min(1, at.t / 30) });
+    if (at.t > at.len - 21) { g.save(); g.globalAlpha = (at.t - (at.len - 21)) / 21; g.fillStyle = "#000"; g.fillRect(0, 0, W(), H); g.restore(); }
+  }
+  if (at.part.startsWith("credits") || at.part === "name") {
+    g.fillStyle = "#000"; g.fillRect(0, 0, W(), H);
+    const [head, ...lines] = at.part === "name" ? [NAME, "The end"] : CREDITS[+at.part.slice(7)];
+    const a = Math.min(1, at.t / 30, (at.len - at.t) / 30), slide = Math.max(0, 24 - at.t * 0.25); // slides in at 0.25 px a frame (research)
+    text(g, head, W() / 2, 80 + slide, { size: at.part === "name" ? 20 : 14, colour: GOLD, alpha: a });
+    lines.filter(Boolean).forEach((l, i) => text(g, l, W() / 2, 108 + slide + i * 18, { size: 12, alpha: a }));
+  }
+  return at.done;
+}
+
+// Easy's early end, after stage 5: a short card, then the score screen.
+export function drawEasyEnd(g, w, t) {
+  const { top, lines } = easyEndText();
+  const a = Math.min(1, t / 30);
+  g.save(); g.globalAlpha = a * 0.75; g.fillStyle = SHADOW; g.fillRect(0, 0, W(), H); g.restore();
+  text(g, top, W() / 2, 70, { size: 24, colour: GOLD, alpha: a });
+  lines.forEach((l, i) => text(g, l, W() / 2, 104 + i * 18, { size: 12, alpha: a }));
+  return easyEndDone(t);
 }
