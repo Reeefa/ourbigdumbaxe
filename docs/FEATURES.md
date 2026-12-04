@@ -43,10 +43,10 @@ A box is ticked when it's on `main` and tested.
 - [ ] The stage list, each with our own layout
 
 ## Rules of the run
-- [ ] Lives
-- [ ] Health bars
-- [ ] Continues
-- [ ] Scoring
+- [x] Lives
+- [x] Health bars
+- [x] Continues
+- [x] Scoring
 - [ ] Difficulty
 
 ## Modes
