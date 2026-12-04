@@ -14,7 +14,7 @@ const port = 8791, tmp = path.join(os.tmpdir(), "axe-spells");
 rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
 const server = spawn("node", ["tools/engine/devserver.js", String(port)], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 800));
-const CASES = [["joe", 3, "pillars"], ["joe", 6, "pillars6"], ["joe", 7, "firebird"], ["joe", 8, "sun"], ["mike", 2, "sparks"], ["mike", 4, "lightning"], ["mike", 5, "storm"], ["cretched", 4, "quake"]];
+const CASES = [["joe", 3, "pillars"], ["joe", 6, "pillars6"], ["joe", 7, "firebird"], ["joe", 8, "sun"], ["mike", 2, "sparks"], ["mike", 4, "lightning"], ["mike", 5, "storm"], ["cretched", 4, "quake"], ["overlord", 1, "overlord"]];
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -25,18 +25,27 @@ try {
       const { drawSpellScene } = await import("./art/spells.js");
       const { spellTimes } = await import("./sim/magic.js");
       const role = { joe: "amazon", mike: "fighter", cretched: "dwarf" }[hero];
+      const boss = hero === "overlord";
       const c = document.createElement("canvas"); c.width = 320; c.height = 224;
       const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
       const img = new Image(); img.src = "art/stages/stage1-2.png";
       await new Promise((r) => { img.onload = img.onerror = r; });
-      const T = spellTimes(role, level), out = [];
-      const caster = { x: 70, y: 147 + 40 }, foes = [{ id: "ape", x: 190, y: 147 + 22 }, { id: "rat", x: 250, y: 147 + 50 }, { id: "dog", x: 150, y: 147 + 64 }];
+      let T;
+      if (boss) { const { tuning } = await import("./tuning.js"); const C = tuning.magic.castTimeline, S = tuning.overlord?.spell ?? tuning.boss?.overlord?.spell ?? { damageAt: 120, after: 30 };
+        const sceneStart = C.start + C.dim + C.pause, damageAt = sceneStart + S.damageAt; T = { sceneStart, damageAt, end: damageAt + S.after + C.restore + C.brighten + C.end }; }
+      else T = spellTimes(role, level);
+      const out = [];
+      const caster = boss ? { x: 250, y: 147 + 34 } : { x: 70, y: 147 + 40 };
+      const foes = boss ? [{ id: "mike", x: 90, y: 147 + 22 }, { id: "joe", x: 140, y: 147 + 50 }, { id: "cretched", x: 60, y: 147 + 64 }]
+        : [{ id: "ape", x: 190, y: 147 + 22 }, { id: "rat", x: 250, y: 147 + 50 }, { id: "dog", x: 150, y: 147 + 64 }];
       for (let t = 0; t < T.end; t++) {
         g.drawImage(img, 0, 0);
         const all = [{ hero: true, ...caster }, ...foes].sort((a, b) => a.y - b.y);
         const hit = t >= T.damageAt;
         for (const a of all) {
-          if (a.hero) drawHero(g, hero, t < T.sceneStart - 10 ? "cast0" : "cast1", a.x, a.y, 1);
+          if (a.hero && boss) drawEnemy(g, "boss", t < T.sceneStart - 10 ? "cast0" : "cast1", a.x, a.y, -1);
+          else if (a.hero) drawHero(g, hero, t < T.sceneStart - 10 ? "cast0" : "cast1", a.x, a.y, 1);
+          else if (boss) drawHero(g, a.id, hit ? "hurt0" : "stand0", a.x, a.y, 1);
           else if (!(t > T.damageAt && t < T.end - 19 && (t >> 2) % 2)) drawEnemy(g, a.id, hit ? "hurt0" : "stand0", a.x, a.y, -1);
         }
         drawSpellScene(g, { t, ...T, heroId: hero, level, caster, targets: foes, W: 320, H: 224, floorTop: 147, floorBottom: 220 });

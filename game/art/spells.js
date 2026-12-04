@@ -235,17 +235,80 @@ const SCENES = {
       fx(g, "spike", Math.min(2, Math.floor(a / 3)), p.x, p.y + 2, { grow: clamp(a / 8), alpha: 1 - Math.max(0, a - 40) / 30 });
     }
   },
+  // The overlord (enemy spell, hits the heroes): cigar smoke curls up from him, the screen turns a sickly
+  // funfair purple, a prize wheel of doom rises over the street and spins, slowing, then neon bolts and a
+  // shower of tickets and coins come down on every hero.
+  overlord(g, v, s, D) {
+    tint(g, v, `rgba(70,20,90,${0.12 + 0.16 * clamp(s / 30)})`);
+    // smoke rings drifting up from the cigar
+    for (let i = 0; i < 6; i++) {
+      const k = ((s + i * 22) % 130) / 130, r = 3 + k * 10;
+      const x = v.caster.x + 10 + Math.sin(s / 20 + i) * 6 * k, y = v.caster.y - 64 - k * 80;
+      g.globalAlpha = 0.7 * (1 - k); g.strokeStyle = "#b8b0c8"; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(Math.round(x), Math.round(y), r, r * 0.45, 0, 0, Math.PI * 2); g.stroke();
+    }
+    g.globalAlpha = 1;
+    // the wheel: rises in, spins fast, slows to a stop on the hit
+    const rise = ease(clamp((s - 4) / (D * 0.4))), wx = v.W / 2, wy = -40 + rise * 92;
+    const k = clamp(s / D), spin = (1 - (1 - k) ** 3) * 14 * Math.PI;
+    if (s < D + 30) {
+      g.globalAlpha = s < D ? 1 : 1 - (s - D) / 30;
+      g.drawImage(wheel(spin), Math.round(wx - 34), Math.round(wy - 34));
+      g.globalAlpha = 1;
+      g.fillStyle = "#1c1018"; g.fillRect(wx - 2, Math.round(wy - 40), 5, 7); // the pointer
+      g.fillStyle = "#f4c632"; g.fillRect(wx - 1, Math.round(wy - 39), 3, 5);
+      // bulbs round the rim blink
+      for (let i = 0; i < 12; i++) {
+        const t = (i / 12) * Math.PI * 2;
+        g.fillStyle = ((s >> 3) + i) % 2 ? "#fff4c0" : "#d43a2a";
+        g.fillRect(Math.round(wx + Math.cos(t) * 33) - 1, Math.round(wy + Math.sin(t) * 33) - 1, 2, 2);
+      }
+    }
+    // tickets and coins fall on the heroes after the hit
+    if (s >= D - 4) {
+      if (s < D + 26) for (const [i, p] of v.targets.entries()) fx(g, "bolt", pic("bolt", s + i), p.x, p.y + 1);
+      for (let i = 0; i < 40; i++) {
+        const f = s - D - rnd(i, 3) * 20; if (f < 0) continue;
+        const x = rnd(i, 1) * v.W + Math.sin(f / 6 + i) * 4, y = -8 + f * (1.6 + rnd(i, 2));
+        if (y > v.floorBottom) continue;
+        if (i % 3) { g.fillStyle = "#f4c632"; g.fillRect(Math.round(x), Math.round(y), 3, 3); g.fillStyle = "#fff4c0"; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
+        else { g.fillStyle = (f >> 2) % 2 ? "#d43a2a" : "#f06a4a"; g.fillRect(Math.round(x), Math.round(y), 5, 3); }
+      }
+    }
+  },
 };
+
+// The overlord's prize wheel: 64 px across, 12 wedges red, yellow and cream, drawn pixel by pixel (cached by angle).
+const wheels = new Map();
+function wheel(angle) {
+  const step = Math.round(((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 48)) % 96;
+  if (wheels.has(step)) return wheels.get(step);
+  const c = document.createElement("canvas"); c.width = c.height = 68;
+  const x = c.getContext("2d"), img = x.createImageData(68, 68), a0 = step * (Math.PI / 48);
+  const COL = [[212, 58, 42], [244, 198, 50], [240, 232, 216], [96, 40, 120]];
+  for (let j = 0; j < 68; j++) for (let i = 0; i < 68; i++) {
+    const dx = i - 34, dy = j - 34, r = Math.hypot(dx, dy);
+    if (r > 31) continue;
+    let col;
+    if (r > 29 || r < 4) col = [28, 16, 24];
+    else if (r < 6) col = [244, 198, 50];
+    else { const w = Math.floor(((Math.atan2(dy, dx) - a0 + Math.PI * 4) % (Math.PI * 2)) / (Math.PI / 6)); col = COL[w === 0 ? 3 : w % 3]; }
+    const o = (j * 68 + i) * 4; img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+  }
+  x.putImageData(img, 0, 0); wheels.set(step, c);
+  return c;
+}
 
 // Which scene for each hero and level (the same groups as magic.js SPELLS).
 export const SCENE_OF = {
   joe: [null, "pillars", "pillars", "pillars", "pillars", "pillars", "pillars", "firebird", "sun"],
   mike: [null, "sparks", "sparks", "lightning", "lightning", "storm"],
   cretched: [null, "quake", "quake", "quake", "quake"],
+  overlord: [null, "overlord"],   // the boss's spell on the heroes (world.spell.byEnemy, level 1)
 };
 // How hard the screen shakes, by scene: [build-up, at the hit].
-const SHAKE = { pillars: [0, 2], firebird: [0, 2], sun: [1, 4], sparks: [0, 1], lightning: [0, 2], storm: [1, 3], quake: [3, 5] };
-const FLASH = { pillars: "255,220,150", firebird: "255,220,150", sun: "255,244,192", sparks: "220,240,255", lightning: "235,245,255", storm: "235,245,255", quake: "240,230,210" };
+const SHAKE = { pillars: [0, 2], firebird: [0, 2], sun: [1, 4], sparks: [0, 1], lightning: [0, 2], storm: [1, 3], quake: [3, 5], overlord: [1, 3] };
+const FLASH = { pillars: "255,220,150", firebird: "255,220,150", sun: "255,244,192", sparks: "220,240,255", lightning: "235,245,255", storm: "235,245,255", quake: "240,230,210", overlord: "255,200,240" };
 
 export function drawSpellScene(g, v) {
   // the dim, over everything
