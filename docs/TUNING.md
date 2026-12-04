@@ -181,3 +181,6 @@ Owned by ui.
 | Key | Value | Unit | From | Confidence |
 | --- | --- | --- | --- | --- |
 | stickDeadZone | `0.5` | share of a full stick push | Our own: the original has a digital pad; a stick counts as that way past half | ours |
+| continueSeconds | `10` | seconds | Guess: research found the countdown counter (RAM FF1FC5), not its start | guess |
+| gradeAt | `[1000,900,800,700,600,500,400]` | strength ×10 | Research: ROM 00AB60 | confirmed |
+| gradeNames | `["SA","S","A","B","C","D","E","F"]` | | Top and bottom from research (public guide); the six between are stand-ins for the owner to name | stand-in |

@@ -58,6 +58,26 @@ const hud = (setup) => async (page) => {
   await page.waitForSelector(".hud .hud-player");
 };
 
+// An overlay (game/screens/overlays.js) over the HUD and a stand-in stage. `code` runs in the page
+// with openPause, openContinue, openGameOver, createWorld and a real `input`.
+const overlay = (code, players = 1) => async (page) => {
+  await page.evaluate(async ({ code, players }) => {
+    const { createWorld } = await import("./sim/world.js");
+    const { openHud, hudView } = await import("./screens/hud.js");
+    const o = await import("./screens/overlays.js");
+    const { createInput } = await import("./input.js");
+    const stage = document.createElement("div");
+    stage.style.cssText = "position:fixed;inset:0;z-index:1;background:linear-gradient(#6b8fb0 0 45%,#c9a46a 45% 60%,#8a6a3e 60%)";
+    document.body.append(stage);
+    const roles = ["fighter", "dwarf"].slice(0, players), ids = ["mike", "cretched"];
+    const settings = { players, heroes: roles.map((role, i) => ({ id: ids[i], role })), bars: 3 };
+    openHud({ settings }).update(hudView(createWorld({ heroes: roles.map((role) => ({ role })) }), settings));
+    const input = createInput({ players });
+    await new Function("openPause", "openContinue", "openGameOver", "createWorld", "input", code)(o.openPause, o.openContinue, o.openGameOver, createWorld, input);
+  }, { code, players });
+  await page.waitForSelector(".menus.overlay");
+};
+
 // Files that may be missing on purpose: the screen draws a stand-in until art's picture is on main.
 const OPTIONAL = [/^\/art\/title\//];
 
@@ -104,6 +124,35 @@ export const SCENES = [
       Object.assign(w.actors[0], { pots: 5, score: 2040, lives: 1, health: { bars: 1, points: 9, perBar: 16 } });
       Object.assign(w.actors[1], { pots: 1, score: 870, lives: 0, health: { bars: 0, points: 0, perBar: 16 } });
       return { w, settings: { mode: "story", players: 2, heroes: [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }], bars: 4 } };`),
+  },
+  {
+    name: "pause",
+    about: "pause over a two-player game",
+    run: overlay(`openPause({ input })`, 2),
+  },
+  {
+    name: "pause-options",
+    about: "pause, options: buttons and touch only",
+    run: overlay(`const p = openPause({ input }); p.el.querySelector('[data-do=options]').click();`, 1),
+  },
+  {
+    name: "continue-1p",
+    about: "continue countdown, one player (Mike, 2 continues left)",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "fighter" }] }); Object.assign(w.actors[0], { continues: 2 });
+      openContinue({ slot: 1, players: 1, hero: w.actors[0] });`, 1),
+  },
+  {
+    name: "continue-2p",
+    about: "continue over player 2's side while player 1 plays on",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }] }); Object.assign(w.actors[1], { continues: 1 });
+      openContinue({ slot: 2, players: 2, hero: w.actors[1] });`, 2),
+  },
+  {
+    name: "gameover",
+    about: "game over and the score, two players",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }] });
+      Object.assign(w.actors[0], { score: 96, deaths: 1, life: 3 }); Object.assign(w.actors[1], { score: 60, deaths: 4, life: 3 });
+      openGameOver({ heroes: w.actors, settings: { heroes: [{ id: "mike" }, { id: "cretched" }] } });`, 2),
   },
   { name: "title", about: "the first screen", run: async (page) => { await page.waitForSelector("#title:not([hidden])"); } },
   {

@@ -1,5 +1,9 @@
 # Sound list
 
+**Owner, 2026-12-03:** real sound waits until we're back on the PC (its big library and local sound and
+music generation). Until then `game/sound.js` plays stand-ins made in the browser, one per id below.
+The picks below are a first shortlist from the shared `_audio-library` to start from on the PC.
+
 Every sound the game plays, by mood, with the pick from `_audio-library` (on the PC and Drive; checked
 against its `INDEX.md`, all 498 lines, 2026-12-04). Copy, never move or rename library files (house rule).
 Our copies go in `game/sound/` under the **id** below, trimmed and levelled (about −14 LUFS, peaks under

@@ -14,6 +14,7 @@ import tuning from "../tuning.js";
 import { LAYOUTS } from "../input.js";
 import { NAME } from "../data/name.js";
 import { HEROES, heroById, magicPots } from "./roster.js";
+import { play, unlock } from "../sound.js";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -195,6 +196,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
   }
 
   function back() {
+    if (state.screen !== "title") play("back");
     const to = { mode: ["title", 0], duel: ["mode", 2], heroes: state.mode === "duel" ? ["duel", state.versus ? 1 : 0] : ["mode", MODES.findIndex((m) => m.id === state.mode)], options: ["title", 1] }[state.screen];
     if (to) show(...to);
   }
@@ -202,8 +204,9 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
   function pickHero(p, i) {
     if (p >= state.players) return;
     if (state.ready[p]) { state.ready[p] = false; render(); return; } // pick again
-    if (takenFor(p, state.ready, state.picks).includes(HEROES[i].id)) return; // the other player has this hero
+    if (takenFor(p, state.ready, state.picks).includes(HEROES[i].id)) { play("nope"); return; } // the other player has this hero
     state.cursor[p] = i; state.ready[p] = true; state.picks[p] = HEROES[i].id;
+    play("ready");
     // The other player's ring steps off the hero just picked.
     const o = 1 - p;
     if (o < state.players && !state.ready[o] && state.cursor[o] === i) state.cursor[o] = stepHeroCursor(i, 1, takenFor(o, state.ready, state.picks));
@@ -216,7 +219,9 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
 
   function act(btn) {
     if (!btn) return;
+    unlock();
     const d = btn.dataset;
+    if (d.do !== "back" && d.do !== "hero") play(d.do === "step" ? "move" : "pick");
     if (d.do === "play") show("mode");
     if (d.do === "options") show("options");
     if (d.do === "back") back();
@@ -230,7 +235,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     if (d.do === "hero") {
       // A click or tap picks for the first player who hasn't picked yet.
       const p = [0, 1].find((q) => q < state.players && !state.ready[q]) ?? 0;
-      if (takenFor(p, state.ready, state.picks).includes(HEROES[+d.i].id)) return;
+      if (takenFor(p, state.ready, state.picks).includes(HEROES[+d.i].id)) { play("nope"); return; }
       pickHero(p, +d.i);
     }
     if (d.do === "step") {
@@ -256,19 +261,19 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     if (!input) return;
     const frames = input.poll();
     const any = (k) => frames.some((f) => f.pressed[k]);
-    if (["up", "down", "left", "right", "attack", "jump", "start"].some(any)) usingPad = true;
+    if (["up", "down", "left", "right", "attack", "jump", "start"].some(any)) { usingPad = true; unlock(); }
 
     if (state.screen === "heroes") {
       frames.forEach((f, p) => {
         if (p >= state.players) return;
-        if (!state.ready[p] && (f.pressed.left || f.pressed.right)) { state.cursor[p] = stepHeroCursor(state.cursor[p], f.pressed.left ? -1 : 1, takenFor(p, state.ready, state.picks)); render(); }
+        if (!state.ready[p] && (f.pressed.left || f.pressed.right)) { state.cursor[p] = stepHeroCursor(state.cursor[p], f.pressed.left ? -1 : 1, takenFor(p, state.ready, state.picks)); render(); play("move"); }
         if (f.pressed.attack || f.pressed.start) pickHero(p, state.cursor[p]);
         else if (f.pressed.jump) { if (state.ready[p]) { state.ready[p] = false; render(); } else back(); }
       });
       return;
     }
     const list = stops();
-    if (any("up") || any("down")) { state.focus = wrap(state.focus, any("up") ? -1 : 1, list.length); highlight(); }
+    if (any("up") || any("down")) { state.focus = wrap(state.focus, any("up") ? -1 : 1, list.length); highlight(); play("move"); }
     if (state.screen === "options" && (any("left") || any("right"))) {
       const row = list[state.focus]?.closest(".option");
       if (row) act(row.querySelector(`[data-dir="${any("left") ? -1 : 1}"]`));
