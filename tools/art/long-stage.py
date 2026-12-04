@@ -1,11 +1,11 @@
 # One long Midjourney picture per stage (owner, 2026-12-04), instead of three 20:7 pictures. The ratio that matches
 # the game is the stage length : 224 (stage 1, 1904 px: 17:2). A wider-than-tall ratio like 48:9 also works:
 # scaled to the stage length the picture is then taller than 224, so:
-#   - the floor (y 147 to 224 in the game, 77 px) is the bottom 77 / (L*9/48) of the picture,
+#   - the floor (y 147 to 224 in the game, 77 px) is the bottom 77 / (L*9/48) of the picture (at length:224, 34%),
 #   - the top of the picture above the game's screen is cut off (plain sky there is fine).
 # Two jobs:
-#   python3 tools/art/long-stage.py guide <stage length> <out.png>
-#       a 48:9 template (2880x540) showing the three zones, to draw a stage's layout on.
+#   python3 tools/art/long-stage.py guide <stage length> <out.png> [ratio w:h, default length:224]
+#       a template 540 px tall showing the zones, to draw a stage's layout on.
 #   python3 tools/art/long-stage.py cut <picture> <floor y in the picture> <stage length> <name>
 #       scales the owner's picture to the stage length with its floor line on y 147, cuts the sky above,
 #       and writes game/art/stages/<name>-1..n.png in 640 px pieces (the last takes what is left),
