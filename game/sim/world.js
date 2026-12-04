@@ -13,6 +13,7 @@ import { stepBeast } from "./mount.js";
 import { startStage, stepStage, walkInInputs, startWalkIn } from "./stage.js";
 import { stepCamp } from "./thief.js";
 import { stepOrb } from "./boss.js";
+import { stepDuel } from "./duel.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
@@ -67,7 +68,8 @@ export function stepWorld(w, inputs = []) {
     else if (e.kind === "orb") stepOrb(w, e, addEnemy);
   }
   for (const b of w.actors.slice()) if (b.kind === "beast") stepBeast(w, b);
-  if (w.camp) stepCamp(w, addEnemy); else stepStage(w, addEnemy);
+  if (w.camp) stepCamp(w, addEnemy); else if (!w.duel) stepStage(w, addEnemy);
+  if (w.duel) stepDuel(w);
   w.actors = w.actors.filter((a) => !(a.gone && a.kind !== "hero"));
   w.frame++;
   return w;

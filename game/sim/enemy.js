@@ -2,7 +2,7 @@
 // rush, then thinking and moving (ai.js). The thrower's weapon is a "shot" actor, stepped here too.
 
 import { tuning } from "../tuning.js";
-import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, throwActor } from "./combat.js";
+import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, touches, throwActor } from "./combat.js";
 import { think } from "./ai.js";
 import { onScreen } from "./stage.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
@@ -31,7 +31,7 @@ export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, 
 
 const heroesHit = (world, e, box, hitList, power, type) => {
   for (const h of world.actors) {
-    if (h.kind !== "hero" || hitList.includes(h.id) || !hittable(h) || !overlaps(box, bodyBox(h))) continue;
+    if (h.kind !== "hero" || hitList.includes(h.id) || !hittable(h) || !touches(world, box, h)) continue;
     if (type === 5 && (e.move.victim || h.riding)) continue; // a grab holds one hero, never a rider
     applyHit(world, e, h, { power, type }, e.facing);
     hitList.push(h.id);
@@ -184,7 +184,7 @@ export function stepShot(world, s) {
   s.x += s.facing * S.speed;
   const box = { x: s.x, y: s.y, z: s.z, hw: S.box[2], hh: S.box[3] };
   for (const h of world.actors) {
-    if (h.kind !== "hero" || !hittable(h) || !overlaps(box, bodyBox(h))) continue;
+    if (h.kind !== "hero" || !hittable(h) || !touches(world, box, h)) continue;
     const owner = world.actors.find((a) => a.id === s.from) ?? s;
     applyHit(world, owner, h, { power: S.power, type: S.type }, s.facing);
     s.gone = true;
