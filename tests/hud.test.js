@@ -72,3 +72,9 @@ test("versus duel shows the duel's bars", () => {
 test("without settings the hero's role still finds the name", () => {
   assert.equal(hudPlayer({ role: "dwarf", health: { bars: 3, points: 16, perBar: 16 } }).name, "Cretched");
 });
+
+test("three players get three HUDs, in the settings' order", () => {
+  const w = createWorld({ heroes: [{ role: "dwarf" }, { role: "fighter" }, { role: "amazon" }] });
+  const v = hudView(w, { mode: "story", players: 3, heroes: [{ id: "cretched" }, { id: "mike" }, { id: "joe" }], bars: 3 });
+  assert.deepEqual(v.map((p) => [p.slot, p.name]), [[1, "Cretched"], [2, "Mike"], [3, "Joe"]]);
+});

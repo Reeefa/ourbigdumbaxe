@@ -3,6 +3,7 @@
   /* the kit's lobby and chat take these */
   --kit-bg: var(--panel); --kit-ink: var(--ink); --kit-muted: var(--muted); --kit-line: var(--line); --kit-accent: var(--accent);
   --kit-p0: #c8553d; --kit-p1: #3d7cc8;
+  --p3: #5c9e3e; /* player 3 (the kit's games have two) */
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
@@ -74,7 +75,7 @@ button:hover { border-color: var(--accent); }
 .hero-card.here { border-color: var(--accent); background: #2c241c; }
 .hero-card .tags { position: absolute; top: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
 .hero-card .tag { padding: 1px 8px; border-radius: 10px; font-size: .75rem; font-weight: 700; color: var(--bg); }
-.hero-card .tag.p1 { background: var(--kit-p0); } .hero-card .tag.p2 { background: var(--kit-p1); }
+.hero-card .tag.p1 { background: var(--kit-p0); } .hero-card .tag.p2 { background: var(--kit-p1); } .hero-card .tag.p3 { background: var(--p3); }
 .hero-card .tag.ready { outline: 2px solid var(--ink); }
 .hero-card.taken:not(.here) { opacity: .45; }
 
@@ -96,13 +97,14 @@ button:hover { border-color: var(--accent); }
 }
 .in-menus .touch-pad { display: none; }
 
-/* The HUD during play (game/screens/hud.js). Bottom on a wide screen, top on a phone. */
+/* The HUD during play (game/screens/hud.js). Bottom on a wide screen, top on a phone.
+   Player 1 left, player 2 right, player 3 in the middle. */
 .hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: space-between; gap: 16px; padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: linear-gradient(to top, rgb(22 19 15 / .92), rgb(22 19 15 / .6) 70%, transparent); pointer-events: none; font-variant-numeric: tabular-nums; }
 .hud-player { --hero: var(--accent); display: grid; grid-template-columns: auto auto; grid-template-areas: "who score" "pots pots" "health lives"; align-items: center; gap: 4px 12px; min-width: 0; }
 .hud-player.p2 { grid-template-columns: auto auto; grid-template-areas: "score who" "pots pots" "lives health"; justify-items: end; }
 .hud-who { grid-area: who; display: flex; align-items: center; gap: 6px; font-size: 1.2rem; text-shadow: 0 2px 0 #000; }
 .hud-tag { padding: 0 7px; border-radius: 9px; font-size: .75rem; font-weight: 700; color: var(--bg); background: var(--kit-p0); text-shadow: none; }
-.p2 .hud-tag { background: var(--kit-p1); }
+.p2 .hud-tag { background: var(--kit-p1); } .p3 .hud-tag { background: var(--p3); }
 .hud-score { grid-area: score; font-weight: 700; font-size: 1.2rem; color: var(--accent); text-shadow: 0 2px 0 #000; }
 .p1 .hud-score { justify-self: end; } .p2 .hud-score { justify-self: start; }
 .hud-pots { grid-area: pots; display: flex; gap: 3px; min-height: 23px; }
@@ -127,6 +129,7 @@ button:hover { border-color: var(--accent); }
 .hud-player.out .hud-lives { display: none; }
 .hud-out { grid-area: lives; color: #e0875f; font-weight: 700; text-shadow: 0 2px 0 #000; }
 @keyframes hud-low { 50% { opacity: .35; } }
+.hud.of3 .hud-player.p3 { order: 1; } .hud.of3 .hud-player.p2 { order: 2; }
 @media (prefers-reduced-motion: reduce) { .hud-player.low .bar > i, .hud-player.blink .hud-who { animation: none; } }
 @media (max-width: 560px) {
   .hud { top: 0; bottom: auto; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 10px 18px; background: linear-gradient(to bottom, rgb(22 19 15 / .92), rgb(22 19 15 / .6) 70%, transparent); }
@@ -137,6 +140,15 @@ button:hover { border-color: var(--accent); }
   .hud-health { gap: 2px; }
   .hud-health .bar { width: 22px; height: 11px; }
   .in-hud .touch-start { top: auto; bottom: 176px; }
+  .hud.of3 { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .hud.of3 .hud-player { gap: 2px 4px; }
+  .hud.of3 .hud-who, .hud.of3 .hud-score { font-size: .78rem; }
+  .hud.of3 .hud-tag { padding: 0 4px; font-size: .65rem; }
+  .hud.of3 .pot { width: 10px; height: 12px; }
+  .hud.of3 .hud-pots { gap: 1px; min-height: 12px; }
+  .hud.of3 .hud-health .bar { width: 16px; height: 9px; border-width: 1.5px; }
+  .hud.of3 .hud-health { gap: 1px; }
+  .hud.of3 .hud-lives { font-size: .8rem; }
 }
 
 /* Pause, continue and game over (game/screens/overlays.js). They borrow the menus' look. */
@@ -145,16 +157,18 @@ button:hover { border-color: var(--accent); }
 .menus.continue { background: none; backdrop-filter: none; pointer-events: none; display: flex; align-items: center; justify-content: center; }
 .menus.continue.p1 { right: 50%; } .menus.continue.p2 { left: 50%; }
 .menus.continue.solo { inset: 0; }
+.menus.continue.of3.p1 { left: 0; right: 66.7%; } .menus.continue.of3.p2 { left: 66.7%; right: 0; } .menus.continue.of3.p3 { left: 33.3%; right: 33.3%; }
 .continue-box { pointer-events: auto; display: grid; justify-items: center; gap: 8px; min-width: min(280px, 90vw); padding: 20px 24px; background: rgb(34 29 24 / .94); border: 2px solid var(--line); border-radius: 12px; }
-.continue.p1 .continue-box { border-color: var(--kit-p0); } .continue.p2 .continue-box { border-color: var(--kit-p1); }
+.continue.p1 .continue-box { border-color: var(--kit-p0); } .continue.p2 .continue-box { border-color: var(--kit-p1); } .continue.p3 .continue-box { border-color: var(--p3); }
 .continue-box h2 { margin: 0; font-size: 1.5rem; }
 .continue-box .count { font-size: 4rem; line-height: 1; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 #000; }
 .continue-box .menu-list { width: 100%; }
-.continue.p2 .hud-tag { background: var(--kit-p1); }
+.continue.p2 .hud-tag { background: var(--kit-p1); } .continue.p3 .hud-tag { background: var(--p3); }
 .game-over { font-size: clamp(2.2rem, 8vw, 3.6rem); margin: 0; letter-spacing: .02em; text-shadow: 0 3px 0 #000; }
 .scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; }
 .score-card { display: grid; justify-items: center; gap: 6px; min-width: 160px; padding: 16px 20px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; }
-.score-card.p1 { border-color: var(--kit-p0); } .score-card.p2 { border-color: var(--kit-p1); }
+.score-card.p1 { border-color: var(--kit-p0); } .score-card.p2 { border-color: var(--kit-p1); } .score-card.p3 { border-color: var(--p3); }
+.score-card.p3 .hud-tag { background: var(--p3); }
 .score-card.p2 .hud-tag { background: var(--kit-p1); }
 .score-card .hud-who { grid-area: auto; }
 .score-card .grade { font-size: 3.2rem; line-height: 1; font-weight: 800; color: var(--accent); text-shadow: 0 3px 0 #000; }
@@ -164,4 +178,10 @@ button:hover { border-color: var(--accent); }
   .menus.continue.p1, .menus.continue.p2 { left: 0; right: 0; }
   .menus.continue.p1:not(.solo) { bottom: 50%; } .menus.continue.p2:not(.solo) { top: 50%; }
   .continue-box .count { font-size: 3rem; }
+  .menus.continue.of3.p1, .menus.continue.of3.p2, .menus.continue.of3.p3 { left: 0; right: 0; }
+  .menus.continue.of3.p1 { bottom: 66.7%; top: 0; } .menus.continue.of3.p3 { top: 33.3%; bottom: 33.3%; } .menus.continue.of3.p2 { top: 66.7%; bottom: 0; }
 }
+.continue.of3 .continue-box { gap: 4px; padding: 12px 16px; min-width: min(220px, 90vw); }
+.continue.of3 .continue-box h2 { font-size: 1.2rem; }
+.continue.of3 .continue-box .count { font-size: 2.4rem; }
+.continue.of3 .menu-list > button { padding: 6px 12px; }

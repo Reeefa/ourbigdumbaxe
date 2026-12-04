@@ -1,4 +1,4 @@
-// Controls: gamepad first, then keyboard and touch, for one or two players.
+// Controls: gamepad first, then keyboard and touch, for one, two or three players.
 //
 // The game reads input once per frame (60 a second). Each player's frame is plain JSON:
 //   { x, y, held, pressed, released, run, back }
@@ -89,6 +89,12 @@ export function assignDevices(players, padCount) {
   return seats;
 }
 
+// Up to three players (owner, 2026-12-03). The keyboard has two sets, so a third player needs a pad.
+export const MAX_PLAYERS = 3;
+export const maxPlayers = (padCount) => Math.min(MAX_PLAYERS, padCount + Object.keys(KEYS).length);
+// Every seat has something to play with.
+export const seatsFilled = (players, padCount) => assignDevices(players, padCount).every((s) => s.pad !== null || s.keys.length > 0);
+
 // Keyboard sets, by KeyboardEvent.code. Action keys are the three slots, left to right.
 export const KEYS = {
   a: { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"],
@@ -137,9 +143,10 @@ export function touchDir(dx, dy, deadRadius) {
 
 // ---------- in the browser ----------
 
-// createInput({ players: 1 | 2, layout, root })
+// createInput({ players: 1 | 2 | 3, layout, root })
 //   poll()      -> one frame per player; call once per game frame.
 //   devices()   -> what each player is using (for the menus' "Player 2: keyboard" line).
+//   padCount()  -> gamepads plugged in now (the menus offer three players when one is there).
 //   setPlayers(n), setLayout(i), showTouch(true | false | null for automatic), destroy()
 export function createInput({ players = 1, layout = 0, root = document.body } = {}) {
   const ui = tuning.ui ?? {};
@@ -268,6 +275,7 @@ export function createInput({ players = 1, layout = 0, root = document.body } = 
     devices() {
       return seats.map((s) => [s.pad !== null ? "gamepad" : null, s.keys.length ? "keyboard" : null, s.touch && !touchEl.hidden ? "touch" : null].filter(Boolean));
     },
+    padCount: () => padsNow().length,
     setPlayers(n) { players = n; reassign(); readers.forEach((r) => r.reset()); },
     setLayout(i) { layout = i; },
     showTouch,

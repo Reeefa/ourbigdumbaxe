@@ -1,5 +1,5 @@
 // The HUD during play: for each player, their hero, magic pots, health bars, lives and score.
-// Player 1 on the left, player 2 on the right. Along the bottom on a wide screen (where the
+// Player 1 on the left, player 2 on the right, player 3 (if any) in the middle. Along the bottom on a wide screen (where the
 // original keeps it), along the top on a phone so the touch buttons don't cover it.
 //
 //   const hud = openHud({ root, settings });   // settings from the menus (buildSettings)
@@ -91,6 +91,7 @@ export function openHud({ root = document.body, settings = {} } = {}) {
   root.append(el);
   document.body.classList.add("in-hud"); // moves the touch Start button clear of the HUD on phones
   const players = settings.players ?? settings.heroes?.length ?? 1;
+  el.classList.toggle("of3", players > 2);
   const slots = Array.from({ length: players }, (_, i) => {
     const s = document.createElement("div");
     s.className = `hud-player p${i + 1}`;

@@ -152,7 +152,8 @@ export function openPause({ root = document.body, input, prefs, onResume, onQuit
 }
 
 // Continue? One player is out of lives. Yes spends a continue (the game calls fight's continueHero);
-// no, or the countdown running out, ends that player's run. Sits over that player's side in two-player.
+// no, or the countdown running out, ends that player's run. Sits over that player's part of the screen
+// with two or three players (player 3 in the middle, like the HUD).
 export function openContinue({ root = document.body, input, slot = 1, players = 1, hero, onYes, onNo } = {}) {
   let frames = 0, answered = false;
   const pick = heroById({ fighter: "mike", amazon: "joe", dwarf: "cretched" }[hero?.role]);
@@ -172,7 +173,7 @@ export function openContinue({ root = document.body, input, slot = 1, players = 
     answered = true; p.close();
     (yes ? onYes : onNo)?.();
   };
-  const p = panel({ root, cls: `continue p${slot}${players > 1 ? "" : " solo"}`, html, input: null, player: slot - 1, back: () => answer(false),
+  const p = panel({ root, cls: `continue p${slot}${players > 2 ? " of3" : players > 1 ? "" : " solo"}`, html, input: null, player: slot - 1, back: () => answer(false),
     act: (d) => answer(d.do === "yes") });
   let raf = 0;
   const tick = (polled) => {
