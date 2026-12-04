@@ -90,15 +90,32 @@ test("hulk backs away from a hero running at it, face to face", () => {
   assert.ok(e.x > x);
 });
 
-test("knight under 55: picks from its table, never the same move twice running", () => {
+test("knight under 55: every other attack is the low thrust; the rest come 4:2:2 double cut, triple cut, hop", () => {
   const w = setup("knight", 440, { variant: 2, seed: 9 });
   const e = foes(w)[0];
   stepWorld(w, [{}]);
-  e.mode = "lone";
+  e.mode = "lone"; e.lastMove = null;
   const picks = [];
-  for (let i = 0; i < 20; i++) { e.x = 440; e.z = 40; picks.push(think(w, e)); }
-  for (let i = 1; i < picks.length; i++) assert.notEqual(picks[i], picks[i - 1]);
-  assert.deepEqual([...new Set(picks)].sort(), ["doubleCut", "lowThrust2", "tripleCut"]);
+  for (let i = 0; i < 400; i++) { e.x = 440; e.z = 40; picks.push(think(w, e)); }
+  picks.forEach((p, i) => { if (i % 2 === 0) assert.equal(p, "lowThrust2"); else assert.notEqual(p, "lowThrust2"); });
+  const others = picks.filter((p, i) => i % 2), n = (m) => others.filter((p) => p === m).length;
+  assert.ok(n("doubleCut") > 70 && n("tripleCut") > 25 && n("hop") > 25, JSON.stringify([n("doubleCut"), n("tripleCut"), n("hop")]));
+});
+
+test("knight's hop attack: crouches 10 frames, hops straight up, the falling cut knocks down for 4", () => {
+  const w = setup("knight", 430, { variant: 2 });
+  const e = foes(w)[0], h = heroesOf(w)[0];
+  stepWorld(w, [{}]);
+  const x = e.x, before = pts(h);
+  startMove(w, e, "hop");
+  runFrames(w, E.knight.hopCrouch - 1, [{}]);
+  assert.equal(e.y, 0);
+  stepWorld(w, [{}]); stepWorld(w, [{}]);
+  assert.ok(e.y > 0);
+  for (let i = 0; i < 60 && e.state === "dash"; i++) stepWorld(w, [{}]);
+  assert.equal(e.x, x);
+  assert.equal(before - pts(h), 4);
+  assert.ok(["knocked", "down", "getup"].includes(h.state));
 });
 
 test("9: knight variant 2 low thrust: hit box out frames 3-10, total 14", () => {
@@ -113,7 +130,7 @@ test("9: knight variant 2 low thrust: hit box out frames 3-10, total 14", () => 
   assert.ok(["knocked", "down"].includes(heroesOf(w)[0].state));
 });
 
-test("knight 118-149 px away: about half the time it leaps, landing about 56 px past the hero; the dive hits for 12", () => {
+test("knight 118-149 px away: about half the time it leaps: runs past the hero, jumps back; the dive hits for 12", () => {
   let leaps = 0;
   const w0 = setup("knight", 530, { seed: 4 });
   const e0 = foes(w0)[0];
@@ -122,22 +139,25 @@ test("knight 118-149 px away: about half the time it leaps, landing about 56 px 
   for (let i = 0; i < 40; i++) { e0.x = 530; e0.leapRoll = null; if (think(w0, e0) === "leap") leaps++; }
   assert.ok(leaps > 10 && leaps < 30, `${leaps} leaps in 40`);
 
-  // A leap over an empty spot lands about 56 px past where the hero was.
+  // It runs to 56 px past the hero's spot, turns, and jumps back, landing on the near side of that spot.
   const w = setup("knight", 530, { seed: 1 });
   const e = foes(w)[0], h = heroesOf(w)[0];
   stepWorld(w, [{}]);
-  h.invincible = 1000; // let it fly through
+  h.invincible = 1000; // let it go through
   startMove(w, e, "leap");
-  for (let i = 0; i < 60 && e.state === "dash"; i++) stepWorld(w, [{}]);
+  let maxPast = 0;
+  for (let i = 0; i < 120 && e.state === "dash"; i++) { stepWorld(w, [{}]); maxPast = Math.max(maxPast, h.x - e.x); }
   assert.equal(e.state, "stand");
-  assert.ok(Math.abs(e.x - (h.x - E.knight.leapLandsPast)) < 6, `landed at ${e.x}, hero at ${h.x}`);
+  assert.ok(maxPast >= E.knight.leapRunsPast, `ran ${maxPast} px past`);
+  assert.equal(e.facing, 1, "turned back toward the hero");
+  assert.ok(e.x > h.x - E.knight.leapRunsPast && e.x < h.x + 40, `landed at ${e.x}, hero at ${h.x}`);
 
   const v = setup("knight", 530, { seed: 1 });
   const k = foes(v)[0], g = heroesOf(v)[0];
   stepWorld(v, [{}]);
   const before = pts(g);
   startMove(v, k, "leap");
-  runFrames(v, 40, [{}]);
+  runFrames(v, 120, [{}]);
   assert.equal(before - pts(g), 12);
   assert.ok(["knocked", "down", "getup"].includes(g.state));
 });

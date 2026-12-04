@@ -37,6 +37,40 @@ export function startStage(w, stageId) {
   return w;
 }
 
+// On to the next stage (after the camp, or straight on after a stage with no camp). Heroes keep their points,
+// lives, health and pots; beasts, enemies and anything left on the ground stay behind. The heroes walk in
+// on their own (startWalkIn). Returns false when there is no next stage yet.
+export function nextStage(w) {
+  const id = (w.camp?.after ?? w.stageId) + 1;
+  if (!STAGES[id]) return false;
+  w.actors = w.actors.filter((a) => a.kind === "hero");
+  w.camp = null; w.spell = null; w.stage = id;
+  startStage(w, id);
+  w.actors.forEach((h, i) => {
+    Object.assign(h, { riding: null, heldBy: null, move: null, magicLevel: null, vx: 0, vy: 0, vz: 0, y: 0, invincible: 0 });
+    const [x, z] = ST().startSpots[i % ST().startSpots.length];
+    h.x = x; h.z = Math.min(z, w.bounds.zMax); h.facing = 1;
+    if (h.state !== "out" && h.state !== "dead") { h.state = "stand"; h.t = 0; }
+  });
+  startWalkIn(w);
+  return true;
+}
+
+// Stage start: the game holds "right" for the heroes until one is walkInUntil px into the screen, then their
+// controls stay locked walkInLocked frames more (stepWorld applies it).
+export function startWalkIn(w) { w.walkIn = { locked: -1 }; }
+
+export function walkInInputs(w, inputs) {
+  const W = w.walkIn, C = w.camera;
+  if (W.locked < 0) {
+    const heroes = w.actors.filter((a) => a.kind === "hero" && a.state !== "out");
+    if (heroes.some((h) => h.x - (C?.x ?? 0) >= ST().walkInUntil)) W.locked = ST().walkInLocked;
+    else return inputs.map(() => ({ right: true }));
+  }
+  if (W.locked-- <= 0) { w.walkIn = null; return inputs; }
+  return inputs.map(() => ({}));
+}
+
 const regulars = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.boss && !a.calm && !beaten(a));
 const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.calm && !beaten(a));
 

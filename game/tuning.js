@@ -102,11 +102,11 @@ export const tuning = {
     charge: {"runSpeed":5,"leapAtShortOfHero":88,"leapUp":3.75,"keepsForward":true,"hitDuringRun":false,"hitDuringLeap":"close-hit pose until landing"},
     attackTimings: {"soldierA":{"doubleSwing":{"hits":[[38,8],[62,8]],"total":[85,85,46,65,46,85]}},"soldierB":{"doubleSwing":{"hits":[[22,8],[46,8]],"total":[69,69,38,54,38,54]}},"tallSoldier":{"doubleSwing":{"hits":[[21,5],[44,5]],"total":[61,46,61]},"backHit":{"hits":[[12,6]],"total":[34,27,22]},"doubleBackHit":{"hits":[[12,6],[30,6]],"total":[52,42,34]}},"giant":{"bigSwing":{"hits":[[13,5]],"total":[28,20,28]},"grab":{"hits":[[0,24]],"total":[70]}},"thrower":{"doubleSwipe":{"hits":[[19,6],[49,6]],"total":[67,85,85]},"throw":{"hits":[[108,12]],"total":[120,102,78]},"quickSwipe":{"hits":[[22,10]],"total":[32,40,32]}},"hulk":{"longSwing":{"hits":[[19,5]],"total":[34]},"closeSwing":{"hits":[[16,6]],"total":[34]}},"knight":{"doubleCut":{"hits":[[9,7],[26,7]],"total":[50,43,34]},"lowThrust":{"hits":[[7,12]],"total":[26,19,14]},"tripleCut":{"hits":[[8,5],[23,5],[41,5]],"total":[56]}}},
     attackBoxes: {"soldierA":[{"box":[32,44,24,20],"power":2,"type":1},{"box":[32,40,24,20],"power":2,"type":1},{"box":[0,24,16,20],"power":4,"type":4}],"soldierB":[{"box":[30,44,24,28],"power":2,"type":1},{"box":[30,44,24,24],"power":2,"type":1},{"box":[16,16,16,16],"power":4,"type":4}],"tallSoldier":[{"box":[32,40,28,24],"power":2,"type":1},{"box":[32,32,28,8],"power":2,"type":1},{"box":[24,28,16,12],"power":4,"type":4},{"box":[-32,24,20,20],"power":8,"type":4}],"giant":[{"box":[0,48,24,40],"power":8,"type":4,"move":"stomp"},{"box":[40,60,40,60],"power":8,"type":4,"move":"big swing"},{"box":[24,24,20,20],"power":8,"type":5,"move":"grab"}],"thrower":[{"box":[28,28,20,4],"power":2,"type":4}],"thief":[{"box":[28,28,20,4],"power":2,"type":4}],"hulk":[{"box":[40,64,56,64],"power":8,"type":4,"move":"long swing"},{"box":[28,60,30,44],"power":8,"type":4}],"knight":[{"box":[28,-4,24,16],"power":4,"type":1},{"box":[40,0,24,16],"power":2,"type":1},{"box":[20,32,16,10],"power":2,"type":4},{"box":[16,12,8,24],"power":4,"type":4},{"box":[12,12,16,14],"power":12,"type":4},{"box":[20,20,20,24],"power":4,"type":4}],"overlord":[{"box":[40,68,66,68],"power":8,"type":4}]},
-    moveBoxes: {"soldierA":{"doubleSwing":[0,1],"dash":[2]},"soldierB":{"doubleSwing":[0,1],"dash":[2]},"thrower":{"doubleSwipe":[0,0],"quickSwipe":[0],"throw":[0]},"giant":{"bigSwing":[1],"grab":[2],"dash":[0]},"overlord":{"sweep":[0]},"tallSoldier":{"doubleSwing":[0,1],"backHit":[3],"doubleBackHit":[3,3],"dash":[2]},"hulk":{"longSwing":[0],"closeSwing":[1]},"knight":{"doubleCut":[0,1],"lowThrust":[2],"lowThrust2":[2],"tripleCut":[0,1,0],"dash":[3],"leap":[4]}},
+    moveBoxes: {"soldierA":{"doubleSwing":[0,1],"dash":[2]},"soldierB":{"doubleSwing":[0,1],"dash":[2]},"thrower":{"doubleSwipe":[0,0],"quickSwipe":[0],"throw":[0]},"giant":{"bigSwing":[1],"grab":[2],"dash":[0]},"overlord":{"sweep":[0]},"tallSoldier":{"doubleSwing":[0,1],"backHit":[3],"doubleBackHit":[3,3],"dash":[2]},"hulk":{"longSwing":[0],"closeSwing":[1]},"knight":{"doubleCut":[0,1],"lowThrust":[2],"lowThrust2":[2],"tripleCut":[0,1,0],"dash":[3],"leap":[4],"hop":[5]}},
     // Moves that turn round before a hit (hit numbers from 0): the tall soldier's spin.
     moveTurns: {"tallSoldier":{"doubleBackHit":[1]}},
     tallSpin: {"behindUnder":56,"bothSidesUnder":58},
-    knight: {"attackUnder":55,"table":["doubleCut","lowThrust2","tripleCut"],"leapChance":0.5,"leapLandsPast":56,"leapUp":3.75},
+    knight: {"attackUnder":55,"alternatesLowThrust":true,"randomOf8":{"doubleCut":4,"tripleCut":2,"hop":2},"leapChance":0.5,"leapRunsPast":56,"leapUp":7.5,"leapSidewaysFactor":0.25,"hopCrouch":10,"hopUp":4},
     braces: ["hulk","overlord"],
     nearEdge: 32,
     pauseAfterFlinch: 20,
@@ -133,6 +133,10 @@ export const tuning = {
   // stage: Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (rule 2).
   stage: {
     spawnWhenCameraPlus: 320,
+    // fight: stage start (research: modes.md "Before stage 1", mode.stageStart).
+    walkInUntil: 64,
+    walkInLocked: 10,
+    startSpots: [[24,30],[8,50],[16,64]],
     maxRegularEnemies: 4,
     bossSlots: 2,
     stageEndDelay: 60,

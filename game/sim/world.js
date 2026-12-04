@@ -10,14 +10,14 @@ import { createEnemy, stepEnemy, stepShot } from "./enemy.js";
 import { plan } from "./ai.js";
 import { stepSpell, stepPickup } from "./magic.js";
 import { stepBeast } from "./mount.js";
-import { startStage, stepStage } from "./stage.js";
+import { startStage, stepStage, walkInInputs, startWalkIn } from "./stage.js";
 import { stepCamp } from "./thief.js";
 import { stepOrb } from "./boss.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
 
-export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default, stageId = null } = {}) {
+export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default, stageId = null, walkIn = false } = {}) {
   const w = {
     frame: 0,
     rng: seed >>> 0,
@@ -28,6 +28,7 @@ export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed
     spell: null,
   };
   if (stageId !== null) { w.stage = stage === 1 ? stageId : stage; startStage(w, stageId); }
+  if (stageId !== null && walkIn) startWalkIn(w); // heroes walk in on their own, as at every stage start
   for (const e of enemies) addEnemy(w, e);
   return w;
 }
@@ -44,6 +45,7 @@ export const heroesOf = (w) => w.actors.filter((a) => a.kind === "hero");
 
 // One frame. `inputs[i]` is the held buttons of hero i ({ left, right, up, down, attack, jump, magic }).
 export function stepWorld(w, inputs = []) {
+  if (w.walkIn) inputs = walkInInputs(w, heroesOf(w).map((_, i) => inputs[i] ?? {}));
   if (w.spell) {
     // A spell is playing: everyone else is frozen; only the buttons are remembered.
     heroesOf(w).forEach((h, i) => {
