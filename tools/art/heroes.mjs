@@ -134,6 +134,9 @@ const POSES = [
   { name: "ride0", air: true, near: { a: 80, bend: 82 }, far: { a: 70, bend: 80 }, arm: IDLE, farArm: { sw: 20, bend: 40 } },
   // riding attack: seated, swing ahead while the beast attacks (fight's request)
   { name: "ride1", air: true, lean: 12, near: { a: 84, bend: 86 }, far: { a: 72, bend: 82 }, arm: { sw: 96, bend: 0 }, w: 100, farArm: { sw: -20, bend: 30 } },
+  // camp: asleep on the side, knees up, weapon hugged close; sleep1 breathes in (thief camp)
+  { name: "sleep0", air: true, asleep: true, near: { a: 64, bend: 90 }, far: { a: 52, bend: 96 }, arm: { sw: 6, bend: 24 }, w: 178, farArm: { sw: -6, bend: 20 }, farFree: true, rot: -90, place: "ground" },
+  { name: "sleep1", air: true, asleep: true, bob: 1, near: { a: 64, bend: 90 }, far: { a: 52, bend: 96 }, arm: { sw: 8, bend: 24 }, w: 178, farArm: { sw: -4, bend: 20 }, farFree: true, rot: -90, place: "ground" },
   // end of stage
   { name: "win0", near: { a: 14, bend: 4 }, far: { a: -14, bend: 4 }, arm: { sw: 176, bend: 0 }, w: 0, farArm: { sw: 20, bend: 130 }, farFree: true },
 ];
@@ -167,6 +170,7 @@ const ANIM = {
   ride: { frames: ["ride0"] },
   rideAttack: { frames: ["ride1"] },
   win: { frames: ["win0"] },
+  sleep: { frames: ["sleep0", "sleep1"], each: 50 },
 };
 
 // ---------- drawing ----------
@@ -358,7 +362,7 @@ function draw(id, pose) {
     P(hair, "hair");
     for (const [x, y] of [[-3, -3], [-1, -4], [1, -5], [-4, -1], [0, -3], [-2, -2]]) S(x, y, "hairS");
     S(-1, 1, "hairS"); S(-1, 0, "hair");
-    row(3, 5, -2, "hairS"); S(3, -1, "skinL"); S(4, -1, "eye"); S(5, -1, "line"); S(4, 0, "skinS");
+    row(3, 5, -2, "hairS"); S(3, -1, "skinL"); if (pose.asleep) { S(4, -1, "line"); S(5, -1, "line"); } else { S(4, -1, "eye"); S(5, -1, "line"); } S(4, 0, "skinS");
     row(3, 6, 2, "beard"); S(4, 3, "skinD"); S(5, 3, "beard"); row(0, 5, 4, "beard"); row(1, 4, 5, "beardS"); row(2, 3, 6, "beardS"); S(-1, 2, "beardS"); S(-1, 3, "beardS"); S(0, 3, "beard"); S(3, 1, "skinL");
   }
   if (id === "cretched") {
