@@ -125,4 +125,10 @@ Checked `Games\_library\ART-INDEX.md` (2026-12-02). Nothing fits: the 16×16 pix
 top-down and too small, Punatic's Big Island cast is painted comic art, Bramble's warriors are animals.
 
 ## ComfyUI and Midjourney requests
-None yet.
+The owner makes stage backgrounds in Midjourney from a blurred layout picture and a prompt (as for Rancher).
+
+**Stage 1, first section (640×224 of the ~1900 px stage)**, 2026-12-03. Layout: `docs/art/requests/axe-stage1-layout-blurred.png`
+(upload as the image prompt); zones: `axe-stage1-layout-guide.png`. Bottom 40%: the walkable street, kept plain.
+Prompt:
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, a lively small-town market street in rural East Africa in warm late-afternoon light, a row of brightly painted shopfronts with hand-painted signs and corrugated awnings, fruit and vegetable market stalls in front, a white minibus parked at the right, a big baobab tree and green hills behind, red dirt road filling the bottom 40% of the image, flat and clear for characters to walk on, a swirling purple magic portal glowing at the far left edge, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
