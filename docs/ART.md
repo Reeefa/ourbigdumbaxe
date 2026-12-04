@@ -214,3 +214,6 @@ Done: `game/art/stages/stage1-1.png`.
 
 ## The portal (art, 2026-12-03)
 `tools/art/portal.mjs` -> `game/art/portal.js`: our own swirl, 80x96, sits over the portal painted on stage1-1.png (centre at stage x 31, y 102). `open` (spark, slit, grows, 40 frames), `swirl` (loops), `spit` (flares when someone comes through), `close`. Previews: `docs/art/portal.png`, `docs/art/portal-open.gif` (opening scene: heroes tumble out, then the ape, rat and chef dog run off into town). play.js draws it on stage 1: opens at the start, then turns.
+
+## Thieves (owner's design, 2026-12-03)
+Replaces the meerkats. A man in a dark brown hoodie, hood up over a black beanie, sunglasses, full beard, blue jeans, yellow and white trainers, a crowbar and a sack. Drawn on the general rig in `tools/art/items.mjs` -> `game/art/items.js` (96x80 like the heroes, feet on 48, 76). potThief: black sack (as drawn); foodThief: burlap sack. Frames: run0-3, sleep0-1 (sitting, sack beside him), fly0, lie0. Preview: `docs/art/thief.png`, `docs/art/items.png`.

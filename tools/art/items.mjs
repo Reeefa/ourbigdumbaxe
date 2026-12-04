@@ -6,6 +6,7 @@
 // Our own pictures. Mike (fighter) calls a storm, Joe (amazon) calls fire, Cretched (dwarf) calls the earth up.
 import { Pix, rect, ellipse, limb, poly, writePNG, hex } from "./pix.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
+import { draw as rigDraw, POSES } from "./rig.mjs";
 
 const LETTERS = ".ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const D = Math.PI / 180;
@@ -150,50 +151,94 @@ function pot(t) { // magic pot, 16x16, two frames of shimmer
 function meat() { const px = new Pix(20, 14); px.paint(ellipse(8, 7, 7, 5), 7, 3, 4); px.paint(limb(13, 6, 18, 4, 2.4, 2), 8, 8, 8); px.paint(ellipse(18, 3, 1.8, 1.8), 8, 8, 8); px.set(5, 5, 4); px.outline(1); return px; }
 function bread() { const px = new Pix(20, 12); px.paint(ellipse(10, 6, 9, 4.6), 9, 10, 11); for (const x of [6, 10, 14]) px.line(x, 3, x + 2, 6, 10); px.outline(1); return px; }
 
-// Meerkat thieves: small, quick, carrying a sack (blue sack = pots, green = food). 48x40, feet on (24, 37), facing right.
-const THIEF_PAL = { line: "#1c1018", fur: "#c8a070", furS: "#8e6c46", furL: "#e8c898", mask: "#4a3426", sack: "#3a78c8", sackS: "#24508a", food: "#4a9a3a", foodS: "#2e6624", eye: "#f8f0e0" };
-const TN = Object.keys(THIEF_PAL), ti = (n) => TN.indexOf(n) + 1;
-function thief(pose, sackCol) {
-  const px = new Pix(48, 40), F = { x: 24, y: 37 };
-  const P = (m, n) => px.paint(m, ti(n), ti(THIEF_PAL[n + "S"] ? n + "S" : n), ti(THIEF_PAL[n + "L"] ? n + "L" : n));
-  const lie = pose.startsWith("lie") || pose === "fly0", sleep = pose.startsWith("sleep");
-  const step = pose.startsWith("run") ? +pose.slice(3) : 0, run = pose.startsWith("run");
-  const lean = run ? 20 : 0, hy = sleep ? F.y - 6 : F.y - 11;
-  // tail
-  P(limb(18, hy, 10, F.y - 2, 2.4, 1.4), "fur");
-  // legs
-  if (!sleep) for (const [far, ph] of [[true, 2], [false, 0]]) {
-    const a = run ? [34, 0, -32, 0][(step + ph) % 4] : 4;
-    const kx = 22 + Math.sin(a * D) * 5 + 2, ky = hy + 5, fx = 22 + Math.sin(a * D) * 11, fy = run && (step + ph) % 4 === 1 ? F.y - 4 : F.y;
-    const m = limb(22, hy, kx, ky, 3.4, 2.6); limb(kx, ky, fx, fy, 2.6, 2, m); limb(fx, fy, fx + 3, fy, 2, 2, m);
-    far ? px.paint(m, ti("furS"), ti("furS"), ti("fur")) : P(m, "fur");
-  }
-  // sack over the shoulder (behind), body, head
-  const bx = 22 + Math.sin(lean * D) * 10;
-  P(ellipse(bx - 8, hy - 12, 7, 6), sackCol);
-  px.set(bx - 4, hy - 17, ti("line")); px.set(bx - 3, hy - 18, ti("line"));
-  P(ellipse(22 + lean / 5, hy - 7, 5, 8), "fur");
-  px.paint(ellipse(24 + lean / 5, hy - 5, 2.6, 5), ti("furL"), ti("furL"), ti("furL"));
-  const hx = 24 + lean / 3, hyy = hy - 17;
-  P(ellipse(hx, hyy, 4.4, 4), "fur");
-  P(poly([[hx + 2, hyy - 1], [hx + 8, hyy + 1], [hx + 2, hyy + 3]]), "fur");
-  px.set(hx + 8, hyy + 1, ti("line"));
-  px.paint(ellipse(hx + 1, hyy - 1, 1.6, 1.4), ti("mask"), ti("mask"), ti("mask"));
-  if (sleep) { px.set(hx + 1, hyy - 1, ti("line")); px.set(hx + 2, hyy - 1, ti("line")); }
-  else { px.set(hx + 1, hyy - 1, ti("eye")); px.set(hx + 2, hyy - 1, ti("line")); }
-  px.set(hx - 3, hyy - 3, ti("furS"));
-  // near arm holding the sack's neck
-  P(limb(hx - 2, hy - 12, bx - 4, hy - 16, 2, 1.6), "fur");
-  let out = px;
-  if (lie) { out = px.rotate(pose === "fly0" ? -50 : -90, 24, 26); const bb = out.bounds(); if (pose !== "fly0") out = out.shift(0, F.y - bb.y1); }
-  if (pose !== "fly0") for (let y = F.y + 1; y < 40; y++) for (let x = 0; x < 48; x++) out.p[y * 48 + x] = 0;
-  out.outline(ti("line"));
-  return out;
+// Thieves (owner's design, 2026-12-03): a man in a dark brown hoodie with the hood up, black beanie,
+// sunglasses and a full beard, blue jeans, yellow and white trainers, a crowbar in his hand and a sack.
+// Drawn on the general rig (tools/art/rig.mjs): 96x80, feet on (48, 76), facing right.
+// potThief carries a black sack (as drawn); foodThief the same man with a burlap sack, so players can tell them apart.
+const THIEF_COL = {
+  line: "#1c1018", skin: "#6a3e28", skinS: "#48291a",
+  hood: "#4a3a36", hoodS: "#2c221f", hoodL: "#665450",
+  glint: "#a8a8b8",
+  jeans: "#56648c", jeansS: "#36405e", jeansL: "#7280a6",
+  shoe: "#f0b42a", shoeS: "#b07e18", sole: "#f0ece4",
+  sack: "#262026", sackS: "#121014",
+};
+const SACKS = { potThief: { sack: "#262026", sackS: "#121014" }, foodThief: { sack: "#a07c48", sackS: "#6a4e2a" } };
+const crowbar = {
+  draw: ({ gx, gy, wd, px, idx, dot }) => {
+    const [dx, dy] = wd, nx = -dy, ny = dx;
+    const bar = limb(gx - dx * 6, gy - dy * 6, gx + dx * 15, gy + dy * 15, 1.6);
+    // the hooked end, curling back
+    const hx = gx + dx * 15, hy = gy + dy * 15;
+    limb(hx, hy, hx + dx * 2 + nx * 3, hy + dy * 2 + ny * 3, 1.8, 1.6, bar);
+    limb(hx + dx * 2 + nx * 3, hy + dy * 2 + ny * 3, hx + nx * 5, hy + ny * 5, 1.6, 1.4, bar);
+    px.paint(bar, idx("line"), idx("line"), idx("line"));
+    for (let i = -3; i <= 9; i += 3) dot(gx + dx * i - nx * 0.4, gy + dy * i - ny * 0.4, "glint");
+  },
+};
+function thiefHead({ P, S, px, idx, hcx, hcy, rx, ry, pose }) {
+  // hood: round the back and over the top, the face open at the front
+  const hood = ellipse(hcx - 1.5, hcy - 0.5, rx + 2.4, ry + 1.8);
+  P(hood, "hood");
+  P(rect(hcx - rx - 1, hcy + 2, rx + 3, 6), "hood");
+  const face = new Set(); for (const k of ellipse(hcx + 1.2, hcy + 0.6, rx - 1, ry - 0.6)) { const [x] = k.split(",").map(Number); if (x >= hcx - 1) face.add(k); }
+  P(face, "skin");
+  // hood edge round the face
+  for (const k of face) { const [x, y] = k.split(",").map(Number); if (!face.has(`${x - 1},${y}`) && px.get(x - 1, y) === idx("hood")) px.set(x - 1, y, idx("hoodS")); }
+  // black beanie with a white tag, under the hood
+  for (const k of face) { const [x, y] = k.split(",").map(Number); if (y <= hcy - ry + 2.4) px.set(x, y, idx("line")); }
+  S(1, -ry + 2, "sole"); S(2, -ry + 2, "sole");
+  // nose
+  S(rx, 0, "skin"); S(rx + 1, 1, "skin"); S(rx, 1, "skinS");
+  // sunglasses (shut eyes when asleep show as no glint)
+  for (let x = 0; x <= 4; x++) S(x, -1, "line");
+  S(1, 0, "line"); S(3, 0, "line"); S(4, 0, "line");
+  if (!pose.asleep) S(2, -1, "glint");
+  // full beard round the jaw, the mouth a skin gap
+  for (const k of face) { const [x, y] = k.split(",").map(Number); if (y >= hcy + 2 || (y >= hcy + 1 && x <= hcx + 1)) px.set(x, y, idx("line")); }
+  S(3, 2, "skinS"); S(4, 2, "skinS"); S(rx, 2, "line");
+  // sleeping: little z's
+  if (pose.asleep) { const o = pose.zz || 0; for (const [x, y] of [[3, -9 - o], [4, -9 - o], [3, -8 - o], [4, -7 - o], [5, -7 - o], [6, -12 - o], [7, -12 - o], [6, -11 - o], [7, -10 - o]]) S(x, y, "sole"); }
 }
-const THIEF_POSES = ["run0", "run1", "run2", "run3", "sleep0", "sleep1", "fly0", "lie0"];
+// the sack: slung over the back by its neck (running), or set down beside him (asleep)
+const sackOnBack = ({ P, px, idx, hipX, hipY, b, pose }) => {
+  if (pose.asleep) { const m = ellipse(hipX - 14, hipY + 2, 7, 6.5); ellipse(hipX - 14, hipY - 4, 2.4, 2.2, m); P(m, "sack"); return; }
+  if (pose.noSack) return;
+  const cy = hipY - b.torso + 8, cx = hipX - 9;
+  const m = ellipse(cx, cy, 8, 9); ellipse(cx + 4, cy - 9, 2.6, 2.4, m);
+  P(m, "sack");
+  px.set(cx - 2, cy - 2, idx("sackS")); px.set(cx - 1, cy + 3, idx("sackS"));
+};
+const RUNS = [
+  { near: { a: 40, bend: 14 }, far: { a: -34, bend: 40 }, bob: 1 },
+  { near: { a: 8, bend: 30, lift: true }, far: { a: 4, bend: 6 } },
+  { near: { a: -34, bend: 40 }, far: { a: 40, bend: 14 }, bob: 1 },
+  { near: { a: 4, bend: 6 }, far: { a: 8, bend: 30, lift: true } },
+];
+const THIEF_POSES = {
+  ...Object.fromEntries(RUNS.map((r, i) => [`run${i}`, { lean: 16, ...r, arm: { sw: 50 + (i % 2 ? 6 : -6), bend: -60 }, w: 58, farArm: { sw: -28 + (i % 2 ? 10 : 0), bend: 70 } }])),
+  sleep0: { sit: true, asleep: true, lean: 14, near: { a: 86, bend: 6 }, far: { a: 80, bend: 20 }, arm: { sw: 30, bend: 40 }, w: 100, farArm: { sw: 10, bend: 20 }, place: "ground" },
+  sleep1: { sit: true, asleep: true, zz: 2, lean: 18, bob: 1, near: { a: 86, bend: 6 }, far: { a: 80, bend: 20 }, arm: { sw: 30, bend: 40 }, w: 100, farArm: { sw: 10, bend: 20 }, place: "ground" },
+};
+for (const p of POSES) if (p.name === "fly0" || p.name === "lie0") THIEF_POSES[p.name] = { ...p, noSack: true };
+const thiefSpec = (id) => ({
+  colors: { ...THIEF_COL, ...SACKS[id] },
+  build: { thigh: 10, shin: 10, hipH: 24, chest: 18, waist: 15, torso: 18, arm: [8, 8], limbW: 5.8, armW: 4.4, hunch: 2, head: [5, 5.8], hand: 2, footW: 4 },
+  idle: { sw: 50, bend: -60, w: 58 }, farIdle: { sw: -28, bend: 70 },
+  legs: { thigh: "jeans", shoe: "shoe", sole: "sole", knee: "jeansS" },
+  top: { mat: "hood", pattern: ({ T, hipX, chestY }) => { for (let y = chestY + 2; y <= chestY + 7; y++) { T(hipX + 4, y, "line"); T(hipX + 6, y, "line"); } } },
+  arms: { sleeve: "hood", sleeveLen: 1.85, skin: "skin" },
+  head: thiefHead, tail: sackOnBack, weapon: crowbar,
+});
+function thief(name, id) { return rigDraw(thiefSpec(id), { name, ...THIEF_POSES[name] }); }
 const THIEVES = {};
-for (const [id, col] of [["potThief", "sack"], ["foodThief", "food"]]) {
-  THIEVES[id] = { palette: TN.map((n) => THIEF_PAL[n]), frames: Object.fromEntries(THIEF_POSES.map((p) => { const px = thief(p, col); const bb = px.bounds(); return [p, { x: bb.x0, y: bb.y0, ...pack(crop(px, bb)), ground: p !== "fly0" }]; })) };
+for (const id of ["potThief", "foodThief"]) {
+  const frames = {}; let names;
+  for (const p of Object.keys(THIEF_POSES)) {
+    const r = thief(p, id); names = r.names; const bb = r.px.bounds();
+    frames[p] = { x: bb.x0, y: bb.y0, ...pack(crop(r.px, bb)), ground: p !== "fly0" };
+  }
+  THIEVES[id] = { palette: names.map((n) => thiefSpec(id).colors[n]), frames };
 }
 function crop(px, bb) { const o = new Pix(bb.x1 - bb.x0 + 1, bb.y1 - bb.y0 + 1); for (let y = bb.y0; y <= bb.y1; y++) for (let x = bb.x0; x <= bb.x1; x++) o.p[(y - bb.y0) * o.w + x - bb.x0] = px.get(x, y); return o; }
 
@@ -209,9 +254,10 @@ writeFileSync("game/art/items.js",
   `// Pickups and thieves, drawn in code by tools/art/items.mjs: don't edit by hand, run the tool.\n` +
   `// Pickups: palette + frames {w, h, rows}, drawn with the bottom middle on the ground point.\n` +
   `export const ITEMS = ${JSON.stringify({ palette: ITEM_PAL, pot: [pack(pot(0)), pack(pot(1))], meat: [pack(meat())], bread: [pack(bread())] })};\n` +
-  `// Thieves: meerkats with a sack (potThief: blue sack of pots; foodThief: green sack of food). 48x40 frames,\n` +
-  `// feet on (24, 37), facing right; frames cropped like heroes.js but rows are plain letters (no run-length).\n` +
-  `export const THIEF_SIZE = { w: 48, h: 40 }, THIEF_FOOT = { x: 24, y: 37 };\n` +
+  `// Thieves (owner's design): a hooded man with a crowbar and a sack (potThief: black sack of pots; foodThief:\n` +
+  `// burlap sack of food). 96x80 frames like the heroes, feet on (48, 76), facing right; frames cropped like\n` +
+  `// heroes.js but rows are plain letters (no run-length).\n` +
+  `export const THIEF_SIZE = { w: 96, h: 80 }, THIEF_FOOT = { x: 48, y: 76 };\n` +
   `export const THIEF_ANIM = ${JSON.stringify({ run: { frames: ["run0", "run1", "run2", "run3"], each: 6 }, sleep: { frames: ["sleep0", "sleep1"], each: 40 }, kicked: { frames: ["fly0", "lie0"] } })};\n` +
   `export const THIEVES = ${JSON.stringify(THIEVES)};\n`);
 
@@ -232,7 +278,7 @@ sheet("docs/art/magic.png", [
 ]);
 sheet("docs/art/items.png", [
   [{ px: pot(0), pal: ITEM_PAL }, { px: pot(1), pal: ITEM_PAL }, { px: meat(), pal: ITEM_PAL }, { px: bread(), pal: ITEM_PAL }],
-  THIEF_POSES.map((p) => ({ px: thief(p, "sack"), pal: TN.map((n) => THIEF_PAL[n]) })),
-  THIEF_POSES.slice(0, 4).map((p) => ({ px: thief(p, "food"), pal: TN.map((n) => THIEF_PAL[n]) })),
+  Object.keys(THIEF_POSES).map((p) => { const r = thief(p, "potThief"); return { px: r.px, pal: r.names.map((n) => thiefSpec("potThief").colors[n]) }; }),
+  Object.keys(THIEF_POSES).slice(0, 4).map((p) => { const r = thief(p, "foodThief"); return { px: r.px, pal: r.names.map((n) => thiefSpec("foodThief").colors[n]) }; }),
 ], 4);
 console.log("wrote game/art/magic.js, game/art/items.js, docs/art/magic.png and docs/art/items.png");
