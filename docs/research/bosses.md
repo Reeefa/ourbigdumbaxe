@@ -26,20 +26,39 @@ strong variants, so the faster timings apply.
 | Knights (with the hulk) | double cut 50/43/34, low thrust 26/19/14, triple cut 56 |
 | Overlord | see below |
 
-- **Hulk and Overlord brace against charges** (`0062D8`): when a hero runs or dash-attacks at them face to face, they
-  set a counter flag (what it triggers: likely a block or counter-hit, **to confirm**).
+- **Hulk and Overlord brace against charges** (`0062D8`): they back away from a hero running or dash-attacking at
+  them face to face (confirmed 2026-12-03, see "Boss patterns").
 
-### The Overlord (`0050DE` brain, `00542C` choice, `00267A`, `007B8E`, `0059B6`)
-- Sits still until the ending sequence lets it act (`FF3F1C`).
-- Under 100 px and lined up: its close attack (frame data has a sweep pose: power 8, 106 px reach, very tall box;
-  how its pose is set: **to confirm**, it does not use the shared script table).
-- Every **180 frames** (counter `$9C`) it either:
-  - **summons**: holds an orb above itself (actor `21`, 24 px in front, 112 px up), then lobs it: 3 px/frame sideways,
-    3 px/frame up, gravity 0.25. **Where the orb lands, a knight appears** (actor type `17`). Or
-  - **casts**: a spell that hits **both heroes for 8 points**; controls freeze while it plays.
-  Which one: it summons after 25 frames standing near the middle of the screen with the heroes over 100 px away,
-  otherwise it casts (flag `$97`; **likely**).
+### The Overlord, corrected (confirmed 2026-12-03, choice `00542C–0054D0`, held orb `00598A`, cast `0059B6`)
+- Sits still until the ending sequence lets it act (`FF3F1C`). Walks like other enemies (speed 0.625 / 0.8125).
+- A timer counts up every frame (`$9C`).
+- **Summon (every 180 frames)**: when the timer passes 180 and an enemy slot is free: it stops, raises an orb
+  (actor `21`, 24 px in front, 112 px up) for **35 frames**, then lobs it (3 sideways, 3 up, gravity 0.25, 20-frame
+  throw pose); **where it lands a knight appears**. No free slot: it waits.
+- **Cast**: when it is lined up with a hero, **100 px or more** away, and inside the screen (16–304 px from the left
+  edge) for **25 frames** in a row: raises the orb 35 frames, then casts magic that hits **both heroes for 8 points**
+  (everyone frozen, `magic.md` timeline). Also if the summon finds no free slot.
+- **Close**: lined up and under 100 px: its close attack (sweep box: power 8, knockdown, 106 px reach, very tall).
+  Its scripts are all one held pose, so the pose change for this move is set elsewhere: **how long it lasts: not
+  found** (open).
+- (Correction: earlier notes had summon and cast the other way round.)
 - When its last bar goes, it falls slowly (half gravity) and the ending begins (`005B58`, `005C0E`).
+
+## Boss patterns, all bosses (confirmed 2026-12-03; variants worked out by replaying each stage's commands)
+Stage bosses are ordinary kinds with strong colour variants; they pick moves by the kind's rules (`enemies.md`
+"How they move and pick attacks") and move by the shared rules (two attackers per hero, spacing per kind).
+| Stage, boss | Variant | Moves and when (spacing: near / attack under / line-up) | Timings (start + frames; total) |
+| --- | --- | --- | --- |
+| 1, giant | 0 | under 34 px and hero on foot: grab; under 72: big swing; else walks in (50 / 70 / 6) | swing 13 + 5, 28; grab 0 + 24, 70, then throws |
+| 2, hulk | 0 | lined up: under 50 close swing, 50–99 long swing (70 / 120 / 8); backs off from a running/dashing hero face to face | long 19 + 5, 34; close 16 + 6, 34 |
+| 2, knights with it | 2 | under 55 random pick of double cut / low thrust / triple cut; 118–149: 50% leaping attack | 34 / 14 / 37 |
+| 3, tall soldiers | 2 | under 56 double swing; spin back hit on a hero behind; two back hits if heroes both sides | 46 (14 + 3, 32 + 3); back 22 (8 + 4); two 34 |
+| 4, two giants | 1 or 2 | as stage 1 | swing 9 + 3, 20 (variant 1) or 13 + 5, 28 |
+| 5, two hulks | 3 | as stage 2 | long 13 + 3, 23; close 12 + 4, 26 |
+| 6, hulk + 3 tall soldiers | hulk 3 (likely), tall 2 | as above | as above |
+| 7, Overlord | 0 | summon every 180 frames, cast after 25 frames lined up far, close attack under 100 | orb 35 frames; spell as `magic.md` |
+- Brace (`0062D8`): the hulk and the Overlord back away at 1.25 × speed from a hero running or dash-attacking at
+  them face to face within 12 px of depth (this is the "brace" flag; it makes them retreat, not block).
 
 ## Actors 20, 21, 75 (confirmed)
 | Actor | What it is | Numbers |

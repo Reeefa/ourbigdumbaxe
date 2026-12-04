@@ -120,3 +120,39 @@ A dropped item pops up 7 px/frame, drifts 0.5 px/frame until it lands, and stays
 9. Camp after stage 1, player 1 holds 2 pots: the first thief hops in, runs left to player 1, then mills about.
 10. A camp thief with 1 pot is knocked down: a pot drops; on the next knockdown nothing drops and it runs off left.
 11. A thief takes 50 slashes: it never dies.
+
+## Stages 1–7 for pacing (confirmed 2026-12-03 from the spawn lists `075264`, lock lists `075280`, waves `075272`/`0752B0`; parser `tools/stagefull.py`)
+Counts include lock waves. "Easy / normal / hard" = what spawns on that setting. Pot carriers are kind 4 (2 pots each).
+"Riders" = enemies that enter already on a beast (the only way beasts appear in stages: list commands 21 = body-A
+beast, 22 = sweep beast). Stage length = last spawn trigger; the boss lock is where the final fight happens.
+
+| Stage | Length | Locks (positions) | Enemies easy / normal / hard | Mix (normal) | Riders | Pot carriers | Items lying on the ground | Final fight (boss lock) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1904 | 7: 336, 576, 784, 1088, 1248, 1408, 1744 | 17 / 21 / 24 | soldiers A 12, B 6, giant 1 | 1 (carrier on a body-A beast) | 2 | 0 | 1744: giant + 2–3 soldiers A |
+| 2 | 1952 | 8: 288 … 1760 | 16 / 20 / 30 | knights 13, soldiers 3, hulk 1 | 1 (carrier on the sweep beast) | 3 | 2 | 1760: hulk + 2–3 knights |
+| 3 | 1408 | 8: 224 … 1264 | 18 / 21 / 23 | soldiers A 8, B 5, tall 4, giants 2 | 0 | 2 | 0 | 1264: 3–4 tall soldiers |
+| 4 | 1952 | 8: 224 … 1728 | 21 / 21 / 26 | tall 9, knights 7, giants 2, soldiers 2 | 1 (carrier on a body-A beast) | 1 | 4 | two giants walk in (scripted) near 1728 |
+| 5 | 1696 | 8: 224 … 1408 | 21 / 26 / 28 | soldiers A 8, B 8, giants 2, tall 2, hulks 2 | 4 (2 carriers on sweep beasts, soldiers on each beast) | 4 | 0 | 1408: a thief scene, then 2 hulks (easy: 1 hulk + 3 soldiers) |
+| 6 | 1984 | 8: 272 … 1760 | (not played on easy) / 31 / 36 | soldiers 9, tall 6, knights 6, carriers 6, giants 3, hulk 1 | 0 | 6 | 0 | 1760: 3 tall soldiers + hulk |
+| 7 | 480 | 1: 160 | 1 | the Overlord | 0 | 0 | 0 | 160: the Overlord (summons knights) |
+
+Lock waves beyond the boss locks: stage 1 lock 1 (2 soldiers walk in); stage 2 locks 4 and 6 (3 and 2 knights, hard
+only); stage 4 locks 5 and 7 (2 extra, hard only); stage 6 locks 2 and 3 (a scripted scene, then 2 giants each,
+normal/hard). Every other lock is just "beat what's on screen".
+
+**Easy ends after stage 5** (likely, `009CE8`: finishing stage 5 on easy goes to an ending instead of stage 6);
+stage 6's only easy-only records are 3 knights. Pacing in short: 7–8 locks per stage, about 20–30 enemies, a
+beast rider in stages 1, 2, 4 and 5, pot carriers in every stage but 7, food lying about only in stages 2 and 4.
+Camps (with thieves) after stages 1–4 (above).
+
+### List commands seen (for reference)
+0 spawn; 1/2 spawn when a slot frees; 3–8 colour variant for kinds 0, 1, 5; 9–11 for kinds 2, 3; 12–14 for kind 4;
+15–17 for kinds 6–8; 18–20 palette (screen tint); 21/22 enemy on a beast (body A / sweep beast); 23 boss music;
+24–27 more variants (beasts, likely); 28–36 scripted entrance (walk in, or wait 360 + 120 × n frames); 37–40 a timed
+scene actor (`3F`); 41 enter from the edge; 42 put an item or object on the ground. Type flag bit 7 on a soldier: it
+chases one of the fleeing villagers (actors `52–58`, scenery that can't be hit) in stages 1 and 2 (likely).
+
+### Test cases (stages)
+12. Stage 2 on hard: 30 enemies in all (normal 20).
+13. Stage 5 on easy: the final lock brings 1 hulk and 3 soldiers instead of 2 hulks; after it the game ends (likely).
+14. Stage 4: no screen-lock boss wave; the two giants come from the scroll list near the end.

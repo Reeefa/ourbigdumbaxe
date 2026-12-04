@@ -92,3 +92,12 @@ sweep beast [0, 24, 24, 24]. Riding does not change the beast's box; the rider k
    other keeps attacking or waiting.
 10. Enemy on the breath beast, hero lined up 60 px away: the beast breathes (power 8).
 11. Enemy rider hit by a slash: knocked off, no damage; the beast stands free and its 300 countdown restarts.
+
+## Beast hit frames (confirmed 2026-12-03, scripts `00681A`, `006824`, `006846`)
+Frames from the start of the attack; every listed pose has a hit box (power 8, knockdown).
+| Beast | Script (pose:frames) | Hit frames |
+| --- | --- | --- |
+| Tail | `02:3 04:3 05:5 02:8` (19) | **6–10** (behind, after turning) |
+| Breath | `07:3 08:3 09:2 08:1 09:1 … 09:2 08:3 07:3 02:8` (33) | the flame is out **0–24**: reach 76 at 0–2 and 22–24; 92 at 3–5, 8, 10, 12, 14, 16, 19–21; 108 at 6–7, 9, 11, 13, 15, 17–18 |
+| Sweep | `07:2 08:2 09:5 08:2 07:2 ~07:2 08:2 09:5 08:2 07:2` (26) | **2–3 and 9–10** behind; turns at 13; **15–16 and 22–23** on the other side |
+A target hit once can't be hit again until its reaction ends (knocked down: not until it is up and acting).
