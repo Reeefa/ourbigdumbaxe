@@ -1,7 +1,5 @@
 # fight handover
-Status: jump, dash, dash-jump and back attacks plus the down-stab done on branch fight (2548b7e); next is health bars, lives, respawn and continues.
-- moves.js bottom: strike() hits a box once per target per list (low=true also hits lying foes); startAirAttack/stepAirAttack (jumpAttack -> dashJumpThrust or fall on a running jump); stepDashHit; startBackAttack/stepBackAttack run tuning.move.back[role].
-- hero.js: back attack = pressed.back (input.back, or attack+jump both down with one new); "bounce" state after a dash connects; air move cleared on landing.
-- combat.js: OPEN adds bounce and back; applyHit on a lying target only takes damage (dead if beaten).
-- Air boxes hang below the hero (tuning.move.airBoxesHang, guess). Five questions asked of research; swap in answers.
-- Next: item 5 (health bars, lives, respawn with invincibility, continues). tuning.score has the numbers; heroes need invincible counting down and hittable() already checks it.
+Status: health bars, lives, respawn and continues done on branch fight (ef7d692); next is research's second-pass numbers.
+- game/sim/run.js: lifeBars/fullHealth (option index + respawnHealthBonus = the option's bars), respawn, stepDeath (dead blink -> lives-1 -> respawn or "out"), continueHero, finished, pointsFor/award (called from applyHit when a hit beats an enemy; applyHit takes magic: true for the x3), strength.
+- hero.js: invincible counts down each frame; stepDeath runs before reactions. Heroes are never set gone.
+- Next, item 2: research's notes of 2026-12-04 (active frames, hitDepth 8 strict, grab < 12, hero/enemy lie and get-up times, 20 frames unhittable after a hero gets up, enemy knockback 3.5, bodies with centres, thrown enemy 4/3 and knocks down others for 8). Research says no down-stab: lying enemies can't be hit, so the thrust's low hit on lying enemies goes against rule 1. Take it out (or put it behind a tuning switch, off) and tell the lead the FEATURES box needs the owner.
