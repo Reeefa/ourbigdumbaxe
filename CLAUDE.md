@@ -62,5 +62,5 @@ Each session's brief, branch and files are in `docs/SESSIONS.md`:
 ## Before listing
 - [x] `game/data/name.js`: name, save id `axe`, address (2026-12-02)
 - [x] `wrangler.jsonc`: name `axe`, route `axe.punatic.org`
-- [ ] Own `og-image.jpg`, `favicon.ico`, `apple-touch-icon.png` (still the template's)
+- [x] Own `og-image.jpg`, `favicon.ico`, `apple-touch-icon.png` (art, 2026-12-03)
 - [ ] Added to `Games\GAMES.md`; punatic.org project adds its card when `LISTED = true`

@@ -7,7 +7,7 @@
 //   rat = soldier B (kind 1): our own slim rat in a teal bowling shirt, one torn ear, a glowing eye.
 import { Pix, rect, ellipse, limb, poly, writePNG, hex } from "./pix.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { CAST, drawCast, drawPan, PROP_PALETTE } from "./cast.mjs";
+import { CAST, drawCast, drawPan, PROP_PALETTE, drawOrb, ORB_PALETTE } from "./cast.mjs";
 import { EXTRA_ANIM } from "./rig.mjs";
 
 export const W = 96, H = 80, FOOT = { x: 48, y: 76 };
@@ -84,6 +84,7 @@ const POSES = [
   // beasts
   { name: "mount0", lean: 10, near: { a: 82, bend: 80, lift: true }, far: { a: -6, bend: 4 }, arm: { sw: 120, bend: 20 }, w: 60, farArm: { sw: 110, bend: 20 }, farFree: true },
   { name: "ride0", air: true, near: { a: 80, bend: 82 }, far: { a: 70, bend: 80 }, arm: IDLE },
+  { name: "ride1", air: true, lean: 12, near: { a: 84, bend: 86 }, far: { a: 72, bend: 82 }, arm: { sw: 96, bend: 0 }, w: 100, farArm: { sw: -20, bend: 30 } },
 ];
 
 const ANIM = {
@@ -100,6 +101,7 @@ const ANIM = {
   held: { frames: ["held0"] },
   mount: { frames: ["mount0"] },
   ride: { frames: ["ride0"] },
+  rideAttack: { frames: ["ride1"] },
 };
 
 // ---------- drawing ----------
@@ -350,7 +352,7 @@ for (const id of Object.keys(CAST)) {
   sheets.push({ id, frames: Object.fromEntries(Object.entries(c.frames).map(([k, v]) => [k, v.px])), palette: c.palette, frame: c.frame });
 }
 const pans = drawPan();
-const PROPS = { pan: { palette: PROP_PALETTE, size: 16, frames: pans.map((p) => p.rows(LETTERS)) } };
+const PROPS = { pan: { palette: PROP_PALETTE, size: 16, frames: pans.map((p) => p.rows(LETTERS)) }, orb: { palette: ORB_PALETTE, size: 16, frames: drawOrb().map((p) => p.rows(LETTERS)) } };
 
 mkdirSync("game/art", { recursive: true });
 mkdirSync("docs/art", { recursive: true });
@@ -361,7 +363,7 @@ writeFileSync("game/art/enemies.js",
   `export const ENEMIES = ${JSON.stringify(out)};\n` +
   `// Moves only some enemies have: an enemy lists its own in \`more\` (thrower: throw; locals: dazed, cheer).\n` +
   `export const MORE_ANIM = ${JSON.stringify(EXTRA_ANIM)};\n` +
-  `// Things enemies throw: the thrower's pan, 4 spinning frames, ${16}x${16}, centre 8,8, rows of palette letters.\n` +
+  `// Things enemies throw: the thrower's pan and the boss's summoning orb (a spore pod), 4 spinning frames each, ${16}x${16}, centre 8,8, rows of palette letters.\n` +
   `export const PROPS = ${JSON.stringify(PROPS)};\n`);
 
 function sheet(file, list, palette, Z, cols, F = { w: W, h: H, foot: FOOT }) {

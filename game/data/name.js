@@ -8,7 +8,7 @@
 export const ID = "axe";
 export const NAME = "Our Big Dumb Axe";
 export const DESCRIPTION = "A side-on fantasy brawler: three heroes, magic, beasts to ride. Alone, with a friend, or head to head. Free in your browser.";
-export const IMAGE_ALT = "A three-by-three grid of crosses and noughts"; // describes og-image.jpg for screen readers and link previews
+export const IMAGE_ALT = "Three pixel-art barbarian heroes with a sword, a glowing orb and a big axe, standing on a red dirt market street under the title Our Big Dumb Axe"; // describes og-image.jpg for screen readers and link previews
 export const SITE = "https://axe.punatic.org"; // the game's own address, no slash at the end
 export const LISTED = false; // false: search engines are asked to stay away (noindex). Set true when punatic.org lists the game
 export const THEME = "#16130f"; // the browser bar colour on phones (match --bg in style.css)

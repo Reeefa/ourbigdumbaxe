@@ -106,3 +106,39 @@ test("the thrower's pan: four 16x16 spinning frames in its palette", () => {
   assert.equal(p.frames.length, 4);
   for (const f of p.frames) { assert.equal(f.length, 16); for (const r of f) { assert.equal(r.length, 16); for (const ch of r) assert.ok(LETTERS.indexOf(ch) <= p.palette.length); } }
 });
+
+import { BEASTS, ANIM as BEAST_ANIM, SIZE as BEAST_SIZE, FOOT as BEAST_FOOT, FLAMES, RIDER_SEAT } from "../game/art/beasts.js";
+import { EFFECTS, SPELLS } from "../game/art/magic.js";
+import { ITEMS, THIEVES, THIEF_ANIM } from "../game/art/items.js";
+
+test("three beasts: tail, breath and sweep, every frame fits and rests on the ground, with a saddle", () => {
+  assert.deepEqual(Object.values(BEASTS).map((b) => b.kind).sort(), ["breathBeast", "sweepBeast", "tailBeast"]);
+  for (const [id, b] of Object.entries(BEASTS)) {
+    assert.ok(b.palette.length <= 15, `${id}: ${b.palette.length} colours`);
+    for (const a of [...Object.values(BEAST_ANIM), b.attack]) for (const f of a.frames) assert.ok(b.frames[f], `${id}: missing ${f}`);
+    for (const [f, fr] of Object.entries(b.frames)) {
+      assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= BEAST_SIZE.w && fr.y + fr.rows.length <= BEAST_SIZE.h, `${id} ${f}: out of the frame`);
+      for (const r of fr.rows) assert.equal(unpack(r).length, fr.w);
+      if (fr.ground) assert.equal(fr.y + fr.rows.length - 1, BEAST_FOOT.y + 1, `${id} ${f}: lowest row`);
+      assert.ok(fr.saddle, `${id} ${f}: no saddle`);
+    }
+  }
+  assert.ok(BEASTS.dragon.frames.atk1.mouth);
+  assert.deepEqual(FLAMES.frames.map((f) => f.w), [76, 76, 92, 92, 108, 108]);
+  for (const id of Object.keys(HEROES)) assert.ok(RIDER_SEAT[id]);
+});
+
+test("magic: every hero's levels are covered once, and each scene's effects exist", () => {
+  const most = { joe: 8, mike: 5, cretched: 4 };
+  for (const [id, n] of Object.entries(most)) {
+    const levels = SPELLS[id].flatMap((s) => s.levels).sort((a, b) => a - b);
+    assert.deepEqual(levels, Array.from({ length: n }, (_, i) => i + 1));
+    for (const s of SPELLS[id]) for (const e of s.uses) assert.ok(EFFECTS[e], `${id}: no effect ${e}`);
+  }
+  for (const [id, e] of Object.entries(EFFECTS)) for (const f of e.frames) { assert.equal(f.rows.length, f.h); for (const r of f.rows) assert.equal(r.length, f.w, id); }
+});
+
+test("pickups and thieves", () => {
+  assert.ok(ITEMS.pot.length && ITEMS.meat.length && ITEMS.bread.length);
+  for (const t of Object.values(THIEVES)) for (const a of Object.values(THIEF_ANIM)) for (const f of a.frames) assert.ok(t.frames[f], f);
+});

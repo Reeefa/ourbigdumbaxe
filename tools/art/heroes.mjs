@@ -112,6 +112,9 @@ const POSES = [
   // dash attack hop, dash-jump downward thrust (also the down-stab)
   { name: "dash0", air: true, lean: 20, near: { a: 46, bend: 30 }, far: { a: -40, bend: 40 }, arm: { sw: 82, bend: 0 }, w: 86, farArm: { sw: -40, bend: 20 } },
   { name: "thrust0", air: true, lean: 6, ...TUCK, arm: { sw: 14, bend: 0 }, w: 180, farArm: { sw: 20, bend: 20 } },
+  // down-stab on an enemy lying at the hero's feet (owner, 2026-12-03): raise the blade point down, stab into the ground ahead
+  { name: "stab0", lean: -6, bob: 1, ...BRACE, arm: { sw: 140, bend: 20 }, w: 172, farArm: { sw: 130, bend: 30 }, farFree: true },
+  { name: "stab1", lean: 20, bob: -6, near: { a: 40, bend: 50 }, far: { a: -18, bend: 40 }, arm: { sw: 62, bend: 0 }, w: 176, farArm: { sw: 56, bend: 10 }, farFree: true },
   // back attack: hit behind, hit in front (low sweep)
   { name: "back0", lean: -10, ...BRACE, arm: { sw: -72, bend: 0 }, w: -100, farArm: { sw: 30, bend: 40 }, farFree: true },
   { name: "back1", lean: 16, ...LUNGE, arm: { sw: 76, bend: 10 }, w: 122, farArm: { sw: -40, bend: 20 } },
@@ -129,6 +132,8 @@ const POSES = [
   // beasts: climb on, ride (seated; the beast does the rest)
   { name: "mount0", lean: 10, near: { a: 82, bend: 80, lift: true }, far: { a: -6, bend: 4 }, arm: { sw: 120, bend: 20 }, w: 60, farArm: { sw: 110, bend: 20 }, farFree: true },
   { name: "ride0", air: true, near: { a: 80, bend: 82 }, far: { a: 70, bend: 80 }, arm: IDLE, farArm: { sw: 20, bend: 40 } },
+  // riding attack: seated, swing ahead while the beast attacks (fight's request)
+  { name: "ride1", air: true, lean: 12, near: { a: 84, bend: 86 }, far: { a: 72, bend: 82 }, arm: { sw: 96, bend: 0 }, w: 100, farArm: { sw: -20, bend: 30 } },
   // end of stage
   { name: "win0", near: { a: 14, bend: 4 }, far: { a: -14, bend: 4 }, arm: { sw: 176, bend: 0 }, w: 0, farArm: { sw: 20, bend: 130 }, farFree: true },
 ];
@@ -150,6 +155,7 @@ const ANIM = {
   jumpAttack: { frames: ["jatk0", "jatk1"], hit: 1 },
   dash: { frames: ["dash0"] },
   thrust: { frames: ["thrust0"] },
+  downStab: { frames: ["stab0", "stab1", "stand0"], hit: 1 },
   back: { frames: { amazon: ["back1", "back0"], fighter: ["back1", "back0", "back1", "jatk1"], dwarf: ["back0", "back1"] } },
   cast: { frames: ["cast0", "cast1"] },
   hurt: { frames: ["hurt0"], each: 12 },
@@ -159,6 +165,7 @@ const ANIM = {
   held: { frames: ["held0"] },
   mount: { frames: ["mount0"] },
   ride: { frames: ["ride0"] },
+  rideAttack: { frames: ["ride1"] },
   win: { frames: ["win0"] },
 };
 
