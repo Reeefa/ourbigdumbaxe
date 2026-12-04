@@ -1,5 +1,5 @@
 # research handover
-Status: fight's four guesses, ui's same-hero question and all body/hit boxes done (branch research, 3368e16); waiting for a new NEXT list.
-- Open items if wanted: Overlord close-attack trigger, brace flag (0062D8), thrown weapon damage, middle grade names, duel pots, +01 bit 6 (+2 depth near the screen edge).
+Status: magic timings and fight's five questions done (branch research, 830de9d); next is enemy movement rules.
+- Open: amazon 1-3 circling wait and amazon 8 palette wait (likely only); enemy spell scene; Overlord close-attack trigger, brace flag (0062D8), thrown weapon damage, middle grade names, duel pots.
 - ROM in scratch; re-download Drive id 1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q if gone.
-- Frame tables: past each table's real pose count frames.py prints garbage; trust only poses with sane values.
+- Frame tables: past each table's pose count (first word / 2) frames.py prints garbage.
