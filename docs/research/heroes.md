@@ -65,7 +65,7 @@ Frames = total length of the move. Active = the pose that can hit. Reach = how f
 | Jump attack | until landing | 4 | 44 / 52 / 52 | **6** | yes |
 | Dash attack | 20 frames slide | — | 42 / 28 / 38 | 4 | yes |
 | Dash-jump attack (hold attack) | until landing | held | 16 / 18 / 20, low (near the feet) | **12** | yes |
-| Back attack (B+C) | 31 + air / 28 + air / 37 | see below | see below | 6 | yes |
+| Back attack (B+C) | 33 + air / 28 + air / 37 | see below | see below | 6 | yes |
 
 Sounds: slash and jab share one swing sound; finisher, heavy swing and jump attack each have their own.
 
@@ -74,15 +74,28 @@ While running, press attack: a short hop (amazon +28 px up, fighter and dwarf +1
 **20 frames**. If it connects, the hero bounces back: up 1.5 px/frame and a quarter of the run speed backward.
 
 ### Jump attacks (confirmed, `0009B4`, `000C2C`)
+Air hit boxes are measured **up from the hero's current height** (the box setup adds the actor's height, `00477E`),
+same as on the ground. So a jump attack only reaches a standing enemy in the low part of the jump: amazon jump attack
+[20, 40, 24, 32] against soldier A [0, 32, 12, 24] lands while her feet are under 48 px (|h + 40 − 32| < 56);
+the running-jump thrust [8, 16, 8, 20] while under 60 px. That is the original's feel, not a bug.
+The dash attack's hitting pose (`20`) is out for the whole 20-frame slide (`000BB4`, `000BCC`) until it connects.
 Attack in the air while still rising faster than 5 px/frame is ignored (so not right at take-off).
 - From a standing jump: 2-frame wind-up, then the hitting pose (power 6, knockdown).
 - From a running jump: same, then **holding attack keeps a downward thrust** (power 12, hit box low at the feet)
   until landing; letting go of attack returns to the normal falling pose after the 4th step.
 
-### Back attack, B+C (confirmed, `000A38`, scripts `072E52`)
-- Amazon: leaps forward (up 5 px/frame, forward 1.5 px/frame) and hits **in front and behind** (two hits, power 6 each).
-- Fighter: a spin with three hitting poses (power 6, close in front), then a short jump with the jump-attack pose.
-- Dwarf: hits **behind**, then in front (power 6 each).
+### Back attack, B+C (confirmed 2026-12-03, `000A38–000AF4`, scripts `072E52`: amazon `072E58`, fighter `072E6E`, dwarf `072E88`)
+Frames from the start (frame 0). Boxes [centre in front (negative = behind), centre up from the hero's current height,
+half width, half height]; all hits power 6, knockdown. "Sends back" = the hit's flag that knocks the target away
+the other way (used on hits behind, `0047AE`, `001708`).
+
+| Hero | Movement | Hits: frames, box | Ends |
+| --- | --- | --- | --- |
+| Amazon | hops **backward** from frame 0: up 5 px/frame, back 1.5 px/frame | frames 5–12 in front [16, 32, 24, 30]; frames 27–28 behind [−16, 30, 24, 30], sends back | holds the last pose until landing (33 frames of script) |
+| Fighter | stands for the spin, then at frame 28 hops: up 5.5, 1.25 px/frame the way he then faces | frames 7–9 and 10–12 [8, 32, 16, 32]; 13–15 [32, 48, 26, 24]; at frame 22 he **turns round**, 22–24 [8, 32, 16, 32] (now the other side); once falling: 3 frames, then the jump-attack pose 10 frames [28, 36, 24, 32] | landing |
+| Dwarf | stays put | frames 8–10 behind [−36, 40, 36, 16], sends back; 20–22 in front [36, 40, 36, 16]; 26–28 behind again | frame 37 |
+
+(Correction: the amazon's hop goes backward, not forward. Her body box is a point in her airborne poses.)
 
 ### Grab and throw (confirmed, `000E4A`, `000ECC`)
 - Grab happens from the attack button (table above). The hold lasts 12 + 20 + 20 frames.
