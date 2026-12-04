@@ -56,7 +56,7 @@ Stage bosses are ordinary kinds with strong colour variants; they pick moves by 
 | 3, tall soldiers | 2 | under 56 double swing; spin back hit on a hero behind; two back hits if heroes both sides | 46 (14 + 3, 32 + 3); back 22 (8 + 4); two 34 |
 | 4, two giants | 1 or 2 | as stage 1 | swing 9 + 3, 20 (variant 1) or 13 + 5, 28 |
 | 5, two hulks | 3 | as stage 2 | long 13 + 3, 23; close 12 + 4, 26 |
-| 6, hulk + 3 tall soldiers | hulk 3 (likely), tall 2 | as above | as above |
+| 6, hulk + 3 tall soldiers | hulk 4, tall 1 (corrected 2026-12-03) | as above | as above |
 | 7, Overlord | 0 | summon every 180 frames, cast after 25 frames lined up far, close attack under 100 | orb 35 frames; spell as `magic.md` |
 - Brace (`0062D8`): the hulk and the Overlord back away at 1.25 × speed from a hero running or dash-attacking at
   them face to face within 12 px of depth (this is the "brace" flag; it makes them retreat, not block).

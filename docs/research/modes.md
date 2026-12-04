@@ -163,14 +163,37 @@ In all, about **25 s of scripted scene + text + credits (2–3 minutes with cred
 - For comparison, the full ending's message (#6) says the long battle is over, the evil emperor is beaten, the world
   is at peace, and you are a true hero.
 
-### Between stages: the map screen (found 2026-12-03, `009E2A–009EE8`, texts `074772` #0–#4)
-After each of stages 1–5 (after the camp for 1–4) a **map screen** shows the journey so far and types a short story
-note (one letter every 4 frames, then held 180 frames; start skips it), then the next stage loads. The notes, in
-substance: 1 → we set out for the ancient ruins; 2 → the ruins were the enemy's base, destroyed, now on to their
-headquarters; 3 → mountains block the castle, so we go through a cave; 4 → through the hot cave, at the castle gate;
-5 → the enemy lord must be inside: the real battle starts. (Correction to "no story scene": there is none before
-stage 1, but there is one between every stage.)
+### Between stages: the map screen (confirmed 2026-12-03, game states 12–13 `009E2A–009EE8`, map `00A840`, pan `00A8C0`, notes `00EFD4`, texts `074772` #0–#4)
+**When**: after stages 1–4 (after the camp) and after stage 5 (no camp), on normal and hard. Not after stage 6
+(straight to stage 7) and not after stage 5 on easy (the short ending instead) (`009CDA–009D1C`).
+**What is on it**:
+- A painted map made of **two area pictures side by side** (or one for the last), the area just cleared and the
+  next (map tiles `04BD1E`, pieces per stage `074AB8`).
+- **Each player's panel**: player number, hero name, and points (this stage's points are added to the total here;
+  plus a second number worked out from the points (meaning not decoded)) (`00A9B4–00AA4E`).
+- **The map pans** slowly from the cleared area to the next (no marker sprite; the whole map scrolls):
+| After stage | Pan | Speed | Frames | Distance |
+| --- | --- | --- | --- | --- |
+| 1 | sideways | 0.25 px/frame | 448 | 112 px |
+| 2 | sideways | 0.25 | 448 | 112 |
+| 3 | sideways | 0.25 | 288 | 72 |
+| 4 | sideways | 0.25 | 608 | 152 |
+| 5 | down | 0.25 | 384 | 96 |
+- **The note** types one letter (or space or line break) every **4 frames** after a 10-frame pause, then holds
+  **180 frames**; the screen ends when the note is done (the pan may still be moving) (`00EFD4–00F09C`).
+| After stage | Note (substance only) | Characters | Frames to type | With hold |
+| --- | --- | --- | --- | --- |
+| 1 | After the fight in the wrecked village, we set out for the old ruins. | 85 | 350 | 530 (8.8 s) |
+| 2 | The ruins were the enemy's base; we destroyed it and now head for their headquarters. | 130 | 530 | 710 (11.8 s) |
+| 3 | High mountains block the enemy's castle, so we go through a cave with a dragon's name. | 141 | 574 | 754 (12.6 s) |
+| 4 | Through the long, burning-hot cave, we stand before the castle gate. | 99 | 406 | 586 (9.8 s) |
+| 5 | The enemy lord must be inside; take heart, the real fight starts now. | 100 | 410 | 590 (9.8 s) |
+- **Skip**: any button (A, B, C or Start) ends the screen at once (`0097B4`, `00C362`).
+- Controls are locked for the heroes; the next stage loads after it, with the usual walk-in.
+For our game (rule 2): our own map and our own notes; the timings above are the original's baseline.
 
-### Test cases (opening and ending)
-12. Stage start: heroes walk in by themselves; the player can act 10 frames after one is 64 px into the screen.
-13. Overlord beaten: 9 s of scene before the fade to the ending text; the text holds 800 frames.
+### Test cases (map screen)
+14. After stage 2: the map pans 112 px over 448 frames; the note types for 530 frames and holds 180; the screen ends
+    at 710 frames.
+15. Pressing a button at frame 50 ends the map screen at once.
+16. After stage 6: no map screen; stage 7 starts.

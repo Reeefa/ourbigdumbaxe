@@ -156,3 +156,119 @@ chases one of the fleeing villagers (actors `52–58`, scenery that can't be hit
 12. Stage 2 on hard: 30 enemies in all (normal 20).
 13. Stage 5 on easy: the final lock brings 1 hulk and 3 soldiers instead of 2 hulks; after it the game ends (likely).
 14. Stage 4: no screen-lock boss wave; the two giants come from the scroll list near the end.
+
+## Stage layouts in detail, stages 1–7 (confirmed 2026-12-03; spawn list `075264`, locks `075280`, waves `075272`/`0752B0`, lock logic `00AD12`, spawner `00AF46`; tools `stagemd.py`, `stagedetail.py`)
+### How the pieces work (all stages)
+- **Scroll spawns**: each list entry has a spawn point; it comes in when the **screen's right edge** (camera + 320)
+  reaches that point (`00AF5C`), one entry per frame, in list order. Most walk in from the right edge; "from the
+  screen edge" ones enter specially; "walks in on cue" ones wait (360 + 120 × n frames) or walk in scripted.
+- **Locks**: the screen stops when the **camera's left edge passes the lock position** (`00D9CA`). Nothing more scrolls
+  in. The game waits until **every enemy on screen is beaten** (`00B2F0`), then sends the lock's first wave; each next
+  wave comes when the last is beaten. When the list ends, a "go" arrow shows for **55 frames** and the screen moves
+  on (`00AD96`, `00AE58`). The last lock ends the stage instead (60 frames after, if no one is mid-death).
+- **How many at once**: there are **5 enemy slots**, so at most 5 enemies at once; a whole wave comes together, except
+  entries marked "waits for a free slot", which come when one of the last two slots is empty (bosses use this).
+- Variants (v0–v5) set speed, timing, ranges and health (`enemies.md`). Kinds that share a variant: soldiers A/B and
+  hulk; tall soldier and giant; pot carrier alone; knight (and thief, Overlord).
+- "Gate opens" = list commands 37–40 open a door or gate in the scenery (actors at `FF1F20` / `FF1F60`), sometimes
+  after a delay of 30 × n frames; the wave comes through it.
+- Stage 7 has no locks of this kind: its fight runs from the final-stage sequence (`bosses.md`).
+- Spawn points in the tables are the right-edge positions (subtract 320 for where the camera is).
+
+### Stage 1
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 336 | 336 | 544: soldier B v0; 624: soldier B v0 (hard only) | soldier A v0 + soldier B v0 |
+| 2 | 576 | 240 | 696: fleeing villager (scenery), waits for a free slot; 696: fleeing villager (scenery), waits for a free slot; 728: pot carrier v1; 872: soldier B v0 (hard only); 872: soldier A v0 (hard only) | none: beat what is on screen |
+| 3 | 784 | 208 | 920: soldier A v1 (normal, hard); 1008: fleeing villager (scenery), waits for a free slot; 1008: soldier A v1; 1008: soldier B v1 | none: beat what is on screen |
+| 4 | 1088 | 304 | 1200: soldier A v1 (normal, hard); 1232: soldier A v1; 1280: pot carrier v1 riding a tail/breath beast | none: beat what is on screen |
+| 5 | 1248 | 160 | 1520: fleeing villager (scenery), waits for a free slot; 1520: fleeing villager (scenery), waits for a free slot; 1552: soldier A v1; 1552: soldier B v1 | none: beat what is on screen |
+| 6 | 1408 | 160 | 1696: soldier A v1 (normal, hard); 1696: soldier B v1; 1696: soldier A v1 | none: beat what is on screen |
+| 7 | 1744 | 336 | 1856: soldier B v1; 1904: soldier A v1 | soldier A v0 (normal, hard) + soldier A v0 + soldier A v0 + giant v0, waits for a free slot → **stage clear** |
+
+### Stage 2
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 288 | 288 | 512: soldier B v2 (normal, hard); 576: soldier B v2 (hard only); 576: soldier B v2 (hard only); 608: soldier A v2 | none: beat what is on screen |
+| 2 | 400 | 112 | 640: fleeing villager (scenery), waits for a free slot; 640: soldier A v2; 720: pot carrier v0 riding a sweep beast; 720: soldier B v2 (hard only) | none: beat what is on screen |
+| 3 | 760 | 360 | 768: statue (scenery); 784: food on the ground; 1024: knight v0; 1024: knight v0 (hard only); 1016: statue (scenery); 1016: food on the ground | none: beat what is on screen |
+| 4 | 944 | 184 | 1088: statue (scenery); 1120: knight v0 (normal, hard); 1200: knight v0 | knight v0 (hard only) + knight v0 (hard only) + knight v0 (hard only) |
+| 5 | 1152 | 208 | 1344: pot carrier v2; 1440: pot carrier v2 | none: beat what is on screen |
+| 6 | 1376 | 224 | 1496: knight v0; 1568: knight v0 (normal, hard); 1632: knight v0 | knight v0 (hard only) + knight v0 (hard only) |
+| 7 | 1520 | 144 | 1792: fleeing villager (scenery), waits for a free slot; 1792: fleeing villager (scenery), waits for a free slot; 1808: knight v0; 1808: knight v0 | none: beat what is on screen |
+| 8 | 1760 | 240 | 1904: knight v1; 1952: knight v1; 1952: knight v1 (normal, hard) | hulk v0, waits for a free slot + knight v2 (hard only) + knight v2 + knight v2 → **stage clear** |
+
+### Stage 3
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 224 | 224 | 512: soldier A v1 (normal, hard); 512: soldier A v1; 512: soldier A v1; 544: soldier B v1 (normal, hard) | none: beat what is on screen |
+| 2 | 352 | 128 | 584: soldier A v3; 640: soldier B v3; 640: soldier B v3 (hard only) | none: beat what is on screen |
+| 3 | 560 | 208 | 800: pot carrier v1; 864: pot carrier v1 | none: beat what is on screen |
+| 4 | 672 | 112 | 991: giant v0, waits for a free slot; 991: giant v0, waits for a free slot | none: beat what is on screen |
+| 5 | 736 | 64 | 1055: soldier A v5; 1055: soldier A v5 | none: beat what is on screen |
+| 6 | 864 | 128 | 1088: soldier A v5; 1104: statue (scenery); 1120: soldier B v5; 1120: soldier B v5 (hard only); 1176: statue (scenery) | none: beat what is on screen |
+| 7 | 1136 | 272 | 1248: soldier A v5; 1360: soldier B v5; 1408: soldier B v5 | none: beat what is on screen |
+| 8 | 1264 | 128 | — | tall soldier v2 + tall soldier v2 + tall soldier v2 + tall soldier v2 (normal, hard) → **stage clear** |
+
+### Stage 4
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 224 | 224 | 0: statue (scenery); 0: knight v1, from the screen edge; 0: food on the ground; 0: statue (scenery) | none: beat what is on screen |
+| 2 | 416 | 192 | 560: knight v1, from the screen edge; 608: knight v1, from the screen edge; 608: food on the ground | none: beat what is on screen |
+| 3 | 656 | 240 | 744: knight v1, from the screen edge; 760: knight v1, from the screen edge; 792: knight v1, from the screen edge; 800: food on the ground; 800: food on the ground; 896: knight v1, from the screen edge | none: beat what is on screen |
+| 4 | 928 | 272 | 1120: tall soldier v2; 1120: soldier B v5 (hard only); 1232: soldier A v5; 1232: soldier A v5 | none: beat what is on screen |
+| 5 | 1152 | 224 | 1376: tall soldier v2; 1408: tall soldier v2 | tall soldier v2 (hard only) + tall soldier v2 (hard only) |
+| 6 | 1392 | 240 | 1648: pot carrier v0 riding a tail/breath beast; 1648: tall soldier v1 | none: beat what is on screen |
+| 7 | 1568 | 176 | 1728: tall soldier v1; 1856: tall soldier v1; 1856: tall soldier v1 | soldier B v5 (hard only) + soldier A v5 (hard only) |
+| 8 | 1728 | 160 | 1952: tall soldier v1; 1952: tall soldier v1; 1952: giant v1, walks in on cue; 1952: giant v1, walks in on cue | **stage clear** |
+
+### Stage 5
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 224 | 224 | 528: tall soldier v2; 528: tall soldier v2 (hard only); 528: tall soldier v2 | none: beat what is on screen |
+| 2 | 336 | 112 | 592: soldier B v3 (normal, hard); 656: soldier B v3 (normal, hard); 656: soldier A v3 riding a tail/breath beast | none: beat what is on screen |
+| 3 | 448 | 112 | 736: pot carrier v2 riding a sweep beast; 736: soldier A v3 riding a sweep beast; 736: soldier B v3; 736: soldier B v3 | none: beat what is on screen |
+| 4 | 608 | 160 | 864: soldier A v3; 928: soldier B v3 | none: beat what is on screen |
+| 5 | 832 | 224 | 944: pot carrier v0; 1088: pot carrier v0 riding a sweep beast; 1120: pot carrier v0 | none: beat what is on screen |
+| 6 | 1056 | 224 | 1216: soldier A v2; 1256: soldier B v2 (normal, hard); 1344: giant v1, waits for a free slot; 1344: giant v1, waits for a free slot | none: beat what is on screen |
+| 7 | 1184 | 128 | 1408: soldier A v2; 1472: soldier A v2 (normal, hard); 1472: soldier A v2 | none: beat what is on screen |
+| 8 | 1408 | 224 | 1648: soldier A v4 (normal, hard); 1648: soldier B v4 (normal, hard); 1648: soldier B v4 (normal, hard); 1696: soldier B v4 (hard only) | a gate opens → hulk v3, waits for a free slot (normal, hard) + hulk v3, waits for a free slot (normal, hard) + hulk v2, waits for a free slot (easy only) + soldier A v2 (easy only) + soldier B v2 (easy only) + soldier B v2 (easy only) → **stage clear** |
+
+### Stage 6
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 272 | 272 | 544: pot carrier v2 (normal, hard); 544: pot carrier v2 (normal, hard); 560: pot carrier v2 (normal, hard) | none: beat what is on screen |
+| 2 | 336 | 64 | 640: soldier A v3 (normal, hard); 640: soldier A v3 (hard only); 640: soldier B v3 (normal, hard); 656: tall soldier v0 (normal, hard) | a gate opens → giant v2, waits for a free slot (hard only) + giant v2 (normal, hard) |
+| 3 | 704 | 368 | 800: soldier B v5 (normal, hard); 800: soldier B v5 (normal, hard); 896: soldier A v5 (hard only); 928: tall soldier v2 (normal, hard); 928: tall soldier v2 (normal, hard) | a gate opens → giant v2, waits for a free slot (normal, hard) + giant v2, waits for a free slot (normal, hard) |
+| 4 | 1056 | 352 | 1120: knight v1, from the screen edge (hard only); 1120: knight v1, from the screen edge (normal, hard); 1184: knight v1, from the screen edge (normal, hard); 1312: knight v1, from the screen edge (normal, hard) | none: beat what is on screen |
+| 5 | 1152 | 96 | 1392: pot carrier v0 (normal, hard); 1472: pot carrier v0 (normal, hard); 1472: pot carrier v0 (normal, hard) | none: beat what is on screen |
+| 6 | 1312 | 160 | 1536: knight v2; 1536: knight v2; 1536: knight v2 | none: beat what is on screen |
+| 7 | 1472 | 160 | 1760: tall soldier v1 (hard only); 1760: soldier A v4 (normal, hard); 1760: soldier B v4 (normal, hard) | none: beat what is on screen |
+| 8 | 1760 | 288 | 1856: statue (scenery), waits for a free slot; 1984: soldier A v4 (normal, hard); 1984: soldier B v4 (normal, hard); 1984: soldier B v4 (normal, hard) | tall soldier v1 (normal, hard) + tall soldier v1 (normal, hard) + tall soldier v1 (normal, hard) + hulk v4, waits for a free slot (normal, hard) → **stage clear** |
+
+### Stage 7
+| # | Camera stops at | Gap from last | Comes in on the way (spawn point = screen right edge position) | Lock waves (each comes when the last is beaten) |
+| --- | --- | --- | --- | --- |
+| 1 | 160 | 160 | 480: Overlord v0, waits for a free slot | Overlord v0 → **stage clear** |
+
+
+### Notes per stage
+- **Stage 1**: 7 locks, 160–336 px apart; only the last has waves. Final fight: 2–3 soldiers A (v0) and the giant
+  (v0) together (4 at once on normal). One rider (a pot carrier on a tail/breath beast) at 1280.
+- **Stage 2**: 8 locks, 112–360 apart; hard adds waves at locks 4 (3 knights) and 6 (2 knights). Food at 784 and
+  1016. Final: the hulk (v0) and 2–3 knights (v2) at once.
+- **Stage 3**: 8 locks, 64–272 apart; two giants (v0) come in near 991 when slots free. Final: 3–4 tall soldiers (v2)
+  at once (no hulk or giant).
+- **Stage 4**: 8 locks; knights enter from the screen edge early; food at 0, 608, 800 (×2). The last lock has no
+  waves: the two giants (v1) walk in on cue just before it, with 2 tall soldiers.
+- **Stage 5**: 8 locks; three riders (body-A beast at 656; sweep beasts at 736 and 1088). Final: a gate opens, then
+  2 hulks (v3) on normal/hard, or 1 hulk (v2) + 3 soldiers on easy.
+- **Stage 6** (normal and hard only): locks 2 and 3 open a gate and bring giants (v2: 1 or 2, then 2). Final: 3 tall
+  soldiers (v1) and the hulk (v4).
+- **Stage 7**: the Overlord alone, plus the knights it summons.
+
+### Test cases (layouts)
+15. Stage 2, normal, camera passes 944: the screen locks; once the two knights on screen are beaten, the lock ends
+    (no waves on normal); on hard, 3 more knights come first.
+16. Stage 1 final lock on easy: 2 soldiers A and the giant come together (3 at once).
+17. A wave of 5: all 5 come at once; a sixth waits for a free slot.

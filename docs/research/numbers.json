@@ -3910,6 +3910,20 @@
    "unit": "px; counts per stage and setting (enemies by kind, beastRider, groundItem)",
    "source": "ROM 075264, 075280, 075272/0752B0; easy end 009CE8",
    "confidence": "confirmed (easy end likely)"
+  },
+  "locks": {
+   "value": {
+    "triggersAtCameraLeftPast": "lock position",
+    "spawnTriggerAt": "camera + 320 (right edge)",
+    "oneSpawnPerFrame": true,
+    "waitAllBeatenBeforeWave": true,
+    "goArrowFrames": 55,
+    "stageEndDelay": 60,
+    "enemySlots": 5
+   },
+   "unit": "",
+   "source": "ROM 00AD12-00AE6E, 00AF5C, 00D9CA, 00B2F0",
+   "confidence": "confirmed"
   }
  },
  "boss": {
@@ -3978,8 +3992,8 @@
      "hulks": 3
     },
     "6": {
-     "hulk": 3,
-     "tallSoldiers": 2
+     "hulk": 4,
+     "tallSoldiers": 1
     },
     "7": {
      "overlord": 0
@@ -3987,7 +4001,7 @@
    },
    "unit": "colour variant at the boss fight",
    "source": "replayed list commands",
-   "confidence": "confirmed (stage 4 and 6 hulk likely)"
+   "confidence": "confirmed"
   }
  },
  "mode": {
@@ -4187,12 +4201,49 @@
      4,
      5
     ],
-    "letterEvery": 4,
-    "holdAfterText": 180,
-    "skippable": true
+    "notOnEasyAfter": 5,
+    "pan": {
+     "1": [
+      "x",
+      0.25,
+      448
+     ],
+     "2": [
+      "x",
+      0.25,
+      448
+     ],
+     "3": [
+      "x",
+      0.25,
+      288
+     ],
+     "4": [
+      "x",
+      0.25,
+      608
+     ],
+     "5": [
+      "y",
+      0.25,
+      384
+     ]
+    },
+    "noteStartDelay": 10,
+    "framesPerCharacter": 4,
+    "noteCharacters": [
+     85,
+     130,
+     141,
+     99,
+     100
+    ],
+    "hold": 180,
+    "skip": "any button",
+    "endsWhenNoteDone": true
    },
-   "unit": "frames",
-   "source": "ROM 009E2A-009EE8, 00EFD4, texts 074772",
+   "unit": "frames, px/frame",
+   "source": "ROM 009CDA-009EE8, 00A840-00A93E, 00EFD4-00F09C, 0097B4, 074B16, 074AB8",
    "confidence": "confirmed"
   }
  },
