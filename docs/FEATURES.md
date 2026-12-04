@@ -4,13 +4,13 @@ The owner's spec (2026-12-02), one box each. Research confirms the details; noth
 A box is ticked when it's on `main` and tested.
 
 ## Play
-- [ ] Side-on belt-scroll: walk in depth lanes
-- [ ] Screen locks for fights
+- [x] Side-on belt-scroll: walk in depth lanes
+- [x] Screen locks for fights
 
 ## Heroes
-- [ ] Fighter role (Mike): own reach, speed and magic
-- [ ] Amazon role (Joe): own reach, speed and magic
-- [ ] Dwarf role (Cretched): own reach, speed and magic
+- [x] Fighter role (Mike): own reach, speed and magic
+- [x] Amazon role (Joe): own reach, speed and magic
+- [x] Dwarf role (Cretched): own reach, speed and magic
 
 ## Moves
 - [x] Combo string
@@ -19,22 +19,22 @@ A box is ticked when it's on `main` and tested.
 - [x] Jump attack
 - [x] Dash-jump attack
 - [x] Back attack
-- [ ] Down-stab on fallen enemies (owner, 2026-12-03: add it; not in the original, so it's our own edit)
+- [x] Down-stab on fallen enemies (owner, 2026-12-03: add it; not in the original, so it's our own edit)
 
 ## Magic
 - [ ] Pots from thieves
-- [ ] Choose how many pots to spend: weaker or stronger spells
+- [x] Choose how many pots to spend: weaker or stronger spells
 
 ## Mounts
-- [ ] Beast 1, ridden
-- [ ] Beast 2, ridden
-- [ ] Beast 3, ridden
-- [ ] Knock riders off and take their beast
+- [x] Beast 1, ridden
+- [x] Beast 2, ridden
+- [x] Beast 3, ridden
+- [x] Knock riders off and take their beast
 
 ## Story (owner, 2026-12-03)
 - [ ] The heroes and the animatronics come through a portal into Africa
-- [ ] Locals fight the heroes by mistake and are never killed: knocked down, sit up dazed, get up
-- [ ] When the robots show up, the locals turn friendly
+- [x] Locals fight the heroes by mistake and are never killed: knocked down, sit up dazed, get up
+- [x] When the robots show up, the locals turn friendly
 - [ ] Biological aliens in the roster, a good variety of enemies; no children as enemies
 
 ## Enemies and stages
@@ -47,14 +47,14 @@ A box is ticked when it's on `main` and tested.
 - [x] Health bars
 - [x] Continues
 - [x] Scoring
-- [ ] Difficulty
+- [x] Difficulty
 
 ## Modes
-- [ ] Two players together
-- [ ] Up to three players together, later (owner, 2026-12-03)
+- [x] Two players together
+- [x] Up to three players together, later (owner, 2026-12-03)
 - [ ] One-on-one duel mode
 
 ## Controls
-- [ ] Gamepad (first)
-- [ ] Keyboard
-- [ ] Touch
+- [x] Gamepad (first)
+- [x] Keyboard
+- [x] Touch

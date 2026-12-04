@@ -31,6 +31,7 @@ export const SIZES = {
 // `then` runs in the page with the menus and input, to set up a moment (a player ready, say).
 const menus = (screen, then = "") => async (page) => {
   await page.evaluate(async ({ screen, then }) => {
+    globalThis.__axe?.menus?.close();
     const { createInput } = await import("./input.js");
     const { openMenus } = await import("./screens/menus.js");
     const input = createInput({ players: 1 });
@@ -46,6 +47,7 @@ const menus = (screen, then = "") => async (page) => {
 // createWorld and returns { w, settings, touch }.
 const hud = (setup) => async (page) => {
   await page.evaluate(async (setup) => {
+    globalThis.__axe?.menus?.close();
     const { createWorld } = await import("./sim/world.js");
     const { openHud, hudView } = await import("./screens/hud.js");
     const { w, settings, touch } = new Function("createWorld", setup)(createWorld);
@@ -62,6 +64,7 @@ const hud = (setup) => async (page) => {
 // with openPause, openContinue, openGameOver, createWorld and a real `input`.
 const overlay = (code, players = 1) => async (page) => {
   await page.evaluate(async ({ code, players }) => {
+    globalThis.__axe?.menus?.close();
     const { createWorld } = await import("./sim/world.js");
     const { openHud, hudView } = await import("./screens/hud.js");
     const o = await import("./screens/overlays.js");
@@ -82,6 +85,27 @@ const overlay = (code, players = 1) => async (page) => {
 const OPTIONAL = [/^\/art\/title\//];
 
 // Each scene: { name, about, run(page) }. run() may throw to report it couldn't get there.
+// Starts stage 1 the way the menus do, then walks the heroes right for `frames` frames.
+const playing = (players, frames) => async (page) => {
+  await page.evaluate(async ({ players, frames }) => {
+    const { startPlay } = await import("./play.js");
+    const { stepWorld } = await import("./sim/world.js");
+    const ax = globalThis.__axe;
+    ax.menus.close();
+    const all = [{ id: "mike", role: "fighter" }, { id: "joe", role: "amazon" }, { id: "cretched", role: "dwarf" }];
+    const heroes = players === 2 ? all.slice(1) : all.slice(0, players);
+    const run = startPlay({ input: ax.input, prefs: null, root: document.querySelector("#app"),
+      settings: { mode: "story", players, heroes, difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" } });
+    globalThis.__screensRun = run;
+    for (let i = 0; i < frames; i++) stepWorld(run.world, heroes.map(() => ({ right: true, attack: i % 40 === 0 })));
+  }, { players, frames });
+  await page.waitForSelector(".play-screen canvas");
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+  await sleep(400);
+  const x = await page.evaluate(() => globalThis.__screensRun.world.camera.x);
+  if (!(x > 0)) throw new Error(`the screen didn't scroll (camera at ${x})`);
+};
+
 export const SCENES = [
   { name: "menu-title", about: "the menus' title screen", run: menus("title") },
   { name: "menu-mode", about: "choose a mode", run: menus("mode") },
@@ -194,7 +218,10 @@ export const SCENES = [
       Object.assign(w.actors[0], { score: 96, deaths: 1, life: 3 }); Object.assign(w.actors[1], { score: 60, deaths: 4, life: 3 });
       openGameOver({ heroes: w.actors, settings: { heroes: [{ id: "mike" }, { id: "cretched" }] } });`, 2),
   },
-  { name: "title", about: "the first screen", run: async (page) => { await page.waitForSelector("#title:not([hidden])"); } },
+  { name: "title", about: "the first screen the page opens on", run: async (page) => { await page.waitForSelector(".menus .title-screen"); } },
+  { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
+  { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },
+  { name: "play-3p", about: "stage 1, three players, further up the street", run: playing(3, 520) },
   {
     name: "touch",
     about: "the touch buttons over the game, holding right and attack",
@@ -205,6 +232,7 @@ export const SCENES = [
         input.showTouch(true);
         globalThis.__screensInput = input;
         const fire = (el, type, x, y, id) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, pointerType: "touch", clientX: x, clientY: y }));
+        globalThis.__axe?.menus?.close(); globalThis.__axe?.input.destroy(); // the page's own controls
         const dir = document.querySelector(".touch-dir"), d = dir.getBoundingClientRect();
         fire(dir, "pointerdown", d.right - 4, d.top + d.height / 2, 11);
         const atk = document.querySelector('.touch-pad [data-act="attack"]'), a = atk.getBoundingClientRect();

@@ -24,53 +24,11 @@
   <!-- /name -->
 <script>/* Visitor counter (Cloudflare Web Analytics), same as the other punatic.org games. Skipped on devices that opted out. Keep this block. */
 (function(){try{if(!/(^|\.)punatic\.org$/.test(location.hostname))return;if(/(?:^|; )notrack=1/.test(document.cookie)){document.cookie="notrack=1; domain=.punatic.org; path=/; max-age=34560000; secure; samesite=lax";return}var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "19fc6c6607cc496caa055ce079156d92"}');document.head.appendChild(s)}catch(e){}})();</script>
-  <link rel="stylesheet" href="engine/lobby.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app">
-    <!-- title -->
-    <section id="title" class="screen">
-      <h1 data-name>Our Big Dumb Axe</h1>
-      <p class="sub">The template game for the shared kit.</p>
-      <div class="menu">
-        <button data-go="vsComputer" class="primary">Play the computer</button>
-        <button data-go="passAndPlay">Two people, one device</button>
-        <button data-go="resume" hidden>Continue the saved game</button>
-        <div class="online" hidden>
-          <button data-go="host">Play online: make a room</button>
-          <form id="joinForm"><input id="joinCode" placeholder="Room code" maxlength="6" autocomplete="off"><button>Join</button></form>
-          <button data-go="rejoin" hidden>Rejoin room</button>
-        </div>
-        <label>Your name <input id="myName" maxlength="18"></label>
-        <label>Computer <select id="level"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label>
-      </div>
-      <p id="titleError" class="error"></p>
-      <p class="home-link"><a class="moregames" href="https://punatic.org/">More games at punatic.org</a></p>
-    </section>
-
-    <!-- online lobby -->
-    <section id="lobby" class="screen" hidden></section>
-
-    <!-- pass-the-device -->
-    <section id="handoff" class="screen" hidden>
-      <h2 id="handoffText"></h2>
-      <button class="primary" id="handoffGo"></button>
-    </section>
-
-    <!-- the game -->
-    <section id="play" class="screen" hidden>
-      <div id="status"></div>
-      <div id="board" role="grid"></div>
-      <p id="playError" class="error"></p>
-      <div class="menu row">
-        <button id="again" hidden>Play again</button>
-        <button id="toTitle">Back to the title</button>
-        <a class="moregames" href="https://punatic.org/">More games at punatic.org</a>
-      </div>
-      <ol id="log"></ol>
-    </section>
-  </main>
+  <main id="app"></main>
+  <p class="page-foot"><a class="moregames" href="https://punatic.org/">More games at punatic.org</a></p>
   <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-03: on main: research's spec (all topics incl. beasts); `game/tuning.js` (fight's guesses now confirmed except holdOffset); fight's sim (all hero moves on the original's frames, lives, respawn, continues, scoring; enemies stand and react); ui's controls, menus, HUD, pause, continue and game-over screens, stand-in sounds (`game/sound.js`); art's heroes, every enemy kind incl. giant and final boss, stage 1 background. 176 tests pass, 28 screens clean.
-Not on the page yet: still the template's three in a row. The lead wires it into `app.js` once fight has stage 1.
+2026-12-03: the game is on the page. `game/app.js` opens ui's menus; their onStart runs `game/play.js`, which steps fight's world at 60 a second, draws it with art's pictures (stage 1 background, heroes, enemies, locals, beasts with riders, pans, pickups, a simple spell scene) and opens the HUD, pause, continue and game-over screens. Stage 1 only; the end of the stage goes to the score screen for now. 236 tests, 42 screens clean (new: title, play-1p/2p/3p).
+Stand-ins in play.js the sessions may replace: the spell scene (dim + one effect on each enemy), the "Go →" marker, the continue screen freezes play for everyone (ui's note: two players should play on).
 
 ## Heroes (owner, 2026-12-02)
 Mike = fighter (balanced), Joe = amazon role (strong magic), Cretched = dwarf (strong attacks). Looks in `docs/ART.md`. Two players can't pick the same hero (research).
@@ -19,10 +19,10 @@ The heroes and the animatronics (ape, rat, chef dog) come through a portal into 
 - Grade names: the six middle ones are stand-ins for the owner.
 
 ## Sessions
-- fight: enemy patterns and movement, stage 1, magic; keep three players in mind.
-- ui: three-player controls, HUD and select; final boss frames.
-- art: beasts, magic effects, pots.
-- research: duel and two-player details fight needs next.
+- fight: thieves and pot drops, the stage-clear step to stage 2, the portal opening, the duel.
+- ui: own the picture side of play.js with art: spell scenes, "go on" marker, stage clear; continue lets others play on.
+- art: stage 2 background, the portal, the spell scenes in full.
+- research: stage 2 to 7 pacing and the duel's arena.
 
 ## Spec points
 - The original has no down-stab on fallen enemies; the owner wants one added (2026-12-03).

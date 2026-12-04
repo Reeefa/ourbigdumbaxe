@@ -1,0 +1,288 @@
+// The game in play: runs fight's world (game/sim) at 60 frames a second, draws it with art's pictures,
+// and opens ui's HUD, pause, continue and game-over screens. The page (app.js) starts it from the menus.
+//
+//   const run = startPlay({ input, prefs, settings, onQuit });   // settings: what the menus' onStart gives
+//   run.close();
+
+import { createWorld, stepWorld, heroesOf } from "./sim/world.js";
+import { continueHero, finished } from "./sim/run.js";
+import { STAGES } from "./data/stages.js";
+import { tuning } from "./tuning.js";
+import { drawHero, drawEnemy, unpackRow, ENEMIES, ENEMY_ANIM, MORE_ANIM, PROPS } from "./art/sprites.js";
+import { ANIM as HERO_ANIM } from "./art/heroes.js";
+import { BEASTS, ANIM as BEAST_ANIM, SIZE as BEAST_SIZE, FOOT as BEAST_FOOT, RIDER_SEAT, FLAMES } from "./art/beasts.js";
+import { ITEMS } from "./art/items.js";
+import { EFFECTS, SPELLS } from "./art/magic.js";
+import { openHud, hudView } from "./screens/hud.js";
+import { openPause, openContinue, openGameOver } from "./screens/overlays.js";
+import { play as sound, unlock } from "./sound.js";
+
+const W = tuning.stage.screenWidth, H = 224, STEP = 1000 / 60;
+
+// ---------- which picture shows ----------
+
+// Enemy kinds (fight) -> art's enemies. Locals pick one of art's 15 people, the same one all stage.
+const ENEMY_ART = { soldierA: "ape", soldierB: "rat", thrower: "dog", giant: "giant", overlord: "boss", hulk: "gulper", tallSoldier: "stalker", smallFighter: "skitter", knight: "spore" };
+const LOCALS = Object.entries(ENEMIES).filter(([, e]) => e.group === "local");
+const BEAST_ART = Object.fromEntries(Object.entries(BEASTS).map(([id, b]) => [b.kind, id]));
+const HERO_MOVE = { slash: "slash", jab: "jab", comboHit: "combo", finisher: "finisher", heavySwing: "heavy", grab: "grab", dashAttack: "dash", downStab: "downStab", jumpAttack: "jumpAttack", dashJumpThrust: "thrust", backAttack: "back" };
+
+function hashOf(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function enemyArt(e) {
+  if (e.group === "local") {
+    const same = LOCALS.filter(([, l]) => l.kind === e.type);
+    const pool = same.length ? same : LOCALS;
+    return pool[hashOf(e.id) % pool.length][0];
+  }
+  return ENEMY_ART[e.type] ?? "ape";
+}
+
+// A frame from an animation `t` frames in: loops for stand/walk, holds the last frame for one-off moves.
+function pick(anim, t, role, loop) {
+  if (!anim) return null;
+  const fr = Array.isArray(anim.frames) ? anim.frames : anim.frames[role];
+  const each = typeof anim.each === "object" ? anim.each[role] : anim.each || 8;
+  const i = Math.floor(t / each);
+  return fr[loop ? i % fr.length : Math.min(i, fr.length - 1)];
+}
+
+function knockedFrame(a) { return a.y > 0 ? "fly0" : "lie0"; }
+
+function heroFrame(h) {
+  const t = h.move?.t ?? h.t ?? 0, A = HERO_ANIM;
+  switch (h.state) {
+    case "walk": return pick(A.walk, h.t, h.role, true);
+    case "run": return pick(A.run, h.t, h.role, true);
+    case "jump": case "bounce": {
+      const m = h.move && HERO_MOVE[h.move.name];
+      if (m && A[m]) return pick(A[m], t, h.role, false);
+      return h.vy > 1 ? "jump0" : h.vy > -1 ? "jump1" : "jump2";
+    }
+    case "dash": return "dash0";
+    case "attack": case "back": {
+      const m = HERO_MOVE[h.move?.name] ?? (h.state === "back" ? "back" : "slash");
+      if (m === "grab" && h.move?.victim) return "hold0";
+      return pick(A[m] ?? A.slash, t, h.role, false);
+    }
+    case "cast": return pick(A.cast, h.t, h.role, true);
+    case "hurt": return "hurt0";
+    case "knocked": case "down": case "dead": return knockedFrame(h);
+    case "thrown": return h.y > 0 ? "thrown0" : "lie0";
+    case "getup": return pick(A.getUp, h.t, h.role, false);
+    case "held": return "held0";
+    case "mount": return "mount0";
+    case "rideAttack": return "ride1";
+    default: return h.riding ? "ride0" : pick(A.stand, h.t, h.role, true);
+  }
+}
+
+function enemyFrame(e) {
+  const t = e.move?.t ?? e.t ?? 0, A = ENEMY_ANIM, art = ENEMIES[enemyArt(e)];
+  const has = (f) => !!art.frames[f];
+  let f;
+  switch (e.state) {
+    case "walk": case "leave": f = pick(A.walk, e.t, null, true); break;
+    case "rush": f = has("dash0") ? "dash0" : pick(A.walk, e.t, null, true); break;
+    case "attack": {
+      const n = e.move?.name, anim = A[n] ?? MORE_ANIM[n] ?? A.swing1;
+      f = pick(anim, t, null, false); break;
+    }
+    case "hurt": f = "hurt0"; break;
+    case "knocked": case "down": case "dead": f = knockedFrame(e); break;
+    case "thrown": f = e.y > 0 ? "thrown0" : "lie0"; break;
+    case "getup": f = pick(A.getUp, e.t, null, false); break;
+    case "held": f = "held0"; break;
+    case "dazed": f = pick(MORE_ANIM.dazed, e.t, null, true); break;
+    case "cheer": f = pick(MORE_ANIM.cheer, e.t, null, true); break;
+    case "mount": f = "mount0"; break;
+    case "rideAttack": f = "ride1"; break;
+    default: f = e.riding ? "ride0" : pick(A.stand, e.t, null, true);
+  }
+  return has(f) ? f : "stand0";
+}
+
+// ---------- pictures that aren't heroes or enemies ----------
+
+const LETTERS_CACHE = new Map();
+// palette + rows (run-length or plain) -> a canvas. `box` is the frame size, `at` where the rows start.
+function paint(key, palette, rows, box, at = { x: 0, y: 0 }, flip = false) {
+  const k = key + (flip ? "/f" : "");
+  if (LETTERS_CACHE.has(k)) return LETTERS_CACHE.get(k);
+  const c = document.createElement("canvas");
+  c.width = box.w; c.height = box.h;
+  const g = c.getContext("2d"), img = g.createImageData(box.w, box.h);
+  const rgb = palette.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  rows.forEach((row, j) => unpackRow(row).forEach((n, i) => {
+    if (!n || !rgb[n - 1]) return;
+    const x = at.x + i, y = at.y + j;
+    if (x >= box.w || y >= box.h) return;
+    const o = (y * box.w + (flip ? box.w - 1 - x : x)) * 4;
+    [img.data[o], img.data[o + 1], img.data[o + 2]] = rgb[n - 1];
+    img.data[o + 3] = 255;
+  }));
+  g.putImageData(img, 0, 0);
+  LETTERS_CACHE.set(k, c);
+  return c;
+}
+
+function beastFrame(b) {
+  const t = b.move?.t ?? b.t ?? 0;
+  switch (b.state) {
+    case "mounting": return "mount0";
+    case "attack": return ["atk0", "atk1", "atk2"][Math.min(2, Math.floor(t / 8))];
+    case "leave": return pick(BEAST_ANIM.run, b.t, null, true);
+    case "ridden": return Math.abs(b.vx ?? 0) + Math.abs(b.vz ?? 0) > 0.1 ? pick(BEAST_ANIM.walk, b.t, null, true) : pick(BEAST_ANIM.stand, b.t, null, true);
+    case "idle": return pick(BEAST_ANIM.stand, b.t, null, true);
+    default: return pick(BEAST_ANIM.stand, b.t ?? 0, null, true);
+  }
+}
+
+// ---------- the play screen ----------
+
+export function startPlay({ root = document.body, input, prefs, settings, onQuit }) {
+  const el = document.createElement("div");
+  el.className = "play-screen";
+  el.innerHTML = `<canvas width="${W}" height="${H}" aria-label="The game"></canvas>`;
+  root.append(el);
+  document.body.classList.add("in-play");
+  const canvas = el.querySelector("canvas"), g = canvas.getContext("2d");
+  g.imageSmoothingEnabled = false;
+
+  const stageId = 1, S = STAGES[stageId];
+  const bg = S.art.map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
+  const heroIds = settings.heroes.map((h) => h.id);
+  const w = createWorld({
+    heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
+    stageId, difficulty: settings.difficulty, life: settings.bars, seed: (Date.now() & 0x7fffffff) || 1,
+  });
+  w.magicSpendAll = settings.magic === "spendAll";
+  input.setPlayers(settings.players);
+  input.setLayout(settings.layout ?? 0);
+  input.showTouch(settings.touch === "auto" || settings.touch == null ? null : settings.touch === "on");
+
+  const hud = openHud({ settings });
+  let raf = 0, last = 0, acc = 0, paused = false, overlay = null, over = false;
+  const asked = new Set(); // heroes already asked to continue this time out
+
+  const toInputs = (polled) => polled.map((p) => ({
+    left: p.x < 0, right: p.x > 0, up: p.y < 0, down: p.y > 0,
+    attack: !!p.held.attack, jump: !!p.held.jump, magic: !!p.held.magic, back: !!p.back,
+  }));
+
+  function pause() {
+    paused = true; sound("pause");
+    overlay = openPause({ input, prefs, onResume: () => { overlay = null; paused = false; }, onQuit: quit });
+  }
+  function askContinue(h, i) {
+    paused = true; asked.add(h.id);
+    overlay = openContinue({ input, slot: i + 1, players: settings.players, hero: h,
+      onYes: () => { continueHero(w, h); asked.delete(h.id); overlay = null; paused = false; },
+      onNo: () => { h.continues = 0; overlay = null; paused = false; } });
+  }
+  function gameOver() {
+    over = true; paused = true;
+    overlay = openGameOver({ input, heroes: heroesOf(w), settings, onDone: quit });
+  }
+
+  function step() {
+    const polled = input.poll();
+    if (polled.some((p) => p.pressed?.start)) return pause();
+    stepWorld(w, toInputs(polled));
+    const heroes = heroesOf(w);
+    if (w.stageDone || heroes.every(finished)) return gameOver();
+    heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0 && !asked.has(h.id)) askContinue(h, i); });
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!last) last = now;
+    acc = Math.min(acc + now - last, STEP * 5); last = now;
+    while (acc >= STEP) { acc -= STEP; if (!paused && !over) step(); }
+    draw();
+    hud.update(hudView(w, settings));
+  }
+
+  function draw() {
+    const cx = Math.round(w.camera?.x ?? 0), top = S.street.top;
+    g.fillStyle = "#16130f"; g.fillRect(0, 0, W, H);
+    let x0 = 0;
+    for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
+
+    const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !(a.kind !== "beast" && a.riding));
+    list.sort((a, b) => a.z - b.z);
+    for (const a of list) {
+      const sx = Math.round(a.x - cx), ground = top + a.z, sy = Math.round(ground - (a.y || 0));
+      if (sx < -80 || sx > W + 80) continue;
+      if (a.kind !== "pickup") { g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(sx, ground, a.kind === "beast" ? 22 : 12, 3, 0, 0, 7); g.fill(); }
+      const blink = (a.state === "dead" || (a.guard > 0 && a.kind === "hero")) && (w.frame >> 2) % 2;
+      if (blink) continue;
+      if (a.kind === "hero") drawHero(g, heroIds[heroesOf(w).indexOf(a)] ?? "mike", heroFrame(a), sx, sy, a.facing);
+      else if (a.kind === "enemy") drawEnemy(g, enemyArt(a), enemyFrame(a), sx, sy, a.facing);
+      else if (a.kind === "beast") drawBeast(a, sx, sy);
+      else if (a.kind === "shot") drawPan(a, sx, sy);
+      else if (a.kind === "pickup") drawItem(a, sx, sy);
+    }
+    if (w.spell) drawSpell();
+    if (w.go > 0 && (w.go >> 4) % 2) {
+      g.fillStyle = "#f4c632"; g.font = "bold 16px system-ui, sans-serif"; g.textAlign = "right";
+      g.fillText("Go →", W - 10, 40);
+    }
+  }
+
+  function drawBeast(b, sx, sy) {
+    const id = BEAST_ART[b.type] ?? "ostrich", art = BEASTS[id], f = beastFrame(b), fr = art.frames[f] ?? art.frames.stand0;
+    const flip = b.facing < 0;
+    const c = paint(`beast/${id}/${f}`, art.palette, fr.rows, BEAST_SIZE, fr, flip);
+    const fx = flip ? BEAST_SIZE.w - 1 - BEAST_FOOT.x : BEAST_FOOT.x;
+    // The rider sits in the saddle, drawn over the beast.
+    const rider = b.riderId && w.actors.find((a) => a.id === b.riderId);
+    g.drawImage(c, sx - fx, sy - BEAST_FOOT.y);
+    if (b.type === "breathBeast" && b.state === "attack" && FLAMES) {
+      const n = Math.min(FLAMES.frames.length - 1, Math.floor((b.move?.t ?? 0) / 4));
+      const ff = FLAMES.frames[n], fc = paint(`flame/${n}`, FLAMES.palette, ff.rows, { w: ff.w, h: ff.h }, { x: 0, y: 0 }, flip);
+      g.drawImage(fc, flip ? sx - 30 - ff.w : sx + 30, sy - 50);
+    }
+    if (rider) {
+      const heroId = rider.kind === "hero" ? heroIds[heroesOf(w).indexOf(rider)] : null;
+      const seat = RIDER_SEAT[heroId ?? "mike"];
+      const rx = sx + seat.x * b.facing, ry = sy + seat.y;
+      if (rider.kind === "hero") drawHero(g, heroId, heroFrame(rider), rx, ry, b.facing);
+      else drawEnemy(g, enemyArt(rider), enemyFrame(rider), rx, ry, b.facing);
+    }
+  }
+  function drawPan(a, sx, sy) {
+    const P = PROPS.pan, n = (w.frame >> 2) % P.frames.length;
+    g.drawImage(paint(`pan/${n}`, P.palette, P.frames[n], { w: P.size, h: P.size }), sx - 8, sy - 8);
+  }
+  function drawItem(a, sx, sy) {
+    const fr = ITEMS[a.item]?.[0]; if (!fr) return;
+    g.drawImage(paint(`item/${a.item}`, ITEMS.palette, fr.rows, { w: fr.w, h: fr.h }), sx - (fr.w >> 1), sy - fr.h);
+  }
+  function drawSpell() {
+    const sp = w.spell, caster = w.actors.find((a) => a.id === sp.casterId);
+    const id = caster ? heroIds[heroesOf(w).indexOf(caster)] : "mike";
+    const scene = (SPELLS[id] ?? []).find((s) => s.levels.includes(sp.level)) ?? SPELLS[id]?.[0];
+    g.fillStyle = "rgba(10,6,20,.45)"; g.fillRect(0, 0, W, H);
+    if (!scene || sp.t < 10) return;
+    const fx = EFFECTS[scene.uses[scene.uses.length - 1]]; if (!fx) return;
+    const n = Math.floor(sp.t / 5) % fx.frames.length, fr = fx.frames[n];
+    const c = paint(`fx/${scene.uses.at(-1)}/${n}`, fx.palette, fr.rows, { w: fr.w, h: fr.h });
+    const cx = w.camera?.x ?? 0;
+    for (const e of w.actors) if (e.kind === "enemy" && !e.gone) g.drawImage(c, Math.round(e.x - cx - fr.w / 2), Math.round(S.street.top + e.z - fr.h));
+  }
+
+  let closed = false;
+  function close() {
+    if (closed) return; closed = true;
+    cancelAnimationFrame(raf);
+    overlay?.close?.();
+    hud.close();
+    el.remove();
+    document.body.classList.remove("in-play", "in-hud");
+  }
+  function quit() { close(); onQuit?.(); }
+
+  unlock();
+  raf = requestAnimationFrame(frame);
+  return { world: w, close, get paused() { return paused; } };
+}

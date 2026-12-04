@@ -2,6 +2,17 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-03: Stage 1 plays
+Live: not yet
+- Pick Mike, Joe or Cretched and fight up a market street to a football pitch.
+- Up to three can play together. A third player needs a gamepad; the keyboard seats two. Touch buttons on phones and tablets.
+- Run with a double tap. Combo, grab and throw, jump, dash and back attacks, and stab enemies lying at your feet.
+- Hold magic to pick how many pots to spend, let go to cast. The chef dog drops pots.
+- Climb on an ostrich, a dragon or a crocodile and make it attack. Knock a rider off to take their beast.
+- The locals think you brought the robots. You can knock them down but never hurt them for good, and they cheer you on once the robots arrive.
+- Pause any time. Out of lives: a countdown to continue. At the end, your points, strength and grade.
+- Sounds are stand-ins for now.
+
 ## 2026-12-02: Our Big Dumb Axe is on the way
 Live: not yet
 - (what players can do, in plain words)
