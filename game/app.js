@@ -17,8 +17,12 @@ function toMenus(start = "title") {
   input.setPlayers(1);
   menus = openMenus({ root, input, prefs, start, onStart(settings) {
     menus.close(); menus = null;
-    run = startPlay({ root, input, prefs, settings, onQuit: () => toMenus() });
+    play(settings);
   } });
+}
+// The game; "Try again" after a duel starts it over with the same settings.
+function play(settings) {
+  run = startPlay({ root, input, prefs, settings, onQuit: () => toMenus(), onAgain: () => play(settings) });
 }
 
 toMenus();

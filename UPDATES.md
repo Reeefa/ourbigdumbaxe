@@ -2,6 +2,12 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-04: The duel
+Live: not yet
+- Duel: fight 15 rounds against the computer with one life, or take on a friend. It's a brawl in the old pizza restaurant.
+- A hit on a beast now knocks its rider off.
+- The map follows the dotted trail with a flag. Easy's ending types its message like the story notes.
+
 ## 2026-12-04: Stage 2 and the map
 Live: not yet
 - Stage 2: fight along the riverbank and through the waterfront market to the ferry landing, where the brute and his knights wait.

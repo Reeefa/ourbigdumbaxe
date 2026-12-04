@@ -15,9 +15,10 @@ import { ITEMS, THIEVES, THIEF_ANIM, THIEF_SIZE, THIEF_FOOT } from "./art/items.
 import { drawSpellScene } from "./art/spells.js";
 import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
-import { openPause, openGameOver, continueQueue } from "./screens/overlays.js";
-import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, drawMap, endingAt, endingSkip } from "./screens/scenes.js";
+import { openPause, openGameOver, openDuelLadder, openDuelResult, continueQueue } from "./screens/overlays.js";
+import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, drawMap, drawRoundStart, drawRoundWon, endingAt, endingSkip } from "./screens/scenes.js";
 import { nextStage } from "./sim/stage.js";
+import { createDuel, nextRound } from "./sim/duel.js";
 import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
 import { startCamp } from "./sim/thief.js";
@@ -150,7 +151,7 @@ function beastFrame(b) {
 
 // ---------- the play screen ----------
 
-export function startPlay({ root = document.body, input, prefs, settings, onQuit }) {
+export function startPlay({ root = document.body, input, prefs, settings, onQuit, onAgain }) {
   const el = document.createElement("div");
   el.className = "play-screen";
   el.innerHTML = `<canvas width="${W}" height="${H}" aria-label="The game"></canvas>`;
@@ -161,8 +162,11 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   // The stage on show: its pictures load when the world moves on to it (fight's nextStage).
   let S = null, bg = [], shownStage = 0;
+  // The duel's arena (art): one screen that never scrolls, the floor from y 147 like the stages.
+  const ARENA = { street: { top: 147, depth: tuning.mode.duelArena.depth }, art: ["arena.png"] };
+  const duel = settings.mode === "duel";
   function showStage(id) {
-    shownStage = id; S = STAGES[id];
+    shownStage = id; S = duel ? ARENA : STAGES[id];
     bg = (S.art ?? []).map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
   }
   showStage(1);
@@ -171,10 +175,13 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   const campBg = new Image(); campBg.src = "art/stages/camp.png";
   const mapImg = new Image(); mapImg.src = "art/stages/map.png"; // art's map between stages
   const heroIds = settings.heroes.map((h) => h.id);
-  const w = createWorld({
-    heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
-    stageId: 1, walkIn: true, difficulty: settings.difficulty, life: settings.bars, seed: (Date.now() & 0x7fffffff) || 1,
-  });
+  const seed = (Date.now() & 0x7fffffff) || 1;
+  const w = duel
+    ? createDuel({ heroes: settings.heroes.map((h) => ({ role: h.role })), versus: !!settings.versus, difficulty: settings.difficulty, seed })
+    : createWorld({
+      heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
+      stageId: 1, walkIn: true, difficulty: settings.difficulty, life: settings.bars, seed,
+    });
   w.magicSpendAll = settings.magic === "spendAll";
   input.setPlayers(settings.players);
   input.setLayout(settings.layout ?? 0);
@@ -182,7 +189,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   const hud = openHud({ settings });
   let raf = 0, last = 0, acc = 0, paused = false, overlay = null, over = false;
-  let titleT = 0, clearT = null, campT = null, endT = null, easyT = null, mapT = null, mapFrom = 1, mapSkip = false, prevSnap = null, music = null;
+  let titleT = 0, clearT = null, campT = null, endT = null, easyT = null, mapT = null, mapFrom = 1, mapSkip = false, roundT = duel && !w.versus ? 0 : null, wonT = null, prevSnap = null, music = null;
   const tune = (id) => { if (music !== id) { music = id; playMusic(id); } };
   applyVolumes(cleanOptions({ ...(prefs?.get?.("options") ?? {}), ...settings }));
   const names = settings.heroes.map((h) => heroById(h.id).name);
@@ -206,6 +213,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   function step() {
     const polled = input.poll();
+    if (duel) return stepDuelPage(polled);
     if (mapT !== null) { if (polled.some((p) => p.pressed?.start || p.pressed?.attack || p.pressed?.jump)) mapSkip = true; return; } // the map: any button skips
     if (polled.some((p, i) => p.pressed?.start && !continues.seat(i))) return pause();
     continues.step(polled);
@@ -227,6 +235,36 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     }
     heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0) continues.ask(h, i); });
   }
+  // The duel (fight's game/sim/duel.js, ui's cards and screens): the round's card, the fight, "Round won",
+  // the ladder, the next round; at the end, ui's results. Versus: one fight, then the results.
+  function stepDuelPage(polled) {
+    if (polled.some((p) => p.pressed?.start) && roundT === null && wonT === null) return pause();
+    if (roundT !== null) { if (polled.some((p) => p.pressed?.start)) roundT = Math.max(roundT, tuning.ui.scenes.duelIntro - 50); return; }
+    if (wonT !== null) return;
+    stepWorld(w, toInputs(polled));
+    prevSnap = playEvents(w, prevSnap);
+    const d = w.duel;
+    tune("duel");
+    if (d.state === "won") { wonT = 0; music = null; playMusic("clear"); }
+    else if (d.state === "lost" || d.state === "over") duelOver();
+  }
+  // After "Round won": the ladder, then the next round's card; after the last round, the results.
+  function afterRoundWon() {
+    wonT = null;
+    if (w.duel.round >= w.duel.rounds) { nextRound(w); return duelOver(); }
+    paused = true;
+    overlay = openDuelLadder({ input, round: w.duel.round + 1, hero: heroesOf(w)[0], heroId: heroIds[0],
+      onGo: () => { overlay = null; paused = false; nextRound(w); prevSnap = null; roundT = 0; },
+      onQuit: quit });
+  }
+  function duelOver() {
+    over = true; paused = true; music = null; playMusic(w.duel.state === "lost" ? "gameover" : "clear");
+    const heroes = heroesOf(w), d = w.duel;
+    overlay = openDuelResult({ input, versus: d.versus, heroes, settings, round: d.round, won: d.state === "done",
+      winnerSlot: d.versus ? heroes.findIndex((h) => h.id === d.winner) + 1 || null : null,
+      onAgain: onAgain ? () => { close(); onAgain(); } : quit, onDone: quit });
+  }
+
   // After the tally: easy ends after stage 5; else the camp (stages 1-4), else straight on.
   function afterClear() {
     clearT = null;
@@ -266,7 +304,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     else {
       let x0 = 0;
       for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
-      if (shownStage === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
+      if (!duel && shownStage === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
     }
 
     if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
@@ -290,7 +328,9 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     }
     if (w.spell) drawSpell();
     if (w.go > 0) drawGo(g, w, w.frame);
-    if (titleT !== null && drawTitleCard(g, w, titleT++)) titleT = null;
+    if (roundT !== null && drawRoundStart(g, w, roundT++, { round: w.duel.round })) roundT = null;
+    if (wonT !== null && drawRoundWon(g, w, wonT++, { round: w.duel.round }) && !paused) afterRoundWon();
+    if (titleT !== null && !duel && drawTitleCard(g, w, titleT++)) titleT = null;
     if (w.camp && campT === null) drawCampHints(g, w, { top: S.street.top });
     if (campT !== null && drawCampEnd(g, w, campT++, { names }) && !over && !paused) { campT = null; onward(); }
     if (easyT !== null && drawEasyEnd(g, w, easyT++) && !over && !paused) { easyT = null; gameOver("Well fought"); }

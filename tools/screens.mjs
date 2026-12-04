@@ -107,6 +107,26 @@ const playing = (players, frames) => async (page) => {
   if (!(x > 0)) throw new Error(`the screen didn't scroll (camera at ${x})`);
 };
 
+// The duel as the menus start it: the arena, then `frames` frames of play after the round card.
+const dueling = (versus, frames) => async (page) => {
+  await page.evaluate(async ({ versus, frames }) => {
+    const { startPlay } = await import("./play.js");
+    const { stepWorld } = await import("./sim/world.js");
+    const ax = globalThis.__axe;
+    ax.menus.close();
+    const heroes = versus ? [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }] : [{ id: "joe", role: "amazon" }];
+    const run = startPlay({ input: ax.input, prefs: null, root: document.querySelector("#app"),
+      settings: { mode: "duel", versus, players: heroes.length, heroes, difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" } });
+    globalThis.__screensRun = run;
+    for (let i = 0; i < frames; i++) stepWorld(run.world, heroes.map((h, n) => ({ right: n === 0, left: n === 1, attack: i % 30 === 0 })));
+  }, { versus, frames });
+  await page.waitForSelector(".play-screen canvas");
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+  await sleep(400);
+  const x = await page.evaluate(() => globalThis.__screensRun.world.camera.x);
+  if (x !== 0) throw new Error(`the arena scrolled (camera at ${x})`);
+};
+
 // A canvas moment (game/screens/scenes.js) drawn over stage 1's first picture on a play-size canvas.
 // `code` runs (async) in the page with g, w (a stage-1 world), heroesOf and everything scenes.js exports.
 const canvasScene = (code, players = 1, second = "amazon") => async (page) => {
@@ -280,6 +300,8 @@ export const SCENES = [
       drawCampHints(g, w);`, 2, "dwarf"),
   },
   { name: "scene-morning", about: "the morning card after the camp, two players (canvas)", run: canvasScene(`heroesOf(w)[0].pots = 3; heroesOf(w)[1].pots = 2; w.camp = { after: 1, done: true }; drawCampEnd(g, w, 200, { names: ["Mike", "Cretched"] });`, 2, "dwarf") },
+  { name: "duel-arena", about: "duel against the computer: the arena with round 1's card", run: dueling(false, 0) },
+  { name: "duel-fight", about: "two-player duel: Mike and Cretched in the arena", run: dueling(true, 90) },
   { name: "scene-round", about: "duel: round 3's card (canvas)", run: canvasScene(`drawRoundStart(g, w, 60, { round: 3 });`) },
   { name: "scene-fight", about: "duel: 'Fight' at the end of the round card (canvas)", run: canvasScene(`drawRoundStart(g, w, 160, { round: 3 });`) },
   { name: "scene-roundwon", about: "duel: round won, 6 bars carry on (canvas)", run: canvasScene(`heroesOf(w)[0].health.bars = 6; drawRoundWon(g, w, 60, { round: 3 });`) },
