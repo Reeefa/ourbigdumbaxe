@@ -4,6 +4,9 @@
 import { Pix, rect, ellipse, limb, poly } from "./pix.mjs";
 
 export const W = 96, H = 80, FOOT = { x: 48, y: 76 };
+const BASE = { w: W, h: H, foot: FOOT };
+// Giants and bosses draw in a bigger frame with its own ground point.
+export const BIG = { w: 128, h: 112, foot: { x: 64, y: 108 } };
 const D = Math.PI / 180;
 
 const L0 = { near: { a: 8, bend: 4 }, far: { a: -8, bend: 4 } };
@@ -40,6 +43,11 @@ export const POSES = [
 ];
 // Extra poses a character asks for by name (spec.extra).
 export const EXTRA = {
+  // giant and boss: reach out and grab, hold the hero up (then throw0-1 to throw), cast magic
+  grab0: { lean: 14, ...LUNGE, arm: { sw: 82, bend: 6 }, w: 0, farArm: { sw: 70, bend: 10 }, farFree: true, empty: true },
+  grab1: { lean: -6, ...BRACE, arm: { sw: 168, bend: 20 }, w: 0, farArm: { sw: 160, bend: 24 }, farFree: true, empty: true },
+  cast0: { lean: -10, ...BRACE, arm: { sw: 172, bend: -10 }, w: 0, farArm: { sw: 165, bend: -10 }, farFree: true, empty: true },
+  cast1: { lean: 10, ...LUNGE, arm: { sw: 96, bend: 0 }, w: 0, farArm: { sw: 84, bend: 0 }, farFree: true, empty: true },
   // thrower: wind back with the pan, then let it fly
   throw0: { lean: -10, ...BRACE, arm: { sw: -120, bend: 40 }, w: -100, farArm: { sw: 60, bend: 20 }, farFree: true },
   throw1: { lean: 14, ...LUNGE, arm: { sw: 100, bend: 0 }, w: 90, farArm: { sw: -40, bend: 20 }, empty: true },
@@ -66,6 +74,8 @@ export const ANIM = {
   ride: { frames: ["ride0"] },
 };
 export const EXTRA_ANIM = {
+  grab: { frames: ["grab0", "grab1"], hit: 0 },
+  cast: { frames: ["cast0", "cast1"], hit: 1 },
   throw: { frames: ["throw0", "throw1"], hit: 1 },
   dazed: { frames: ["dazed0", "dazed1"], each: 16 },
   cheer: { frames: ["cheer0", "cheer1"], each: 14 },
@@ -73,6 +83,7 @@ export const EXTRA_ANIM = {
 
 // spec: { colors, build, idle, farIdle, legs, top, arms, head(hd), weapon, tail(t) }
 export function draw(spec, pose) {
+  const { w: W, h: H, foot: FOOT } = spec.frame || BASE;
   const b = spec.build, C = spec.colors;
   const names = Object.keys(C).filter((n) => !C[n].startsWith("="));
   const real = (n) => (C[n]?.startsWith("=") ? C[n].slice(1) : n);
@@ -147,6 +158,11 @@ export function draw(spec, pose) {
       else limb(a.ex, a.ey, end[0], end[1], b.armW + 1, b.armW + 0.6, sl);
       isFar ? dark(sl, A.sleeve) : P(sl, A.sleeve);
     }
+    if (A.bands) for (const [part, t0, t1] of A.bands) {
+      const [x0, y0, x1, y1] = part === "upper" ? [sh.x, sh.y, a.ex, a.ey] : [a.ex, a.ey, a.hx, a.hy];
+      const band = limb(x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0, x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1, b.armW + 0.8, b.armW + 0.4);
+      isFar ? dark(band, A.wrap) : P(band, A.wrap);
+    }
     if (A.hand === "claw") {
       const c = limb(a.hx, a.hy, a.hx + 3, a.hy + 2, 1.4, 1); limb(a.hx, a.hy, a.hx + 1, a.hy + 3.5, 1.4, 1, c); limb(a.hx, a.hy, a.hx - 1.5, a.hy + 3, 1.2, 1, c);
       isFar ? dark(c, A.handColor) : P(c, A.handColor);
@@ -172,7 +188,7 @@ export function draw(spec, pose) {
   const half = b.chest / 2;
   const torso = ellipse(...U(hipX, chestY + 7), half, b.chestH || 8);
   const belly = b.belly
-    ? ellipse(...U(hipX + 1, hipY - 4), b.waist / 2 + b.belly, 6 + b.belly / 2)
+    ? ellipse(...U(hipX + 1 + (b.bellyX || 0), hipY - 4 - (b.bellyUp || 0)), b.waist / 2 + b.belly - (b.bellyIn || 0), 6 + b.belly / 2 + (b.bellyUp || 0))
     : poly([U(hipX - half + 1, chestY + 6), U(hipX + half - 1, chestY + 6), U(hipX + b.waist / 2, hipY + 1), U(hipX - b.waist / 2, hipY + 1)]);
   for (const k of belly) torso.add(k);
   const T = spec.top || {};

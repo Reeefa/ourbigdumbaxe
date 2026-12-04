@@ -73,16 +73,21 @@ for (const [id, en] of Object.entries(ENEMIES)) {
   });
   test(`${id}: palette fits, frames fit and ground frames rest on the ground line`, () => {
     assert.ok(en.palette.length <= 15, `${en.palette.length} colours`);
+    const S = en.size || SIZE, G = en.foot || FOOT;
     for (const [f, fr] of Object.entries(en.frames)) {
-      assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= SIZE.w && fr.y + fr.rows.length <= SIZE.h, `${f}: out of the frame`);
+      assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= S.w && fr.y + fr.rows.length <= S.h, `${f}: out of the frame`);
       for (const r of fr.rows) { const px = unpack(r); assert.equal(px.length, fr.w); for (const n of px) assert.ok(n <= en.palette.length); }
-      if (fr.ground) assert.equal(fr.y + fr.rows.length - 1, FOOT.y + 1, `${f}: lowest row`);
+      if (fr.ground) assert.equal(fr.y + fr.rows.length - 1, G.y + 1, `${f}: lowest row`);
     }
   });
 }
 
 test("the rest of the cast: thrower, four aliens and the locals", () => {
   assert.equal(ENEMIES.dog.kind, "thrower");
+  assert.equal(ENEMIES.giant.kind, "giant");
+  assert.equal(ENEMIES.boss.kind, "overlord");
+  for (const id of ["giant", "boss"]) { assert.deepEqual(ENEMIES[id].size, { w: 128, h: 112 }); assert.ok(ENEMIES[id].more.includes("grab")); }
+  assert.ok(ENEMIES.boss.more.includes("cast"));
   assert.deepEqual(["gulper", "stalker", "skitter", "spore"].map((id) => ENEMIES[id].kind), ["hulk", "tallSoldier", "smallFighter", "knight"]);
   const locals = Object.values(ENEMIES).filter((e) => e.group === "local");
   assert.ok(locals.length >= 10, `${locals.length} locals`);
