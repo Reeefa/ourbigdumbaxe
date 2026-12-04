@@ -1,4 +1,5 @@
 # research: NEXT
-- [x] Two players together: how enemies split between heroes, shared or own screen locks, camera rules, pickups and food between players. Write it so it extends to three (owner, 2026-12-03: up to three players eventually).
-- [x] Duel mode: rounds, line-ups and rules in full, for fight.
-- [x] Thieves and pickups in play: when they appear, how they run, what each drop gives.
+Same format: tables, test cases, source and confidence; a note to fight and the lead.
+- [ ] Stages 2 to 7 in the original: length, number of locks, enemy kinds and counts, beasts, thieves, boss fight at each end (our layouts stay our own, rule 2: this is for pacing).
+- [ ] Boss patterns: each boss's moves, timings and when it picks them.
+- [ ] Duel arena: the floor, the camera, round flow, what a round win needs.
