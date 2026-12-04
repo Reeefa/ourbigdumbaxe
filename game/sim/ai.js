@@ -204,7 +204,10 @@ function pickAttack(world, e, adx, sp) {
       }
       return null;
     }
+    case "overlord":
+      return adx < tuning.overlord.closeUnder ? "sweep" : null; // summon and cast: boss.js
     case "giant": {
+      if (e.farFor >= E().farFramesBeforeDash) return "dash"; // the charge, in its stomp pose
       const h = world.actors.find((a) => a.id === e.targetId);
       if (adx < E().giantGrabRange && h && !h.riding) return "grab";
       if (adx < E().giantAttackRange) return "bigSwing";

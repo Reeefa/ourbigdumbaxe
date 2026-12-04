@@ -252,3 +252,22 @@ The rest between stages 1-4, when thieves come for the sacks. Research: stages.m
 | sleepSpots | `[[64,40],[256,40],[160,60]]` | x, depth per player | Ours: player 1 on the left and 2 on the right as in research; 3 between | ours |
 
 Also guesses, in the code: heroes sleep until their player presses any button, and the camp's fight starts when the first one wakes; every hit knocks a thief down (research: likely); thieves can't be grabbed; beating up thieves scores nothing.
+
+## overlord (fight)
+
+The final boss's summons and spell. Research: bosses.md "The Overlord, corrected", magic.md "Enemy magic".
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| summonEvery | `180` | frames; with a slot free it summons, else casts | Research: ROM 005450 | confirmed |
+| orbHold | `35` | frames the orb is held up before the lob or the cast | Research: ROM 00598A | confirmed |
+| throwPose | `20` | frames of the throw pose after the lob | Research: bosses.md | confirmed |
+| orb | x 3, up 3, gravity 0.25, from 112 up, 24 in front | px/frame, px | Research: ROM 007B92, 007BE0 | confirmed |
+| knightVariant | `2` | colour variant of the knight the orb becomes | Guess: research has the knight, not its variant | guess |
+| castAfterLinedUpFar | `25` | frames lined up 100+ px away inside the screen | Research: ROM 00542C-0054D0 | confirmed |
+| castMinDistance | `100` | px | Research: bosses.md | confirmed |
+| castOnScreen | `[16,304]` | px from the screen's left edge | Research: bosses.md | confirmed |
+| closeUnder | `100` | px: the sweep | Research: bosses.md | confirmed |
+| spell | damage 60 frames into the scene, 60 after | frames | Guess: the heroes' timeline (magic.md) with a scene of our own; heroes are knocked down when play resumes (ours) | guess |
+
+Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12, 8 power, knockdown; research 07F814, confirmed). The giant now charges like the soldiers, in its stomp pose (research: "Soldiers' charge, corrected").

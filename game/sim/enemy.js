@@ -7,6 +7,7 @@ import { think } from "./ai.js";
 import { onScreen } from "./stage.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
+import { BOSS_MOVES, overlordChoice, startBossMove, stepBossMove } from "./boss.js";
 
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
 
@@ -130,11 +131,13 @@ export function stepEnemy(world, e) {
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
   if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
   if (e.state === "leave") { stepLeave(world, e); return e; }
-  if (e.state === "attack") stepEnemyAttack(world, e);
+  if (e.state === "attack") { if (BOSS_MOVES.has(e.move?.name)) stepBossMove(world, e); else stepEnemyAttack(world, e); }
   else if (e.state === "dash") stepDash(world, e);
   else if (e.state === "rush") stepRush(world, e);
   else if (e.goingFor && stepGoingFor(world, e)) e.t++;
   else if (e.active !== false) {
+    const boss = e.type === "overlord" && !e.riding ? overlordChoice(world, e) : null;
+    if (boss) { startBossMove(world, e, boss); keepOnScreen(world, e); return e; }
     const pick = think(world, e);
     if (pick === "beast") startBeastAttack(world, e);
     else if (pick) { startEnemyAttack(world, e, pick); if (e.state === "attack") stepEnemyAttack(world, e); }
