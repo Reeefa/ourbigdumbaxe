@@ -1,4 +1,5 @@
 # research handover
-Status: NEXT list done (two players, duel, thieves; fight's three questions) on branch research, 9ea2ead; waiting for a new NEXT list.
-- Open if wanted: up/down scroll stretches (07528E, likely only); thief drops in stage 5/6 locks (likely kind 4); amazon 1-3 and 8 spell waits; enemy spell scene; enemy rider charge; Overlord close-attack trigger, brace flag (0062D8), thrown weapon damage, middle grade names.
+Status: NEXT list done (stages pacing, boss patterns, duel arena; fight's two) on branch research, 8879b7b; waiting for a new NEXT list.
+- Open: Overlord close-attack pose/length; magic effect-actor lifetimes (except amazon 5); floor/depth limits (floor map near 004A80); easy ending after stage 5 (009CE8, likely); list commands 24-27 and 37-40 details.
+- tools/stagefull.py prints every stage's spawns, locks, waves and totals.
 - ROM in scratch; re-download Drive id 1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q if gone.
