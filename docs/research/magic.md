@@ -84,13 +84,21 @@ effect actors are gone (their flight time is not a fixed number: **likely** unde
 Scene routines: amazon `0082CE` (1–3), `00844A`, `00850C`, `0085C6`, `0087D6`, `00804A`; fighter `008DBA` (1–2),
 `008B90`, `008E4A`, `008CD8`; dwarf `008A02` (1–3), `008AEE`.
 
-### "Effects" waits (2026-12-03)
-- Amazon 5: its 10 effect actors (`3A`) drop at 6 px/frame from 56–128 px up the screen until level with the
-  caster, then vanish: about **30–50 frames** (likely, depends on where the caster stands).
-- Still open after a second look (2026-12-03): each scene's effect actors are separate actor types with their own
-  movement; only amazon 5's is decoded.
-- The other "effects" waits (amazon 1–4, 6; fighter 1–2; dwarf; fighter 5's 5th step): the scene waits until no
-  effect actor is left (`009290`); their lifetimes are not decoded. Keep a guess (60 frames) for those: **open**.
+### "Effects" waits (researched 2026-12-03)
+The scene's last step waits until every effect actor is gone (`009290`: all 20 effect slots empty). **These are not
+fixed numbers in the original**: the effects fly to targets or off the screen, so the wait depends on where the
+enemies and the caster stand. What ends each one:
+| Hero, level | Effect actors | How they end | Typical wait after the damage |
+| --- | --- | --- | --- |
+| Amazon 1–3 | 10 circling spirits (`35`), a glow (`34`) | At the end of the 80-frame step the scene tells them to go (`0083C8`, once the lead spirit's angle is back near 0); each flies to its target in about 26 frames (speed = distance × 10/256 per frame), circles it, then rises 2 px/frame off the top | mostly gone by the damage (156 frames later): about 0–30 |
+| Amazon 4, 6 | falling pieces (`36`; 6 also `59`) | each has its own countdown (`$90`) set by the scene | likely under 30 |
+| Amazon 5 | 10 drops (`3A`) | fall at 6 px/frame until level with the caster | 30–50, before its 230-frame timers |
+| Amazon 7, 8 | none to wait for | — | 0–1 |
+| Fighter 1–2 | one effect per enemy (`5B`, via `0090E0`) | ends when its enemy's hit is done | likely under 30 |
+| Fighter 3, 4 | (`30`, `39`, `3C`) | the scene's own 20-frame end | 20 |
+| Fighter 5 | (`38`, two `3B`) | the scene waits for the main effect's 5th step, then 31 frames | position-dependent |
+| Dwarf 1–3, 4 | dwarf 4: a rolling piece (`2B`) that leaves when the scene's step passes 2 | flies off at 6 px/frame | likely under 60 |
+For our game: **keep a tuning value** (fight's effectsWait 60 is a fair stand-in; 30 matches most scenes).
 
 ### Freezing (confirmed)
 - Enemies are put in a "held by magic" state (`+82` = 6) for the whole spell; after the damage they take the hit

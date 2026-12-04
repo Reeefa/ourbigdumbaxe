@@ -168,15 +168,29 @@
   },
   "effectsWait": {
    "value": {
+    "fixed": false,
+    "amazon1to3": [
+     0,
+     30
+    ],
     "amazon5": [
      30,
      50
     ],
-    "others": "open (guess 60)"
+    "amazon7and8": [
+     0,
+     1
+    ],
+    "fighter3and4": 20,
+    "others": "likely under 30-60, position-dependent",
+    "suggestedTuning": [
+     30,
+     60
+    ]
    },
-   "unit": "frames",
-   "source": "ROM 003086, 009290",
-   "confidence": "likely"
+   "unit": "frames after the damage",
+   "source": "ROM 009290, 0083C8, 006CC0-006E38, 003086, 002920",
+   "confidence": "confirmed that it is position-dependent; per-scene numbers likely"
   }
  },
  "rules": {
@@ -4074,11 +4088,20 @@
      800,
      944
     ],
-    "roundWin": "all of the round's enemies beaten, no timer"
+    "roundWin": "all of the round's enemies beaten, no timer",
+    "floorMap": "stage 6's",
+    "floorDepthMinusHeight": [
+     328,
+     455
+    ],
+    "floorDepthAtHeight163": [
+     491,
+     618
+    ]
    },
    "unit": "px",
-   "source": "ROM 00A424, 07529C, 00B2C8, 00D6A6",
-   "confidence": "confirmed (depth limits not decoded)"
+   "source": "ROM 00A424, 07529C, 00B2C8, 00D6A6; collision map 07471E -> FF9700, lookup 004BA8",
+   "confidence": "confirmed"
   },
   "stageStart": {
    "value": {
