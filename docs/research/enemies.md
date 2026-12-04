@@ -55,10 +55,38 @@ and the variant decides its health. Names below are working names by size and be
 Same rules as heroes (`heroes.md`): flinch 12 frames for light hits, knocked down by type 4, magic knocks down.
 Thrown heroes and enemies fly 3.25 px/frame sideways and 4 up.
 
-## Open (next pass)
-- Exact attack scripts and timings per enemy (the frame data above has power and reach; scripts not yet dumped).
-- The thrower's weapon speed and damage (actor `20`), the Overlord's summoned part (actor `21`).
-- Which variant each stage loads (in `stages.md`).
+## Attack scripts and timings (confirmed, script table `07EE64`, loader `0064DA`, `tools/escripts.py`)
+Each kind has one script per animation and colour variant; stronger variants mostly swing faster. Times are frames
+from the start of the move: **wind-up** (until the first hit pose), **active** (frames the hit box is out),
+**total** (until it can act again). Variants listed in the kind's variant order (`enemies` table above).
+
+| Kind | Move (animation) | When the AI picks it | Hits: start + active (power, reach) | Total frames by variant |
+| --- | --- | --- | --- | --- |
+| Soldier A | double swing (5) | lined up and in reach | 38 + 8 (2, 56); 62 + 8 (2, 56) | 85, 85, 46, 65, 46, 85 (fastest: hits at 21 and 33) |
+| Soldier B | double swing (5) | lined up and in reach | 22 + 8 (2, 54); 46 + 8 (2, 54) | 69, 69, 38, 54, 38, 54 |
+| Tall soldier | double swing (5) | lined up, under 56 px | 21 + 5 (2, 60); 44 + 5 (2, 60) | 61, 46, 61 |
+| Tall soldier | spin and back hit (15) | a hero under 56 px | 12 + 6 (8, behind, knockdown) | 34, 27, 22 |
+| Tall soldier | spin, two back hits (16) | also a hero on its other side within 58 px | 12 + 6 and 30 + 6 (8 each) | 52, 42, 34 |
+| Giant | big swing (5) | under 72 px | 13 + 5 (8, 80, knockdown) | 28, 20, 28 |
+| Giant | grab (16) | under 34 px, hero not riding | 0 + 24 (8, 44, grab) | 70 |
+| Thrower | double swipe (5) | 44–53 px | 19 + 6 (2, 48); 49 + 6 (2, 48) | 67, 85, 85 |
+| Thrower | throw (15) | lined up, 80–159 px | 90 frames of throwing poses (the weapon actor `20` is made when the move starts), then a swipe 108 + 12 (2, 48) | 120, 102, 78 |
+| Thrower | quick swipe (16) | under 44 px | 22 + 10 (2, 48) | 32, 40, 32 |
+| Hulk | long swing (5) | lined up, 50–99 px | 19 + 5 (8, 96, knockdown) | 34 (23 on variant 3) |
+| Hulk | close swing (15) | lined up, under 50 px | 16 + 6 (8, 58, knockdown) | 34 (26 on variant 3) |
+| Knight | double cut (5) | under 55 px | 9 + 7 (4, 52); 26 + 7 (2, 64) | 50, 43, 34 |
+| Knight | low thrust (15/16) | under 55 px, random pick | 7 + 12 (2, 36, knockdown) | 26, 19, 14 |
+| Knight | triple cut (17) | under 55 px, random pick | 8, 23, 41 (4, 2, 4), 5 frames each | 56 |
+
+Shared by every kind:
+- Walk: 4 poses × 15 frames (knight 6 × 12). Run during a dash: 4 poses × 7 frames for soldiers and tall soldiers, giant 4 × 6, knight 3 × 6.
+- Flinch when hit: **15 frames** (3 poses × 5). Knocked down: lies up to 250 frames, getting up uses a short pose.
+- Kind 6 has a single idle script, 100 bars, and is never placed in any stage: an unused placeholder.
+- The Overlord (kind 8) does not use this table (one idle script); its moves run from its own code (`bosses.md`).
+
+## Open
+- The thrower's weapon (actor `20`), the Overlord's orb (actor `21`), actor `75`: see `bosses.md`.
+- Which variant each stage loads is worked out in `bosses.md` for the boss waves only.
 
 ## Test cases
 1. Soldier A, variant 0, normal setting: 2 bars × 8 points; a hero's 4-hit string (2+2+2+4 = 10) leaves 0 bars 6 points.
@@ -67,3 +95,6 @@ Thrown heroes and enemies fly 3.25 px/frame sideways and 4 up.
 4. Thrower 100 px away, lined up: throws.
 5. Soldier lined up 120 px away: dashes at 5 px/frame, stops 88 px past the hero.
 6. Overlord at 16 bars takes an amazon level-8 spell (48): 10 bars left.
+7. Soldier A, variant 2, in reach: first hit lands at frame 21, second at 33; it can act again at frame 46.
+8. Giant 30 px away, lined up, hero on foot: grab box out from frame 0 for 24 frames.
+9. Knight variant 2 low thrust: hit box out frames 3–10, total 14.

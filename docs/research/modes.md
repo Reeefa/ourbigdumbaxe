@@ -19,9 +19,31 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 - The hero starts with **10 bars** (16 points each) and **health carries over** from round to round.
 - After the last round the hero's remaining health is added to the points; the score screen follows.
 - **Two players**: both start with 10 bars and fight each other (versus flag `FF07CA` bit 0).
-- Which enemies appear in each round, and whether duel fighters get pots: **to confirm**.
+- Round line-ups (confirmed: round n spawns wave group `0x15 + n`, `00A194`; every enemy's health is then set to the
+  round's bars, `00E608`). "Riding" = enters already on a beast (see `mounts.md`).
+
+| Round | Enemies | Bars each |
+| --- | --- | --- |
+| 1 | 1 soldier A | 2 |
+| 2 | 1 soldier B riding the sweep beast | 2 |
+| 3 | 1 tall soldier | 4 |
+| 4 | 2 soldiers B | 2 |
+| 5 | 2 soldiers A, each riding a tail/breath beast | 3 |
+| 6 | 2 knights | 2 |
+| 7 | 2 soldiers A, one on the sweep beast, one on a tail/breath beast | 4 |
+| 8 | 1 hulk | 7 |
+| 9 | 2 tall soldiers | 5 |
+| 10 | 2 giants | 5 |
+| 11 | 2 soldiers A + 1 soldier B | 3 |
+| 12 | 2 tall soldiers | 5 |
+| 13 | 2 giants | 7 |
+| 14 | 3 knights | 5 |
+| 15 | 2 hulks | 8 |
+- Each round also loads a colour variant, which sets the enemies' attack speed (`enemies.md`).
+- Whether duel fighters get pots: **to confirm**.
 
 ## Test cases
 1. Two players: player 1's slash overlaps player 2: no damage.
 2. Duel round 1 (one player): enemies have 2 bars; the hero has 10 bars.
 3. The hero ends round 1 with 7 bars: round 2 starts with 7 bars.
+4. Round 10: two giants with 5 bars each, whatever their variant's normal health.
