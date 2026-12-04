@@ -1,5 +1,3 @@
 # research: NEXT
-Same format: tables, test cases, source and confidence; a note to fight and the lead.
-- [x] Stages 2 to 7 in the original: length, number of locks, enemy kinds and counts, beasts, thieves, boss fight at each end (our layouts stay our own, rule 2: this is for pacing).
-- [x] Boss patterns: each boss's moves, timings and when it picks them.
-- [x] Duel arena: the floor, the camera, round flow, what a round win needs.
+- [ ] Your open items: Overlord close-attack length; magic effects' lifetimes; arena depth limits.
+- [ ] The opening: what the original shows before stage 1 (for our portal scene's pacing) and the ending sequence's length and steps.
