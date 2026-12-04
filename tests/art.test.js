@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HEROES, SIZE, FOOT, ANIM } from "../game/art/heroes.js";
+import { ENEMIES, ANIM as ENEMY_ANIM } from "../game/art/enemies.js";
 
 const LETTERS = ".ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 // same decoding as game/art/sprites.js (that file needs a browser canvas, so it isn't imported)
@@ -60,3 +61,22 @@ test("title-screen heroes exist as 144x192 PNGs", () => {
     assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [144, 192]);
   }
 });
+
+test("enemies: the ape is soldier A and the rat soldier B", () => {
+  assert.equal(ENEMIES.ape.kind, "soldierA");
+  assert.equal(ENEMIES.rat.kind, "soldierB");
+});
+
+for (const [id, en] of Object.entries(ENEMIES)) {
+  test(`${id}: every enemy animation names frames that exist`, () => {
+    for (const [name, a] of Object.entries(ENEMY_ANIM)) for (const f of a.frames) assert.ok(en.frames[f], `${name}: missing ${f}`);
+  });
+  test(`${id}: palette fits, frames fit and ground frames rest on the ground line`, () => {
+    assert.ok(en.palette.length <= 15, `${en.palette.length} colours`);
+    for (const [f, fr] of Object.entries(en.frames)) {
+      assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= SIZE.w && fr.y + fr.rows.length <= SIZE.h, `${f}: out of the frame`);
+      for (const r of fr.rows) { const px = unpack(r); assert.equal(px.length, fr.w); for (const n of px) assert.ok(n <= en.palette.length); }
+      if (fr.ground) assert.equal(fr.y + fr.rows.length - 1, FOOT.y + 1, `${f}: lowest row`);
+    }
+  });
+}

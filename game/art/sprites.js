@@ -1,6 +1,8 @@
 // Turns sprite data (palette + cropped run-length rows) into canvases, once each, and draws them
 // with the feet on a ground point. Pixel art: draw at whole-number scales with smoothing off.
 import { HEROES, SIZE, FOOT, ANIM } from "./heroes.js";
+import { ENEMIES, ANIM as ENEMY_ANIM } from "./enemies.js";
+export { ENEMIES, ENEMY_ANIM };
 
 const LETTERS = ".ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const cache = new Map();
@@ -15,7 +17,7 @@ export function unpackRow(row) {
 export function spriteCanvas(heroId, frame, flip = false) {
   const key = `${heroId}/${frame}/${flip}`;
   if (cache.has(key)) return cache.get(key);
-  const hero = HEROES[heroId], f = hero.frames[frame];
+  const hero = HEROES[heroId] || ENEMIES[heroId], f = hero.frames[frame];
   const c = document.createElement("canvas");
   c.width = SIZE.w; c.height = SIZE.h;
   const g = c.getContext("2d"), img = g.createImageData(SIZE.w, SIZE.h);
@@ -52,4 +54,13 @@ export function drawHero(g, heroId, frame, x, y, facing = 1, scale = 1) {
   const fx = facing < 0 ? SIZE.w - 1 - FOOT.x : FOOT.x;
   g.imageSmoothingEnabled = false;
   g.drawImage(c, Math.round(x - fx * scale), Math.round(y - FOOT.y * scale), SIZE.w * scale, SIZE.h * scale);
+}
+
+// Enemies use the same frames and ground point: drawEnemy(g, "ape", "walk0", x, y, facing, scale).
+export function drawEnemy(g, enemyId, frame, x, y, facing = 1, scale = 1) { drawHero(g, enemyId, frame, x, y, facing, scale); }
+
+// Which enemy frame shows after `ticks` frames of a looping enemy animation.
+export function enemyFrame(anim, ticks) {
+  const a = ENEMY_ANIM[anim];
+  return a.frames[Math.floor(ticks / (a.each || 1)) % a.frames.length];
 }

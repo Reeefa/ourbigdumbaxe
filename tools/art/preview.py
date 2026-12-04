@@ -32,3 +32,14 @@ reel = ["stand0", "slash0", "slash1", "slash2", "jab0", "jab1", "combo0", "combo
 moves = [row(lambda i, f=f: f) for f in reel]
 moves[0].save("docs/art/heroes-moves.gif", save_all=True, append_images=moves[1:], duration=260, loop=0)
 print("wrote docs/art/heroes-walk.gif, heroes-stand.png and heroes-moves.gif")
+
+# enemies: docs/art/enemies-walk.gif and enemies-moves.gif (run after tools/art/enemies.mjs)
+E = json.loads(subprocess.check_output(["node", "-e", "import('./game/art/enemies.js').then(m=>console.log(JSON.stringify(m.ENEMIES)))"]))
+H = E
+walk = [row(lambda i, t=t: "walk%d" % (t % 4)) for t in range(16)]
+walk[0].save("docs/art/enemies-walk.gif", save_all=True, append_images=walk[1:], duration=200, loop=0)
+reel = ["stand0", "stand1", "swingA0", "swingA1", "swingA1", "swingB0", "swingB1", "swingB1", "close0", "close1", "close1", "dash0", "dash0",
+        "hurt0", "fly0", "lie0", "lie0", "getup0", "getup1", "thrown0", "lie0", "held0", "mount0", "ride0"]
+moves = [row(lambda i, f=f: f) for f in reel]
+moves[0].save("docs/art/enemies-moves.gif", save_all=True, append_images=moves[1:], duration=260, loop=0)
+print("wrote docs/art/enemies-walk.gif and enemies-moves.gif")

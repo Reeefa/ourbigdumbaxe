@@ -75,6 +75,22 @@ They keep the look (outline, light from the upper left, shade bands) but aren't 
 
 Previews: `docs/art/title-heroes.png` (3×, on a dusk sky), `docs/art/heroes-<id>.png` (every pose, 3×), `docs/art/heroes-stand.png`, `docs/art/heroes-walk.gif`, `docs/art/heroes-moves.gif`.
 
+## The enemies (owner, 2026-12-03)
+Worn-out pizza-parlour animatronic mascots. Drawn by `tools/art/enemies.mjs` into `game/art/enemies.js`
+(same frame size, ground point and packing as the heroes; `drawEnemy` in `game/art/sprites.js`).
+
+![Enemies](art/enemies-stand.png)
+
+| Enemy | Kind (fight) | Look |
+| --- | --- | --- |
+| **Ape** | soldier A | The owner's design: big brown ape, wide tan face, heavy brow, broad grin, red and yellow striped apron to the knees, long arms. Swings a wooden pizza peel. |
+| **Rat** | soldier B | Our own: slim sandy rat, big round ears (the near one torn), long snout, one glowing red eye, steel jaw bolt, teal bowling shirt with a cream front panel, purple trousers, pink tail. Swings a pizza cutter on a pole. |
+
+Frames (`ANIM` in `enemies.js`): stand `stand0-1`, walk `walk0-3`, swing 1 `swingA0-1`, swing 2 `swingB0-1`,
+close hit `close0-1`, dash `dash0`, hurt `hurt0`, knocked `fly0` + `lie0`, get up `getup0-1`, thrown `thrown0`,
+held `held0`, climb on `mount0`, ride `ride0`. The pose that can hit is `hit`.
+Previews: `docs/art/enemies-<id>.png` (every pose), `enemies-walk.gif`, `enemies-moves.gif`.
+
 ## Borrowed
 Checked `Games\_library\ART-INDEX.md` (2026-12-02). Nothing fits: the 16×16 pixel enemies are
 top-down and too small, Punatic's Big Island cast is painted comic art, Bramble's warriors are animals.
