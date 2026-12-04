@@ -88,7 +88,7 @@ function stepGrab(world, h, dirX) {
   if (!mv.victim && mv.t < seize) {
     const box = moveBox(h, M.moves.grab.box[h.role]);
     const a = foes(world, h).find((f) => hittable(f) && f.y === 0 && !f.riding
-      && Math.abs(f.z - h.z) <= M.grabDepth && overlaps(box, bodyBox(f)));
+      && Math.abs(f.z - h.z) <= M.grabDepth && overlaps(box, bodyBox(f), M.grabHitDepth));
     if (a) { connect(world, h, a, "grab"); mv.victim = a.id; }
   }
   const v = mv.victim && world.actors.find((a) => a.id === mv.victim);
@@ -105,15 +105,17 @@ function stepGrab(world, h, dirX) {
 }
 
 // ---- Moves off the ground and the back attack (heroes.md "Dash attack", "Jump attacks", "Back attack").
+// Air boxes are measured up from the hero's current height, like ground boxes, so a jump attack only
+// reaches a standing enemy low in the jump. Enemies lying down can't be hit at all.
 
-// Hit every open foe the box touches that this list hasn't hit yet. `low` also hits lying foes
-// (the running-jump thrust is the down-stab). Returns how many connected.
-function strike(world, h, box, name, hitList, { low = false } = {}) {
+// Hit every open foe the box touches that this list hasn't hit yet. `dir` is the way the hit knocks.
+// Returns how many connected.
+function strike(world, h, box, name, hitList, dir = h.facing) {
   const m = tuning.move.moves[name];
   let n = 0;
   for (const a of foes(world, h)) {
-    if (hitList.includes(a.id) || !(hittable(a) || (low && lying(a))) || !overlaps(box, bodyBox(a))) continue;
-    applyHit(world, h, a, { power: byRole(m.power, h.role), type: m.type });
+    if (hitList.includes(a.id) || !hittable(a) || !overlaps(box, bodyBox(a))) continue;
+    applyHit(world, h, a, { power: byRole(m.power, h.role), type: m.type }, dir);
     hitList.push(a.id);
     h.combo.count++; h.combo.lastHitFrame = world.frame; h.combo.targetId = a.id;
     n++;
@@ -121,13 +123,10 @@ function strike(world, h, box, name, hitList, { low = false } = {}) {
   return n;
 }
 
-// An air move's box: hangs below the hero when tuning.move.airBoxesHang (centre measured down).
-const airBox = (h, [cx, cy, hw, hh]) => moveBox(h, [cx, tuning.move.airBoxesHang ? -cy : cy, hw, hh]);
-
 // Attack pressed in the air. Ignored right at take-off (still rising fast) or once a jump attack has started.
 export function startAirAttack(world, h) {
   if (h.move || h.vy > tuning.move.jumpAttackMaxRise) return false;
-  h.move = { name: "jumpAttack", t: 0, hit: [], thrust: false };
+  h.move = { name: "jumpAttack", t: 0, hit: [] };
   return true;
 }
 
@@ -138,20 +137,19 @@ export function stepAirAttack(world, h, attackHeld) {
   const M = tuning.move, mv = h.move, { windUp, hit } = M.jumpAttackSteps;
   if (!mv) return;
   if (mv.name === "jumpAttack") {
-    if (mv.t >= windUp && mv.t < windUp + hit) strike(world, h, airBox(h, M.moves.jumpAttack.box[h.role]), "jumpAttack", mv.hit);
+    if (mv.t >= windUp && mv.t < windUp + hit) strike(world, h, moveBox(h, M.moves.jumpAttack.box[h.role]), "jumpAttack", mv.hit);
     if (mv.t + 1 >= windUp + hit && h.runJump) {
       h.move = attackHeld ? { name: "dashJumpThrust", t: 0, hit: [] } : { name: "fall", t: 0, hit: [] };
       return;
     }
-    if (mv.t >= windUp + hit && !h.runJump) { mv.t++; return; } // holds the pose, no more hits
   } else if (mv.name === "dashJumpThrust") {
     if (!attackHeld) { h.move = { name: "fall", t: 0, hit: [] }; return; }
-    strike(world, h, airBox(h, M.moves.dashJumpThrust.box[h.role]), "dashJumpThrust", mv.hit, { low: true });
+    strike(world, h, moveBox(h, M.moves.dashJumpThrust.box[h.role]), "dashJumpThrust", mv.hit);
   }
   mv.t++;
 }
 
-// One frame of the dash: its hit box runs during the slide; a connect bounces the hero back.
+// One frame of the dash: its hit box is out the whole slide until it connects; a connect bounces the hero back.
 export function stepDashHit(world, h) {
   const [start, len] = tuning.move.dashAttackActive;
   if (h.t < start || h.t >= start + len) return false;
@@ -159,32 +157,49 @@ export function stepDashHit(world, h) {
   return strike(world, h, moveBox(h, tuning.move.moves.dashAttack.box[h.role]), "dashAttack", h.dashHit) > 0;
 }
 
-// Back attack (attack + jump together). Plays the role's script from tuning.move.back.
+// Back attack (attack + jump together): the role's script from tuning.move.back (research's frames and boxes).
+// Amazon hops backward and holds her last pose until landing; the fighter spins, turns round, hops and
+// jump-attacks on the way down; the dwarf stays put. Hits behind knock the target the other way.
 export function startBackAttack(world, h) {
+  const B = tuning.move.back[h.role];
   h.state = "back"; h.t = 0;
-  h.vx = h.vz = 0;
-  h.move = { name: "backAttack", t: 0, hits: [], hopHit: [], hopped: false };
+  h.vx = h.vz = h.vy = 0;
+  h.move = { name: "backAttack", t: 0, hits: [], air: null, airHit: [] };
+  if (B.launch) { h.vy = B.launch.up; h.vx = -h.facing * B.launch.back; }
+}
+
+function airborne(h) {
+  const H = tuning.hero;
+  h.x += h.vx; h.y += h.vy;
+  h.vy = Math.max(h.vy - H.gravity, -H.maxFall);
+  if (h.y <= 0) { h.y = 0; h.vy = 0; h.vx = 0; return true; } // landed
+  return false;
 }
 
 // One frame of the back attack. Returns true when it has finished.
 export function stepBackAttack(world, h) {
-  const M = tuning.move, H = tuning.hero, B = M.back[h.role], mv = h.move;
-  if (B.hop && !mv.hopped && mv.t >= B.hop.at) {
-    mv.hopped = true;
-    h.vy = B.hop.up; h.vx = h.facing * B.hop.x;
-  }
-  B.hits.forEach(([start, len, side], i) => {
-    if (mv.t < start || mv.t >= start + len) return;
+  const B = tuning.move.back[h.role], mv = h.move, t = mv.t;
+  B.hits.forEach((hit, i) => {
+    if (hit.turnsRoundAt === t) h.facing = -h.facing;
+    const [from, to] = hit.frames;
+    if (t < from || t > to) return;
     mv.hits[i] ??= [];
-    strike(world, h, moveBox(h, M.backBox[h.role], side), "backAttack", mv.hits[i]);
+    const dir = hit.box[0] < 0 ? -h.facing : h.facing;
+    strike(world, h, moveBox(h, hit.box), "backAttack", mv.hits[i], dir);
   });
-  if (mv.hopped && B.hop.box) strike(world, h, airBox(h, M.moves[B.hop.box].box[h.role]), "backAttack", mv.hopHit);
-  if (mv.hopped) {
-    h.x += h.vx; h.y += h.vy;
-    h.vy = Math.max(h.vy - H.gravity, -H.maxFall);
-    if (h.y <= 0) { h.y = 0; h.vy = 0; h.vx = 0; }
+  if (B.hopAt === t) { h.vy = B.hop.up; h.vx = h.facing * B.hop.forward; }
+  let landed = false;
+  const inAir = B.launch || (B.hopAt !== undefined && t >= B.hopAt);
+  if (inAir) {
+    if (B.airHit && h.vy < 0) {
+      mv.air = (mv.air ?? -1) + 1;
+      const k = mv.air - B.airHit.afterFalling;
+      if (k >= 0 && k < B.airHit.frames) strike(world, h, moveBox(h, B.airHit.box), "backAttack", mv.airHit);
+    }
+    landed = airborne(h) && t > 0;
   }
   mv.t++; h.t++;
-  if (mv.t >= B.frames && h.y === 0 && (!B.hop || mv.hopped)) { h.move = null; return true; }
+  const done = B.endsOnLanding ? landed && mv.t >= (B.scriptFrames ?? 0) : mv.t >= B.frames;
+  if (done) { h.move = null; return true; }
   return false;
 }

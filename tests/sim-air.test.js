@@ -20,13 +20,13 @@ function startRun(w) {
   assert.equal(hero(w).state, "run");
 }
 
-test("standing jump attack: ignored at take-off, hits for 6 and knocks down", () => {
+test("standing jump attack: ignored at take-off, hits for 6 low in the jump, knocks down", () => {
   const w = setup({ dx: 36 });
   const e = foe(w), before = pts(e);
   stepWorld(w, [{ jump: true }]);
   stepWorld(w, [{ attack: true }]); // still rising faster than 5: ignored
   assert.equal(hero(w).move, null);
-  runFrames(w, 8, [{}]);
+  runFrames(w, 40, [{}]); // on the way down
   stepWorld(w, [{ attack: true }]);
   assert.equal(hero(w).move.name, "jumpAttack");
   runFrames(w, 6, [{}]);
@@ -35,6 +35,16 @@ test("standing jump attack: ignored at take-off, hits for 6 and knocks down", ()
   runFrames(w, 80, [{}]);
   assert.equal(hero(w).y, 0);
   assert.equal(hero(w).move, null);
+});
+
+test("a jump attack high in the jump passes over a standing enemy (boxes measured up from the hero)", () => {
+  const w = setup({ dx: 36 });
+  const e = foe(w), before = pts(e);
+  stepWorld(w, [{ jump: true }]);
+  runFrames(w, 22, [{}]); // near the top
+  stepWorld(w, [{ attack: true }]);
+  runFrames(w, 6, [{}]);
+  assert.equal(pts(e), before);
 });
 
 test("jump attack swings once: no second hit from the same jump", () => {
@@ -90,7 +100,7 @@ test("letting go of attack after the thrust starts leaves the falling pose: no h
   assert.equal(pts(e), before);
 });
 
-test("down-stab: the thrust hits an enemy lying down, which stays down", () => {
+test("no down-stab: the thrust does nothing to an enemy lying down", () => {
   const w = setup({ dx: 255 });
   const e = foe(w), before = pts(e);
   startRun(w);
@@ -101,8 +111,7 @@ test("down-stab: the thrust hits an enemy lying down, which stays down", () => {
   assert.equal(e.state, "down");
   e.x = 355; // where the thrust comes down
   for (let i = 0; i < 120 && hero(w).state === "jump"; i++) stepWorld(w, [{ right: true, attack: true }]);
-  assert.equal(before - pts(e), tuning.move.moves.dashJumpThrust.power);
-  assert.equal(e.state, "down");
+  assert.equal(pts(e), before);
 });
 
 test("ordinary attacks still skip enemies lying down", () => {
@@ -145,7 +154,7 @@ test("dash attack that misses slides 20 frames and lands", () => {
   assert.equal(hero(w).y, 0);
 });
 
-const BACK_SIDES = { amazon: { front: 6, behind: 6 }, fighter: { front: 6, behind: 0 }, dwarf: { front: 6, behind: 6 } };
+const BACK_SIDES = { amazon: { front: 6, behind: 6 }, fighter: { front: 6, behind: 6 }, dwarf: { front: 6, behind: 6 } };
 for (const role of ["amazon", "fighter", "dwarf"]) {
   test(`${role} back attack: attack and jump together, the role's hits for 6, ends on the ground`, () => {
     const w = createWorld({
