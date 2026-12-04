@@ -124,6 +124,15 @@ Every alien and local also has every shared enemy pose (stand to ride). Previews
 Checked `Games\_library\ART-INDEX.md` (2026-12-02). Nothing fits: the 16×16 pixel enemies are
 top-down and too small, Punatic's Big Island cast is painted comic art, Bramble's warriors are animals.
 
+## Stage backgrounds
+Made by the owner in Midjourney from our blurred layouts (below), then cut to the game's size here: 640×224 per
+section, at most 128 colours, no smoothing. The walkable street starts at y = 147 (everything above is scenery).
+| Stage | Section | File | Place |
+| --- | --- | --- | --- |
+| 1 | 1 of 3 (x 0–639) | `game/art/stages/stage1-1.png` | Market street just past the portal (portal glowing at the left), shopfronts, stalls, a baobab, a minibus |
+
+The owner (2026-12-03): stage 1 starts here for now; it can be recut later.
+
 ## ComfyUI and Midjourney requests
 The owner makes stage backgrounds in Midjourney from a blurred layout picture and a prompt (as for Rancher).
 
@@ -131,4 +140,12 @@ The owner makes stage backgrounds in Midjourney from a blurred layout picture an
 (upload as the image prompt); zones: `axe-stage1-layout-guide.png`. Bottom 40%: the walkable street, kept plain.
 Prompt:
 > side-scrolling 16-bit beat 'em up stage background, pixel art, side view, a lively small-town market street in rural East Africa in warm late-afternoon light, a row of brightly painted shopfronts with hand-painted signs and corrugated awnings, fruit and vegetable market stalls in front, a white minibus parked at the right, a big baobab tree and green hills behind, red dirt road filling the bottom 40% of the image, flat and clear for characters to walk on, a swirling purple magic portal glowing at the far left edge, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+Done: `game/art/stages/stage1-1.png`.
+
+**Stage 1, section 2 (x 640–1279)**: layout `axe-stage1-2-layout-blurred.png` (its left quarter is the end of section 1, so the join matches).
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, continuing a small-town market street in rural East Africa in warm late-afternoon light, the white minibus at the far left, two more painted shopfronts with awnings, a small roadside fuel station with a red canopy and two yellow pumps, a whitewashed kiosk, acacia trees and a metal water tower behind, green hills, red dirt road filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+**Stage 1, section 3 (x 1280–1919, the end-of-stage fight)**: layout `axe-stage1-3-layout-blurred.png`.
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, the edge of a small town in rural East Africa at golden hour, two small houses with tin roofs at the left, a long low wall painted in blue and cream stripes along a dusty football pitch, white goalposts behind the wall, acacia trees, a big low sun over green hills, red dirt ground filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
 
