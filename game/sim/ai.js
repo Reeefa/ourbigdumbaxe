@@ -198,13 +198,17 @@ function pickAttack(world, e, adx, sp) {
       } else e.leapRoll = null;
       if (e.farFor >= E().farFramesBeforeDash) return "dash";
       if (adx < K.attackUnder) {
-        // A random pick from its table, never the same twice running.
-        const list = K.table.filter((m) => m !== e.lastMove);
-        return (e.lastMove = rngOf(world).pick(list));
+        // Every other attack is the low thrust; the others are drawn from a table of 8.
+        if (K.alternatesLowThrust && e.lastMove !== "lowThrust2") return (e.lastMove = "lowThrust2");
+        const table = Object.entries(K.randomOf8).flatMap(([m, n]) => Array(n).fill(m));
+        return (e.lastMove = rngOf(world).pick(table));
       }
       return null;
     }
+    case "overlord":
+      return adx < tuning.overlord.closeUnder ? "sweep" : null; // summon and cast: boss.js
     case "giant": {
+      if (e.farFor >= E().farFramesBeforeDash) return "dash"; // the charge, in its stomp pose
       const h = world.actors.find((a) => a.id === e.targetId);
       if (adx < E().giantGrabRange && h && !h.riding) return "grab";
       if (adx < E().giantAttackRange) return "bigSwing";

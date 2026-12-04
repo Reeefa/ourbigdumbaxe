@@ -7,6 +7,7 @@ import { think } from "./ai.js";
 import { onScreen } from "./stage.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
+import { BOSS_MOVES, overlordChoice, startBossMove, stepBossMove } from "./boss.js";
 
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
 
@@ -46,7 +47,7 @@ export function scriptOf(e, name) {
 }
 
 export function startEnemyAttack(world, e, name) {
-  e.state = name === "dash" || name === "leap" ? "dash" : "attack"; e.t = 0;
+  e.state = name === "dash" || name === "leap" || name === "hop" ? "dash" : "attack"; e.t = 0;
   const S = scriptOf(e, name);
   e.move = { name, t: 0, hits: (S?.hits ?? [0]).map(() => []), thrown: false, leaping: false, victim: null };
   if (name === "dash" || name === "leap") {
@@ -54,12 +55,11 @@ export function startEnemyAttack(world, e, name) {
     e.facing = Math.sign((h?.x ?? e.x + e.facing) - e.x) || e.facing;
   }
   if (name === "leap") {
-    // The knight's leaping attack: straight into the air, landing leapLandsPast beyond the hero.
+    // The knight's leap: runs to a spot past the hero, then jumps (knightJump).
     const K = tuning.enemy.knight, h = world.actors.find((a) => a.id === e.targetId);
-    const air = Math.floor((2 * K.leapUp) / tuning.hero.gravity) + 1; // frames until it lands
-    e.move.leaping = true; e.vy = K.leapUp;
-    e.move.speed = (Math.abs((h?.x ?? e.x) - e.x) + K.leapLandsPast) / air;
+    e.move.phase = "run"; e.move.spot = (h?.x ?? e.x) + e.facing * K.leapRunsPast;
   }
+  if (name === "hop") { e.move.phase = "crouch"; }
 }
 
 function stepEnemyAttack(world, e) {
@@ -88,9 +88,33 @@ function stepEnemyAttack(world, e) {
 }
 
 // The soldiers' charge: runs at the hero (no hit), leaps from 88 px short in its close-hit pose until it lands.
-// The knight's leap starts already in the air (startEnemyAttack) with its own speed and diving pose.
+// The knight's leap (run past the hero, turn, jump up 7.5 with a quarter of its run speed sideways) and hop attack
+// (crouch, hop straight up 4): either one hits with its box only while falling, until it lands.
+function stepKnightJump(world, e) {
+  const E = tuning.enemy, K = E.knight, mv = e.move, H = tuning.hero, run = E.charge.runSpeed;
+  e.t++; mv.t++;
+  if (mv.phase === "run") {
+    e.x += e.facing * run;
+    // Past the hero: it turns and jumps back at them, diving as it falls.
+    if ((mv.spot - e.x) * e.facing <= 0) { mv.phase = "air"; e.facing = -e.facing; e.vy = K.leapUp; mv.speed = run * K.leapSidewaysFactor; }
+    return;
+  }
+  if (mv.phase === "crouch") {
+    if (mv.t >= K.hopCrouch) { mv.phase = "air"; e.vy = K.hopUp; mv.speed = 0; }
+    return;
+  }
+  if (e.vy < 0) {
+    const A = E.attackBoxes.knight[E.moveBoxes.knight[mv.name][0]];
+    heroesHit(world, e, moveBox(e, A.box), mv.hits[0], A.power, A.type);
+  }
+  e.x += e.facing * mv.speed; e.y += e.vy;
+  e.vy = Math.max(e.vy - H.gravity, -H.maxFall);
+  if (e.y <= 0) { e.y = 0; e.vy = 0; e.move = null; e.state = "stand"; e.t = 0; e.farFor = 0; }
+}
+
 function stepDash(world, e) {
   const E = tuning.enemy, C = E.charge, mv = e.move, H = tuning.hero;
+  if (mv.name === "leap" || mv.name === "hop") return stepKnightJump(world, e);
   const h = world.actors.find((a) => a.id === e.targetId);
   if (!mv.leaping) {
     e.x += e.facing * C.runSpeed;
@@ -130,11 +154,13 @@ export function stepEnemy(world, e) {
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
   if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
   if (e.state === "leave") { stepLeave(world, e); return e; }
-  if (e.state === "attack") stepEnemyAttack(world, e);
+  if (e.state === "attack") { if (BOSS_MOVES.has(e.move?.name)) stepBossMove(world, e); else stepEnemyAttack(world, e); }
   else if (e.state === "dash") stepDash(world, e);
   else if (e.state === "rush") stepRush(world, e);
   else if (e.goingFor && stepGoingFor(world, e)) e.t++;
   else if (e.active !== false) {
+    const boss = e.type === "overlord" && !e.riding ? overlordChoice(world, e) : null;
+    if (boss) { startBossMove(world, e, boss); keepOnScreen(world, e); return e; }
     const pick = think(world, e);
     if (pick === "beast") startBeastAttack(world, e);
     else if (pick) { startEnemyAttack(world, e, pick); if (e.state === "attack") stepEnemyAttack(world, e); }

@@ -139,7 +139,7 @@ Enemy kinds, health by variant, ranges.
 | moveBoxes (tall soldier, hulk, knight) | which attack box each hit uses | box index | Research: enemies.md boxes and attack table (reach and power matched); knight's triple cut uses its two cut boxes, 4-2-4 | likely |
 | moveTurns | `{"tallSoldier":{"doubleBackHit":[1]}}` | hit number | Research: "spin, two back hits" hits both sides; turning before the second hit is ours | guess |
 | tallSpin | `{"behindUnder":56,"bothSidesUnder":58}` | px | Research: enemies.md attack table | confirmed |
-| knight | attackUnder 55, table double cut / low thrust (anim 16) / triple cut, leapChance 0.5, leapLandsPast 56, leapUp 3.75 | px, share | Research: 0054D8 (range, 50%, lands 56 past); "never the same twice" and the leap's height (the soldiers' charge leap) are guesses | likely |
+| knight | see "Knight, corrected" below | | Research | confirmed |
 | braces | `["hulk","overlord"]` | kinds that back away from a running or dash-attacking hero | Research: 0062D8 | confirmed |
 | nearEdge | `32` | px from the screen edge where lineUpAtEdge applies | Guess: research has "near the screen edge", not how near | guess |
 | overlordCastEvery | `180` | frames | Research: ROM 005450 | confirmed |
@@ -252,3 +252,32 @@ The rest between stages 1-4, when thieves come for the sacks. Research: stages.m
 | sleepSpots | `[[64,40],[256,40],[160,60]]` | x, depth per player | Ours: player 1 on the left and 2 on the right as in research; 3 between | ours |
 
 Also guesses, in the code: heroes sleep until their player presses any button, and the camp's fight starts when the first one wakes; every hit knocks a thief down (research: likely); thieves can't be grabbed; beating up thieves scores nothing.
+
+## overlord (fight)
+
+The final boss's summons and spell. Research: bosses.md "The Overlord, corrected", magic.md "Enemy magic".
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| summonEvery | `180` | frames; with a slot free it summons, else casts | Research: ROM 005450 | confirmed |
+| orbHold | `35` | frames the orb is held up before the lob or the cast | Research: ROM 00598A | confirmed |
+| throwPose | `20` | frames of the throw pose after the lob | Research: bosses.md | confirmed |
+| orb | x 3, up 3, gravity 0.25, from 112 up, 24 in front | px/frame, px | Research: ROM 007B92, 007BE0 | confirmed |
+| knightVariant | `2` | colour variant of the knight the orb becomes | Guess: research has the knight, not its variant | guess |
+| castAfterLinedUpFar | `25` | frames lined up 100+ px away inside the screen | Research: ROM 00542C-0054D0 | confirmed |
+| castMinDistance | `100` | px | Research: bosses.md | confirmed |
+| castOnScreen | `[16,304]` | px from the screen's left edge | Research: bosses.md | confirmed |
+| closeUnder | `100` | px: the sweep | Research: bosses.md | confirmed |
+| spell | damage 60 frames into the scene, 60 after | frames | Guess: the heroes' timeline (magic.md) with a scene of our own; heroes are knocked down when play resumes (ours) | guess |
+
+Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12, 8 power, knockdown; research 07F814, confirmed). The giant now charges like the soldiers, in its stomp pose (research: "Soldiers' charge, corrected").
+
+## stage start (fight, in the stage group)
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| walkInUntil | `64` | px into the screen: the game holds "right" for the heroes until one is this far in | Research: ROM 0098AA-009904 | confirmed |
+| walkInLocked | `10` | frames the controls stay locked after that | Research: same | confirmed |
+| startSpots | `[[24,30],[8,50],[16,64]]` | x, depth per player at a stage start | Ours: original spots are its own map's | ours |
+
+Knight (enemy.knight), corrected by research 65c65a2: under 55 every other attack is the low thrust, the rest drawn from 8 (double cut 4, triple cut 2, hop 2); hop: crouch 10, up 4, falling cut [20,20,20,24] 4 knockdown; leap: runs 56 px past the hero (leapRunsPast), jumps up 7.5 at a quarter of its run speed, diving strike 12 while falling (confirmed, ROM 0054D2-005558, 005848-0058F2). Turning back toward the hero before the jump is ours (likely: the dive only reaches the hero that way).

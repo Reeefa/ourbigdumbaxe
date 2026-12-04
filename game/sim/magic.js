@@ -6,6 +6,7 @@ import { tuning } from "../tuning.js";
 import { damage, beaten, knockDown, bodyBox, overlaps } from "./combat.js";
 import { award, lifeBars } from "./run.js";
 import { knockOff } from "./mount.js";
+import { stepEnemySpell } from "./boss.js";
 
 const MG = () => tuning.magic;
 const FREE = new Set(["stand", "walk", "run"]);
@@ -61,6 +62,7 @@ export function cast(world, h, level) {
 export function stepSpell(world) {
   const sp = world.spell;
   if (!sp) return false;
+  if (sp.byEnemy) return stepEnemySpell(world); // the overlord's: hits the heroes (boss.js)
   const caster = world.actors.find((a) => a.id === sp.casterId);
   if (sp.t === sp.damageAt) {
     const power = MG().power[sp.role][sp.level - 1];
