@@ -4,6 +4,7 @@
 // Health is { bars, points, perBar }: `bars` counts the bar being emptied, so bars 0 is beaten.
 
 import { tuning } from "../tuning.js";
+import { award } from "./run.js";
 
 export const HIT = { light: 1, combo: 3, knockdown: 4, grab: 5 };
 
@@ -49,8 +50,10 @@ export const lying = (a) => !a.gone && a.state === "down";
 function react(a, state) { a.state = state; a.t = 0; a.move = null; }
 
 // One hit lands. `dir` is the way the hit pushes (1 right, -1 left).
-export function applyHit(world, attacker, target, { power, type }, dir = attacker.facing) {
+export function applyHit(world, attacker, target, { power, type, magic = false }, dir = attacker.facing) {
+  const wasBeaten = beaten(target);
   damage(target.health, power);
+  if (!wasBeaten && beaten(target)) award(world, attacker, target, { magic });
   target.facing = -dir;
   target.lastHitBy = attacker.id;
   if (target.state === "down") {

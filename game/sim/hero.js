@@ -5,12 +5,13 @@
 // "up" on the stick walks into the screen (depth goes down).
 
 import { tuning } from "../tuning.js";
-import { makeHealth, stepReaction } from "./combat.js";
+import { stepReaction } from "./combat.js";
+import { fullHealth, stepDeath } from "./run.js";
 import { startAttack, stepAttack, startAirAttack, stepAirAttack, stepDashHit, startBackAttack, stepBackAttack } from "./moves.js";
 
 export const ROLES = ["amazon", "fighter", "dwarf"];
 
-export function createHero({ id, role, x = 0, z = 0, facing = 1 }) {
+export function createHero({ id, role, x = 0, z = 0, facing = 1, life = tuning.score.lifeOption.default }) {
   if (!ROLES.includes(role)) throw new Error(`Unknown hero role: ${role}`);
   return {
     id, kind: "hero", role,
@@ -20,7 +21,15 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1 }) {
     state: "stand",              // stand, walk, run, jump, dash, bounce, attack, back, or a hit reaction (combat.js)
     t: 0,                        // frames in this state
     body: [12, 28],              // half width, half height (guess until research has the heroes' bodies)
-    health: makeHealth(tuning.score.lifeOption.default, tuning.score.healthPointsPerBar.hero),
+    life,                        // the Life option: bars per life (3, 4 or 5)
+    health: fullHealth(life),
+    lives: tuning.score.startLives,
+    continues: tuning.score.continues,
+    deaths: 0,                   // lives lost, for the strength rating
+    score: 0,
+    pots: 0,
+    magicLevel: null,            // the level being chosen while magic is held (magic comes later)
+    invincible: 0,               // frames left of the respawn blink
     move: null,                  // the attack being played (moves.js)
     combo: { count: 0, lastHitFrame: -1000, targetId: null, alt: false },
     heldBy: null, lastHitBy: null, gone: false,
@@ -56,6 +65,11 @@ export function stepHero(world, h, input = NO_INPUT) {
     h.tap = { dir: dirX, frame };
   }
 
+  if (h.invincible > 0) h.invincible--;
+  if (stepDeath(world, h)) {
+    h.held = { dirX, attack: inp.attack, jump: inp.jump, magic: inp.magic };
+    return h;
+  }
   const busy = stepReaction(world, h);
 
   if (!busy && h.state === "attack") stepAttack(world, h, pressed, dirX);
