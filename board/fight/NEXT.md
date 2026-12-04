@@ -5,4 +5,4 @@ Owner, 2026-12-03: up to three players together, eventually. Keep the sim workin
 - [x] Enemy patterns and movement from research (two attackers per hero, spacing, waiting crowd), soldiers and thrower first; seeded choices.
 - [x] Stage 1 on art's background (`game/art/stages/stage1-*.png`, 1760 px, street from y 147): our own screen locks and waves (rule 2). Locals are never killed: knocked down, dazed, get up. `node --test` plays it through. Note the lead when it's in.
 - [x] Magic from research's cast timeline.
-- [ ] Mounts from research (beasts.md / mounts.md).
+- [x] Mounts from research (beasts.md / mounts.md).
