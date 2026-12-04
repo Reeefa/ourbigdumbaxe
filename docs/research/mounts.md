@@ -54,3 +54,7 @@ attack scripts above (likely used by enemy riders or when idle: to confirm in `e
 5. Free beast untouched for 300 frames: runs off.
 6. Breath beast attacks an enemy 100 px ahead at the same depth: hit for 8, knocked down.
 7. Tail beast attacks: turns round, hits only what is behind its old facing.
+
+## Beast bodies (confirmed 2026-12-03, frame tables `0597A2`, `05B24A`)
+[centre in front, centre up, half width, half height], walking: tail and breath beasts [0, 24, 24, 16];
+sweep beast [0, 24, 24, 24]. Riding does not change the beast's box; the rider keeps its own body box.

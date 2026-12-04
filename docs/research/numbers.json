@@ -200,6 +200,67 @@
    "unit": "strength x10 (shown /10); 8 grades, top first",
    "source": "ROM 00AB60",
    "confidence": "confirmed"
+  },
+  "knockdownHero": {
+   "value": {
+    "lieFrames": 30,
+    "getUpFrames": 20,
+    "invincibleAfterGetUp": 20,
+    "hittableWhileDown": false
+   },
+   "unit": "frames",
+   "source": "ROM 000DB8-000DB4 (phase timers +89: 1E then 14; then +4D = 14)",
+   "confidence": "confirmed"
+  },
+  "knockdownEnemy": {
+   "value": {
+    "flight": {
+     "x": 3.5,
+     "up": 4
+    },
+    "lieFrames": 60,
+    "getUpFrames": 20,
+    "getUpFramesKind12": 10,
+    "hittableWhileDown": false,
+    "edgeInvincible": 40
+   },
+   "unit": "px/frame, frames",
+   "source": "ROM 005B26 (flight 0x380/0x400; kind 6 x 1.0), 005BA4 (lie 0x3C), 005C30-005C5A (get-up pose then 20 frames, +4D=40 near the screen edge), 005780 (clears the hit flag)",
+   "confidence": "confirmed"
+  },
+  "flinchHittableAgain": {
+   "value": {
+    "hero": 10,
+    "enemy": 15
+   },
+   "unit": "frames after the hit: heroes from the 3rd flinch step (2+8); enemies when the 15-frame flinch ends",
+   "source": "ROM 000D5E (hero), 005B76 (enemy), scripts 072EC6 / enemy anims 6-8",
+   "confidence": "confirmed"
+  },
+  "heroBody": {
+   "value": {
+    "amazon": [
+     -4,
+     32,
+     7,
+     28
+    ],
+    "fighter": [
+     0,
+     32,
+     8,
+     30
+    ],
+    "dwarf": [
+     0,
+     28,
+     8,
+     24
+    ]
+   },
+   "unit": "[centre in front (negative = behind), centre up from feet, half width, half height] standing/walking poses; changes per pose",
+   "source": "ROM frame tables 05689A/0573FA/057F32 poses 00-07, setup 004768",
+   "confidence": "confirmed"
   }
  },
  "hero": {
@@ -627,6 +688,144 @@
    "unit": "px/frame",
    "source": "ROM 000EEE",
    "confidence": "confirmed"
+  },
+  "active": {
+   "value": {
+    "slash": {
+     "amazon": [
+      3,
+      3
+     ],
+     "fighter": [
+      3,
+      3
+     ],
+     "dwarf": [
+      6,
+      13
+     ]
+    },
+    "jab": {
+     "amazon": [
+      0,
+      3
+     ],
+     "fighter": [
+      0,
+      3
+     ],
+     "dwarf": [
+      3,
+      3
+     ]
+    },
+    "comboHit": {
+     "amazon": [
+      7,
+      9
+     ],
+     "fighter": [
+      7,
+      9
+     ],
+     "dwarf": [
+      7,
+      9
+     ]
+    },
+    "finisher": {
+     "amazon": [
+      11,
+      12
+     ],
+     "fighter": [
+      11,
+      12
+     ],
+     "dwarf": [
+      11,
+      12
+     ]
+    },
+    "heavySwing": {
+     "amazon": [
+      4,
+      11
+     ],
+     "fighter": [
+      4,
+      11
+     ],
+     "dwarf": [
+      4,
+      11
+     ]
+    },
+    "grab": {
+     "amazon": [
+      0,
+      12
+     ],
+     "fighter": [
+      0,
+      12
+     ],
+     "dwarf": [
+      0,
+      12
+     ]
+    }
+   },
+   "unit": "[first frame from move start, frames] of the hitting pose",
+   "source": "ROM scripts 072F46 (pose:frames pairs) and per-pose attack type in frame tables 05689A/0573FA/057F32; stepper 000726",
+   "confidence": "confirmed (start frame may be 1 later: the stepper shows the first pose on the frame after the move starts, likely)"
+  },
+  "oneHitPerReaction": {
+   "value": true,
+   "unit": "",
+   "source": "A hit sets the target's 'being hit' flag (+03 bit 1, 0016E6/001828); the hit test skips such targets (001608/00177A) until its reaction clears it (heroes 000D66, enemies 005B80/005788)",
+   "confidence": "confirmed"
+  },
+  "hitDepth": {
+   "value": {
+    "sumOfHalfDepths": 8,
+    "strict": true,
+    "grabExtra": 4,
+    "halfDepthEach": 4
+   },
+   "unit": "px: a hit lands when |depth A - depth B| < 8 (both actors have half-depth 4); a grab (type 5) allows < 12",
+   "source": "ROM 0015E2-0018AC, overlap 001A86; half-depth +3A set to 4 at 001CA0 (heroes), 001E7A (enemies), 00219A/002514 (beasts); grab +4 at 001652/0017B6",
+   "confidence": "confirmed"
+  },
+  "boxTest": {
+   "value": "x: |hitX-bodyX| < hitHalfW+bodyHalfW; height: |hitY-bodyY| < hitHalfH+bodyHalfH; depth as hitDepth. All strict (touching edges do not hit).",
+   "unit": "",
+   "source": "ROM 001A86",
+   "confidence": "confirmed"
+  },
+  "thrownBody": {
+   "value": {
+    "flight": {
+     "x": 4,
+     "up": 3
+    },
+    "hitsOthers": {
+     "power": 8,
+     "type": "knockdown",
+     "depthBelow": 12
+    },
+    "landingDamage": 0,
+    "lieFrames": 30
+   },
+   "unit": "px/frame, points, frames",
+   "source": "Enemy thrown by a hero: launch 005D6A/005C8E (4 sideways, 3 up); while flying it hits other enemies it touches with power 8 (0018AE-0018F6, half-depth 8 during flight); no damage on landing (005D7E); lies 30 frames (005D92)",
+   "confidence": "confirmed"
+  },
+  "throwPower": {
+   "value": 0,
+   "unit": "points on landing (the grab itself already did 4)",
+   "source": "ROM 005D7E (landing sets no damage)",
+   "confidence": "confirmed"
   }
  },
  "mount": {
@@ -730,6 +929,31 @@
    "unit": "px/frame",
    "source": "ROM 0068A0",
    "confidence": "confirmed"
+  },
+  "body": {
+   "value": {
+    "tailBeast": [
+     0,
+     24,
+     24,
+     16
+    ],
+    "breathBeast": [
+     0,
+     24,
+     24,
+     16
+    ],
+    "sweepBeast": [
+     0,
+     24,
+     24,
+     24
+    ]
+   },
+   "unit": "[centre in front, centre up, half width, half height], walking poses",
+   "source": "ROM frame tables 0597A2 (poses 01-03), 05B24A (poses 01-03)",
+   "confidence": "confirmed"
   }
  },
  "enemy": {
@@ -749,7 +973,13 @@
       12,
       24
      ],
-     "score": 1
+     "score": 1,
+     "bodyBox": [
+      0,
+      32,
+      12,
+      24
+     ]
     },
     "soldierB": {
      "kind": 1,
@@ -765,7 +995,13 @@
       10,
       24
      ],
-     "score": 1
+     "score": 1,
+     "bodyBox": [
+      0,
+      32,
+      10,
+      24
+     ]
     },
     "tallSoldier": {
      "kind": 2,
@@ -775,10 +1011,16 @@
       5
      ],
      "body": [
-      12,
+      10,
       28
      ],
-     "score": 1
+     "score": 1,
+     "bodyBox": [
+      0,
+      32,
+      10,
+      28
+     ]
     },
     "giant": {
      "kind": 3,
@@ -791,7 +1033,13 @@
       12,
       48
      ],
-     "score": 4
+     "score": 4,
+     "bodyBox": [
+      0,
+      48,
+      12,
+      48
+     ]
     },
     "thrower": {
      "kind": 4,
@@ -804,7 +1052,13 @@
       10,
       24
      ],
-     "score": 1
+     "score": 1,
+     "bodyBox": [
+      0,
+      24,
+      10,
+      24
+     ]
     },
     "hulk": {
      "kind": 5,
@@ -820,7 +1074,13 @@
       16,
       40
      ],
-     "score": 4
+     "score": 4,
+     "bodyBox": [
+      0,
+      40,
+      16,
+      40
+     ]
     },
     "smallFighter": {
      "kind": 6,
@@ -833,7 +1093,13 @@
       10,
       24
      ],
-     "score": 1
+     "score": 1,
+     "bodyBox": [
+      0,
+      24,
+      10,
+      24
+     ]
     },
     "knight": {
      "kind": 7,
@@ -846,7 +1112,13 @@
       12,
       28
      ],
-     "score": 2
+     "score": 2,
+     "bodyBox": [
+      0,
+      28,
+      12,
+      28
+     ]
     },
     "overlord": {
      "kind": 8,
@@ -859,11 +1131,17 @@
       18,
       48
      ],
-     "score": 16
+     "score": 16,
+     "bodyBox": [
+      0,
+      48,
+      18,
+      48
+     ]
     }
    },
    "unit": "bars by variant (8 points each), half sizes px",
-   "source": "ROM 001F22, 001F8E, 001EEE",
+   "source": "ROM 001F22, 001F8E, 001EEE; bodyBox from frame tables 058990/058E86/0592F0/059A20/059F66/05A274/05A772/05AC88 (standing poses)",
    "confidence": "confirmed"
   },
   "easierSettingBars": {
@@ -1207,6 +1485,275 @@
    "unit": "frames",
    "source": "ROM 07EE64 anims 6-8",
    "confidence": "confirmed"
+  },
+  "attackBoxes": {
+   "value": {
+    "soldierA": [
+     {
+      "box": [
+       32,
+       44,
+       24,
+       20
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       32,
+       40,
+       24,
+       20
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       0,
+       24,
+       16,
+       20
+      ],
+      "power": 4,
+      "type": 4
+     }
+    ],
+    "soldierB": [
+     {
+      "box": [
+       30,
+       44,
+       24,
+       28
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       30,
+       44,
+       24,
+       24
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "power": 4,
+      "type": 4
+     }
+    ],
+    "tallSoldier": [
+     {
+      "box": [
+       32,
+       40,
+       28,
+       24
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       32,
+       32,
+       28,
+       8
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       24,
+       28,
+       16,
+       12
+      ],
+      "power": 4,
+      "type": 4
+     },
+     {
+      "box": [
+       -32,
+       24,
+       20,
+       20
+      ],
+      "power": 8,
+      "type": 4
+     }
+    ],
+    "giant": [
+     {
+      "box": [
+       0,
+       48,
+       24,
+       40
+      ],
+      "power": 8,
+      "type": 4,
+      "move": "stomp"
+     },
+     {
+      "box": [
+       40,
+       60,
+       40,
+       60
+      ],
+      "power": 8,
+      "type": 4,
+      "move": "big swing"
+     },
+     {
+      "box": [
+       24,
+       24,
+       20,
+       20
+      ],
+      "power": 8,
+      "type": 5,
+      "move": "grab"
+     }
+    ],
+    "thrower": [
+     {
+      "box": [
+       28,
+       28,
+       20,
+       4
+      ],
+      "power": 2,
+      "type": 4
+     }
+    ],
+    "smallFighter": [
+     {
+      "box": [
+       28,
+       28,
+       20,
+       4
+      ],
+      "power": 2,
+      "type": 4
+     }
+    ],
+    "hulk": [
+     {
+      "box": [
+       40,
+       64,
+       56,
+       64
+      ],
+      "power": 8,
+      "type": 4,
+      "move": "long swing"
+     },
+     {
+      "box": [
+       28,
+       60,
+       30,
+       44
+      ],
+      "power": 8,
+      "type": 4
+     }
+    ],
+    "knight": [
+     {
+      "box": [
+       28,
+       -4,
+       24,
+       16
+      ],
+      "power": 4,
+      "type": 1
+     },
+     {
+      "box": [
+       40,
+       0,
+       24,
+       16
+      ],
+      "power": 2,
+      "type": 1
+     },
+     {
+      "box": [
+       20,
+       32,
+       16,
+       10
+      ],
+      "power": 2,
+      "type": 4
+     },
+     {
+      "box": [
+       16,
+       12,
+       8,
+       24
+      ],
+      "power": 4,
+      "type": 4
+     },
+     {
+      "box": [
+       12,
+       12,
+       16,
+       14
+      ],
+      "power": 12,
+      "type": 4
+     },
+     {
+      "box": [
+       20,
+       20,
+       20,
+       24
+      ],
+      "power": 4,
+      "type": 4
+     }
+    ],
+    "overlord": [
+     {
+      "box": [
+       40,
+       68,
+       66,
+       68
+      ],
+      "power": 8,
+      "type": 4
+     }
+    ]
+   },
+   "unit": "[centre in front (negative = behind), centre up, half width, half height]; type 1 light, 4 knockdown, 5 grab",
+   "source": "ROM enemy frame tables (as bodyBox), every pose with an attack type; which move uses which pose: enemies.md attack scripts",
+   "confidence": "confirmed"
   }
  },
  "stage": {
@@ -1461,6 +2008,15 @@
    "unit": "by round",
    "source": "ROM 0752B0 groups 0x15-0x23",
    "confidence": "confirmed"
+  },
+  "sameHero": {
+   "value": {
+    "story2p": false,
+    "duel2p": false
+   },
+   "unit": "",
+   "source": "ROM hero select 00D1B4-00D2CC: a front hero equal to either player's pick ($FF07AA/$FF07AB) cannot be picked; 00D240 marks the picked hero in both carousels; 00D264 turns the other carousel off it. One select routine serves every mode (the picks are written only at 00D1DC/00D226/00D352)",
+   "confidence": "confirmed (duel: likely, same routine)"
   }
  },
  "bossMoves": {

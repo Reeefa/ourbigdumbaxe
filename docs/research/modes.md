@@ -12,6 +12,15 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 - Enemies pick their target among the two heroes (shared targeting code `009320`); details **to confirm**.
 - Screen locks and waves are the same as one player (no extra enemies for two players found).
 
+## Picking heroes (confirmed 2026-12-03, `00C44C–00C576`, `00D1B4–00D35A`)
+- Each player has their own ring of the three heroes and turns it left/right; a press picks the one in front.
+- **Two players can't pick the same hero.** When one picks, that hero is marked taken in both rings (`00D240`), the
+  other player's ring turns off it (`00D264`), and a taken hero in front can't be picked (`00D2B4–00D2CC`).
+- This one routine is the only place the picks (`FF07AA`, `FF07AB`) are written, so it holds for two-player story and
+  the two-player duel alike (duel: likely, same routine; not seen running).
+- One player: the pick goes in both slots (`00D352`); only player 1 plays.
+- The game starts when both picks are in (`00C554`).
+
 ## Duel (confirmed, `00A114–00A3F8`)
 - Flag `FF07CA` bit 1; the fight takes place in the arena (stage 8).
 - **One player**: a ladder of **15 rounds** against the computer. Enemies in round n get this many bars (8 points each):

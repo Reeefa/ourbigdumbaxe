@@ -88,11 +88,17 @@ Attack in the air while still rising faster than 5 px/frame is ignored (so not r
 - Grab happens from the attack button (table above). The hold lasts 12 + 20 + 20 frames.
 - During the middle part of the hold, left/right picks the throw direction.
 - The thrown enemy flies **3.25 px/frame** sideways and **4 px/frame** up, lands knocked down.
-- Landing damage of a throw: **not found yet** (guess: power 4 from the grab hit only).
+- Landing damage of a throw: **none** (confirmed, `005D7E`): the thrown enemy only takes the grab hit's 4.
+  An enemy thrown by a hero actually flies **4 px/frame sideways and 3 up** (`005D6A`, `005C8E`; the 3.25/4 above is
+  for a hero thrown by a giant, `000EEE`), lies **30 frames** where it lands (`005D92`), and on the way it **knocks down
+  every other enemy it touches, power 8** (`0018AE`, called from the hit test; depth half-size 8 while flying, so
+  depth gap under 12).
 
 ### Down-stab on fallen enemies
 Not found in the hero code. The only low, downward hit is the dash-jump thrust above. **Guess:** the original has no
-separate stab on fallen enemies; the dash-jump thrust is the move that fills that role. To confirm later.
+separate stab on fallen enemies; the dash-jump thrust is the move that fills that role.
+**Confirmed 2026-12-03:** a knocked-down enemy can't be hit at all until it is up and acting again (see "One hit per
+reaction" below), so there is no down-stab in the original.
 
 ## Damage and health (confirmed, `009096`)
 - Health is shown as bars. Each actor has **bars** (`+4A`) and **points in the current bar** (`+4B`).
@@ -105,12 +111,77 @@ separate stab on fallen enemies; the dash-jump thrust is the move that fills tha
 | --- | --- |
 | Light hit (type 1) | flinch, 12 frames |
 | Combo hit (type 3) | flinch, 12 frames |
-| Knocked down (type 4) | thrown back 2 px/frame (3 in stage 7), up 4 px/frame, lies down about 250 frames at most |
+| Knocked down (type 4) | thrown back 2 px/frame (3 in stage 7), up 4 px/frame; on landing lies **30 frames**, gets up in **20**, then **20 frames** it can't be hit (see below) |
 | Thrown (type 5) | see Grab and throw |
 
 ## Losing a life and respawn (confirmed, `000FE8`, `0005F0`)
 125-frame death blink, then lives − 1; respawn with health = Life option + 3 bars, a full bar of points,
 **120 frames** invincible (180 frames after some knockdowns, `0011E4`).
+
+## Hit frames, depth, knockdown and the body box (confirmed, added 2026-12-03 for fight)
+
+### When each move's hit box is out (scripts `072F46`, attack type per pose in the hero frame tables)
+Frames counted from the start of the move (frame 0). A script is a list of (pose, frames); the hit box is out only
+while a pose with an attack type shows. Likely one frame later in the original, since the stepper (`000726`) shows the
+first pose on the next update.
+
+| Move | Amazon | Fighter | Dwarf | Script poses (pose:frames, hitting pose in bold) |
+| --- | --- | --- | --- | --- |
+| Slash | 3, 3 frames | 3, 3 | **6, 13** | amz/ftr `0F:3 **10:3** 11:3 12:3 12:7`; dwf `0F:3 0F:3 **10:3 10:3 10:7**` |
+| Jab | **0, 3** | **0, 3** | 3, 3 | amz `**13:3** 14:5`; ftr `**13:3** 14:3 0F:5`; dwf `11:3 **12:3** 13:3 0F:7` |
+| Combo hit | 7, 9 | 7, 9 | 7, 9 | `15:3 16:4 **17:9**` |
+| Finisher | 11, 12 | 11, 12 | 11, 12 | `18:5 19:6 **1A:12**` |
+| Heavy swing | 4, 11 | 4, 11 | 4, 11 | `1B:4 **1C:11**` |
+| Grab | 0, 12 | 0, 12 | 0, 12 | `**1D:12** 1E:20 1F:20` |
+
+The sound marker in a script (`!`) is not the hit: the amazon's slash sound is on pose 10, the fighter's on 11.
+
+### One hit per reaction (confirmed, `0016E6`, `001828`, `001608`, `00177A`)
+A hit sets the target's "being hit" flag; the hit test skips a target with that flag set. So a hitting pose lands
+**once** per target, and the target can be hit again only when its reaction clears the flag:
+- hero flinch (12 frames): from its 3rd step, **10 frames** after the hit (`000D5E`);
+- enemy flinch (15 frames): when it ends (`005B76`);
+- knocked down: not while flying, lying or getting up (heroes, `000D90`; enemies, `005C48`).
+
+### Depth tolerance (confirmed, overlap test `001A86`)
+Every hero, enemy and beast has a **half-depth of 4** (`+3A`, set at `001CA0`, `001E7A`, `00219A`, `002514`).
+A hit lands when **|depth A − depth B| < 4 + 4 = 8** (strict). A grab adds 4: under **12** (`001652`, `0017B6`).
+The other two axes use the same strict test: |x gap| < half widths added, |height gap| < half heights added.
+(One small case: an attacker with a flag in `+01` bit 6 near the screen edge gets +2; not worth copying.)
+
+### Knocked down (confirmed, heroes `000D90–000E14`, enemies `005B26–005C60`)
+| | Hero | Enemy |
+| --- | --- | --- |
+| Flight | back 2 (3 in stage 7), up 4 | back **3.5** (kind 6: 1.0), up 4 |
+| Lies on the ground after landing | **30** frames (sound on landing) | **60** frames |
+| Getting up | **20** frames (pose 24) | **20** frames in a crouch pose (enemy actor `12`: 10), then it acts |
+| Can't be hit | flying, lying, getting up, then **20 more frames** (`+4D`) | flying, lying, getting up; **40 more** if it got up at the screen edge |
+| Health 0 on landing | dies after the 30 frames | dies on landing |
+
+The "250 frames" in the scripts is only the pose's hold time; the timers above cut it short.
+
+### Hero body box (confirmed, frame tables `05689A` / `0573FA` / `057F32`, setup `004768`)
+[centre in front, centre up from the feet, half width, half height]. Negative = behind. Standing and walking:
+
+| Hero | Body box | Spans (from the feet up) |
+| --- | --- | --- |
+| Amazon | [−4, 32, 7, 28] | 4 to 60 |
+| Fighter | [0, 32, 8, 30] | 2 to 62 |
+| Dwarf | [0, 28, 8, 24] | 4 to 52 |
+
+The body changes with the pose (running, attacking, crouched); during attacks the centre moves back up to 10 px and
+the half height drops to 20–24. Lying down: wide and flat (half width about 20, half height 8). Full per-pose list: `tools/frames.py`.
+Box data is stored facing left in the ROM (negative x = in front); all tables here are already turned to "in front".
+
+### More test cases
+11. Fighter slash starting at frame 0 against an enemy in reach: the hit lands on frame 3 (or 4), never on frames 6+.
+12. Amazon jab: hit on frame 0 (or 1).
+13. Hero and enemy 7 px apart in depth: hits land. 8 px apart: no hit. Grab at 11 px: lands; 12 px: no.
+14. Slash hits an enemy on frame 3; the enemy flinches 15 frames; the same slash can't hit it again.
+15. Enemy knocked down: flies, lands, lies 60, gets up 20; any hit before then does nothing.
+16. Hero knocked down: lies 30, gets up 20, can't be hit for 20 more (70 frames after landing in all).
+17. Thrown enemy flies into another enemy at the same depth: that one takes 8 and is knocked down; the thrown one
+    takes nothing on landing.
 
 ## Test cases (inputs and expected results)
 1. Hold right for 60 frames from x = 100: x = 175 (1.25 × 60).

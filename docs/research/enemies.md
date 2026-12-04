@@ -51,9 +51,39 @@ and the variant decides its health. Names below are working names by size and be
 - Enemies can mount free beasts by walking to them (see `mounts.md`).
 - Randomness comes from one shared random routine (`00E3C2`); it is switched off when flag `FF077C` is set (likely the attract demo, which also forces normal difficulty).
 
-## Getting hit
-Same rules as heroes (`heroes.md`): flinch 12 frames for light hits, knocked down by type 4, magic knocks down.
-Thrown heroes and enemies fly 3.25 px/frame sideways and 4 up.
+## Getting hit (confirmed 2026-12-03, `005AE6–005C60`)
+- Light or combo hit: flinch **15 frames**; can't be hit again until it ends. Then a 20-frame pause before it acts
+  (it can be hit during the pause).
+- Knocked down (type 4, and magic): flies back **3.5 px/frame** (kind 6: 1.0), up 4; lies **60 frames**; a crouch
+  pose for **20 frames** (actor `12`: 10); then acts. It can't be hit from the knockdown until it acts again, plus
+  **40 frames** if it got up at the screen edge. With no health left it dies on landing.
+- Thrown by a hero: flies 4 sideways, 3 up; knocks down other enemies it touches (power 8); no landing damage; lies
+  30 frames (`heroes.md`, Grab and throw). A hero thrown by a giant flies 3.25 and 4.
+- Depth tolerance and the box test are the same for everyone: `heroes.md`, Depth tolerance.
+
+## Body and hit boxes (confirmed 2026-12-03, frame tables `058990`, `058E86`, `0592F0`, `059A20`, `059F66`, `05A274`, `05A772`, `05AC88`)
+Boxes: [centre in front (negative = behind), centre up from the feet, half width, half height]. The body changes a
+little per pose; these are standing and walking. Note the body is **not** always centred at its half height: the
+soldiers float 8 px clear of the ground.
+
+| Kind | Body box | Attack boxes: box, power, type (1 light, 4 knockdown, 5 grab) |
+| --- | --- | --- |
+| Soldier A | [0, 32, 12, 24] | swings [32, 44, 24, 20] and [32, 40, 24, 20], 2, 1; close hit [0, 24, 16, 20], 4, 4 |
+| Soldier B | [0, 32, 10, 24] | swings [30, 44, 24, 28] and [30, 44, 24, 24], 2, 1; close hit [16, 16, 16, 16], 4, 4 |
+| Tall soldier | [0, 32, 10, 28] (12 wide while attacking) | swings [32, 40, 28, 24] and [32, 32, 28, 8], 2, 1; low hit [24, 28, 16, 12], 4, 4; back hit [−32, 24, 20, 20], 8, 4 |
+| Giant | [0, 48, 12, 48] | stomp [0, 48, 24, 40], 8, 4; big swing [40, 60, 40, 60], 8, 4; grab [24, 24, 20, 20], 8, 5 |
+| Thrower, small fighter | [0, 24, 10, 24] | swipe [28, 28, 20, 4], 2, 4 (low, knocks down) |
+| Hulk | [0, 40, 16, 40] | long swing [40, 64, 56, 64], 8, 4; swing [28, 60, 30, 44], 8, 4 |
+| Knight | [0, 28, 12, 28] (idle pose [0, 24, 12, 24]) | [28, −4, 24, 16], 4, 1; [40, 0, 24, 16], 2, 1; [20, 32, 16, 10], 2, 4; [16, 12, 8, 24], 4, 4; dive [12, 12, 16, 14], 12, 4; [20, 20, 20, 24], 4, 4 |
+| Overlord | [0, 48, 18, 48] | sweep [40, 68, 66, 68], 8, 4 |
+
+Correction: the tall soldier's standing body is 10 wide, not 12 (12 only in its attack poses).
+Which move uses which box: "Attack scripts and timings" below (same order of poses). Beasts: `mounts.md`.
+
+## Test cases for boxes
+10. Soldier A standing, a hero hit box reaching only up to 7 px above the ground: misses (body starts at 8).
+11. Giant stomp: a fighter standing 30 px to its side at the same depth is hit (half widths 24 + 8 = 32 > 30); at 32 px it is not.
+12. Tall soldier back hit: a hero 40 px behind it is hit; 40 px in front is not.
 
 ## Attack scripts and timings (confirmed, script table `07EE64`, loader `0064DA`, `tools/escripts.py`)
 Each kind has one script per animation and colour variant; stronger variants mostly swing faster. Times are frames
@@ -80,7 +110,7 @@ from the start of the move: **wind-up** (until the first hit pose), **active** (
 
 Shared by every kind:
 - Walk: 4 poses × 15 frames (knight 6 × 12). Run during a dash: 4 poses × 7 frames for soldiers and tall soldiers, giant 4 × 6, knight 3 × 6.
-- Flinch when hit: **15 frames** (3 poses × 5). Knocked down: lies up to 250 frames, getting up uses a short pose.
+- Flinch when hit: **15 frames** (3 poses × 5). Knocked down: lies 60 frames, then a crouch pose 20 frames (see Getting hit; the 250 in the script is only a hold time).
 - Kind 6 has a single idle script, 100 bars, and is never placed in any stage: an unused placeholder.
 - The Overlord (kind 8) does not use this table (one idle script); its moves run from its own code (`bosses.md`).
 
