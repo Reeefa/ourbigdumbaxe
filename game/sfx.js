@@ -1,0 +1,106 @@
+// Sound in play: reads the world each frame and plays what happened. The world keeps no event list, so
+// this compares a small snapshot from the last frame with this one. It only reads the world.
+//
+//   let prev = null;
+//   each frame after stepWorld:  prev = playEvents(w, prev);
+//
+// soundEvents(prev, now) is the plain part (tests use it): it returns [{ id, pitch }] to play.
+// Ids are game/sound.js's (docs/SOUND-LIST.md); stand-ins until the real sounds come from the PC.
+
+import { play } from "./sound.js";
+
+// Which enemy types are robots (they clank) and which are big (deep hits). By the art each type uses
+// (play.js ENEMY_ART): ape, rat, dog are animatronics; gulper, stalker, skitter, spore are aliens.
+export const ROBOTS = new Set(["soldierA", "soldierB", "thrower", "giant", "overlord"]);
+export const BIG = new Set(["giant", "overlord", "hulk"]);
+
+const hpOf = (h) => (h ? (h.bars > 0 ? (h.bars - 1) * h.perBar + h.points : 0) : 0);
+
+// What we keep of the world each frame.
+export function snapshot(w) {
+  const actors = {};
+  for (const a of w.actors) {
+    actors[a.id] = {
+      kind: a.kind, type: a.type, group: a.group ?? null, state: a.state, boss: !!a.boss,
+      hp: hpOf(a.health), lives: a.lives, pots: a.pots, magicLevel: a.magicLevel ?? null,
+      y: a.y ?? 0, move: a.move?.name ?? null, riding: a.riding ?? null, calm: !!a.calm, gone: !!a.gone,
+    };
+  }
+  const sp = w.spell;
+  return {
+    frame: w.frame, actors,
+    spell: sp ? { id: sp.casterId + ":" + sp.level, level: sp.level, t: sp.t, damageAt: sp.damageAt } : null,
+    go: w.go ?? 0, stageDone: !!w.stageDone, robotsHere: !!w.robotsHere,
+    bossOut: w.actors.some((a) => a.boss && !a.gone),
+  };
+}
+
+const robot = (a) => a.kind === "enemy" && a.group !== "local" && ROBOTS.has(a.type);
+const alien = (a) => a.kind === "enemy" && a.group !== "local" && !ROBOTS.has(a.type);
+const KNOCKED = new Set(["knocked", "fly", "thrown"]);
+export const SWINGS = { slash: "swing", jab: "swing2", comboHit: "swing", finisher: "finisher", heavySwing: "heavy", jumpAttack: "jumpatk", dashJumpThrust: "jumpatk", dashAttack: "jumpatk", backAttack: "swing2", downStab: "swing" };
+
+export function soundEvents(prev, now) {
+  if (!prev || !now) return [];
+  const out = [];
+  const add = (id, pitch = 1) => { if (!out.some((e) => e.id === id)) out.push({ id, pitch }); }; // once per frame each
+
+  for (const [id, a] of Object.entries(now.actors)) {
+    const b = prev.actors[id];
+    if (!b) {
+      if (a.kind === "pickup") continue;
+      if (a.kind === "enemy" && a.type === "thief") add("thief");
+      continue;
+    }
+    // Hits: health went down.
+    if (a.hp < b.hp) {
+      if (a.kind === "hero") add("ouch");
+      else if (BIG.has(a.type) || a.boss) add("hitbig");
+      else if (robot(a)) add("hitmetal");
+      else add("hit");
+      if (alien(a)) add("alien");
+    }
+    // Knocked down: landing on the ground.
+    if (a.state === "down" && b.state !== "down") add(robot(a) ? "clatter" : "thud");
+    if (KNOCKED.has(a.state) && !KNOCKED.has(b.state) && a.group === "local") add("local");
+    // Beaten.
+    if (a.state === "dead" && b.state !== "dead") add(robot(a) ? "robotdown" : "thud");
+    if (a.state === "leave" && b.state !== "leave" && a.group === "local") add("dazed");
+    if (a.state === "cheer" && b.state !== "cheer") add("friendly");
+
+    if (a.kind === "hero") {
+      if (a.move && a.move !== b.move && SWINGS[a.move]) add(SWINGS[a.move]);
+      if (a.state === "jump" && b.state !== "jump") add("jump");
+      if (a.y === 0 && b.y > 0 && !KNOCKED.has(a.state)) add("land");
+      if (a.state === "dash" && b.state !== "dash" || a.state === "run" && b.state !== "run" && b.state !== "dash") add("dash");
+      if (a.pots > b.pots) add("pot");
+      if (a.hp > b.hp && a.lives === b.lives && a.state !== "out") add("food");
+      if (a.lives < b.lives) add("herodown");
+      if (a.state !== "out" && b.state === "out") add("life");
+      if (a.magicLevel && a.magicLevel !== b.magicLevel) add("charge", 1 + (a.magicLevel - 1) * 0.12);
+      if (a.riding && !b.riding) add("mount");
+      if (a.move === "grab" && b.move !== "grab") add("grab");
+    }
+    if (a.kind === "beast") {
+      if (a.state === "attack" && b.state !== "attack") add(a.type === "breathBeast" ? "breath" : "whip");
+      if (a.hp < b.hp) add("beastcry");
+    }
+  }
+  // Spells: the cast, then the hit when damage lands.
+  if (now.spell && (!prev.spell || prev.spell.id !== now.spell.id)) add("cast");
+  if (now.spell && prev.spell && prev.spell.t < now.spell.damageAt && now.spell.t >= now.spell.damageAt) {
+    const L = now.spell.level;
+    add(L >= 6 ? "spellbig" : L >= 3 ? "spellmid" : "spellsmall");
+  }
+  if (now.go > 0 && prev.go === 0) add("go");
+  if (now.bossOut && !prev.bossOut) add("bossin");
+  if (now.stageDone && !prev.stageDone) add("clear");
+  return out;
+}
+
+// Play this frame's sounds; returns the snapshot to pass next frame.
+export function playEvents(w, prev) {
+  const now = snapshot(w);
+  for (const e of soundEvents(prev, now)) play(e.id, { pitch: e.pitch });
+  return now;
+}

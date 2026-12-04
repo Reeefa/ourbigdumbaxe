@@ -106,6 +106,27 @@ const playing = (players, frames) => async (page) => {
   if (!(x > 0)) throw new Error(`the screen didn't scroll (camera at ${x})`);
 };
 
+// A canvas moment (game/screens/scenes.js) drawn over stage 1's first picture on a play-size canvas.
+// `code` runs in the page with g, w (a stage-1 world), drawGo, drawTitleCard, drawStageClear, heroesOf.
+const canvasScene = (code, players = 1) => async (page) => {
+  await page.evaluate(async ({ code, players }) => {
+    const sc = await import("./screens/scenes.js");
+    const { createWorld, heroesOf } = await import("./sim/world.js");
+    globalThis.__axe?.menus?.close?.();
+    const el = document.createElement("div"); el.className = "play-screen";
+    el.innerHTML = '<canvas width="320" height="224"></canvas>';
+    document.body.append(el);
+    const g = el.querySelector("canvas").getContext("2d"); g.imageSmoothingEnabled = false;
+    const img = new Image(); img.src = "art/stages/stage1-1.png";
+    await new Promise((r) => { img.onload = img.onerror = r; });
+    if (img.naturalWidth) g.drawImage(img, -200, 0);
+    const roles = ["fighter", "amazon", "dwarf"].slice(0, players);
+    const w = createWorld({ heroes: roles.map((role) => ({ role })), stageId: 1 });
+    new Function("g", "w", "drawGo", "drawTitleCard", "drawStageClear", "heroesOf", code)(g, w, sc.drawGo, sc.drawTitleCard, sc.drawStageClear, heroesOf);
+  }, { code, players });
+  await page.waitForSelector(".play-screen canvas");
+};
+
 export const SCENES = [
   { name: "menu-title", about: "the menus' title screen", run: menus("title") },
   { name: "menu-mode", about: "choose a mode", run: menus("mode") },
@@ -222,6 +243,14 @@ export const SCENES = [
   { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
   { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },
   { name: "play-3p", about: "stage 1, three players, further up the street", run: playing(3, 520) },
+  { name: "scene-go", about: "the go marker over stage 1 (canvas)", run: canvasScene(`w.go = 60; drawGo(g, w, 0);`) },
+  { name: "scene-title", about: "stage 1's title card, held (canvas)", run: canvasScene(`drawTitleCard(g, w, 40);`) },
+  {
+    name: "scene-clear",
+    about: "stage clear, three players, tally finished (canvas)",
+    run: canvasScene(`heroesOf(w).forEach((h, i) => { h.score = [96, 1204, 310][i]; });
+      drawStageClear(g, w, 400, { names: ["Mike", "Joe", "Cretched"] });`, 3),
+  },
   {
     name: "touch",
     about: "the touch buttons over the game, holding right and attack",

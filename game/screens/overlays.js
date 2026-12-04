@@ -51,7 +51,7 @@ export const scoreLines = (heroes, settings = {}) =>
 let open = 0;
 const cover = (on) => { open = Math.max(0, open + (on ? 1 : -1)); document.body.classList.toggle("in-menus", open > 0); };
 
-function panel({ root, cls, html, act, back, input, player = null }) {
+function panel({ root, cls, html, act, back, input, player = null, keys = true }) {
   const el = document.createElement("div");
   el.className = `menus overlay ${cls}`;
   root.append(el);
@@ -68,7 +68,7 @@ function panel({ root, cls, html, act, back, input, player = null }) {
     if (i >= 0 && i !== focus) { focus = i; highlight(); }
   });
   const onKey = (e) => { if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); back?.(); } };
-  addEventListener("keydown", onKey);
+  if (keys) addEventListener("keydown", onKey); // not for a continue box: Escape would answer every one
 
   function step(frames = []) {
     if (closed) return;
@@ -173,7 +173,7 @@ export function openContinue({ root = document.body, input, slot = 1, players = 
     answered = true; p.close();
     (yes ? onYes : onNo)?.();
   };
-  const p = panel({ root, cls: `continue p${slot}${players > 2 ? " of3" : players > 1 ? "" : " solo"}`, html, input: null, player: slot - 1, back: () => answer(false),
+  const p = panel({ root, cls: `continue p${slot}${players > 2 ? " of3" : players > 1 ? "" : " solo"}`, html, input: null, player: slot - 1, keys: players === 1, back: () => answer(false),
     act: (d) => answer(d.do === "yes") });
   let raf = 0;
   const tick = (polled) => {
@@ -213,4 +213,34 @@ export function openGameOver({ root = document.body, input, heroes = [], setting
   const finish = () => { p.close(); onDone?.(); };
   const p = panel({ root, cls: "game-over-screen", html, input, back: finish, act: finish });
   return { ...p, lines };
+}
+
+// Continues while the others play on. One box per player who is out; the game loop polls the controls
+// once and hands the same frames to the game and to this (no second poll):
+//
+//   const continues = continueQueue({ players, onYes: (h) => continueHero(w, h), onNo: (h) => { h.continues = 0; } });
+//   each step:  const polled = input.poll();
+//               if (polled.some((p, i) => p.pressed?.start && !continues.seat(i))) return pause();
+//               continues.step(polled);                       // counts down, reads only that player's controls
+//               if (!continues.holds(heroes)) stepWorld(w, toInputs(continues.mask(polled)));
+//               heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0) continues.ask(h, i); });
+//   pause: stop calling step() and the countdowns stop too. close() on leaving.
+export function continueQueue({ root = document.body, players = 1, onYes, onNo } = {}) {
+  const boxes = new Map(); // seat (0..2) -> { hero, box }
+  return {
+    // Ask this hero (at seat i) to continue, unless they're already being asked.
+    ask(hero, i) {
+      if (boxes.has(i)) return;
+      const done = (yes) => { boxes.delete(i); (yes ? onYes : onNo)?.(hero); };
+      boxes.set(i, { hero, box: openContinue({ root, slot: i + 1, players, hero, onYes: () => done(true), onNo: () => done(false) }) });
+    },
+    step(polled = []) { for (const { box } of [...boxes.values()]) box.step(polled); },
+    seat: (i) => boxes.has(i),
+    get size() { return boxes.size; },
+    // The game waits only when nobody is left playing (always with one player).
+    holds: (heroes) => boxes.size > 0 && heroes.every((h, i) => boxes.has(i) || h.state === "out"),
+    // The frames with the asked players' controls emptied, for the game (their hero is out anyway).
+    mask: (polled) => polled.map((p, i) => (boxes.has(i) ? { ...p, x: 0, y: 0, held: {}, pressed: {}, back: false } : p)),
+    close() { for (const { box } of boxes.values()) box.close(); boxes.clear(); },
+  };
 }

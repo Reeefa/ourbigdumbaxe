@@ -224,3 +224,4 @@ Owned by ui.
 | continueSeconds | `10` | seconds | Guess: research found the countdown counter (RAM FF1FC5), not its start | guess |
 | gradeAt | `[1000,900,800,700,600,500,400]` | strength ×10 | Research: ROM 00AB60 | confirmed |
 | gradeNames | `["SA","S","A","B","C","D","E","F"]` | | Top and bottom from research (public guide); the six between are stand-ins for the owner to name | stand-in |
+| scenes | `{ goBlink: 16, titleIn: 20, titleHold: 90, titleOut: 30, tallyDelay: 30, tallyFrames: 60, tallyHold: 90 }` | frames | Our feel for the go marker, title card and stage-clear tally (not researched) | ours |
