@@ -206,6 +206,12 @@ The owner (2026-12-03): stage 1 starts here for now; it can be recut later.
 ## ComfyUI and Midjourney requests
 The owner makes stage backgrounds in Midjourney from a blurred layout picture and a prompt (as for Rancher).
 
+**From stage 4 on: one long picture per stage at 48:9 (owner, 2026-12-04)**, not three 20:7 pieces, so there are no joins.
+Scaled to the stage's length the picture is taller than the game's 224 rows: the floor is the bottom ~21-29% (77 rows)
+and the top ~15-39% (plain sky) is cut off, depending on the stage's length. `python3 tools/art/long-stage.py guide <length> <out>`
+draws the zones for a stage's layout; `python3 tools/art/long-stage.py cut <picture> <floor y> <length> <name>` cuts it into
+640 px pieces in `game/art/stages/`. Prompts end `--ar 48:9 --iw 1.5 --style raw`. Stages 1-3 stay as they are (three pieces, joins blended).
+
 **Stage 1, first section (640×224 of the ~1900 px stage)**, 2026-12-03. Layout: `docs/art/requests/axe-stage1-layout-blurred.png`
 (upload as the image prompt); zones: `axe-stage1-layout-guide.png`. Bottom 40%: the walkable street, kept plain.
 Prompt:
