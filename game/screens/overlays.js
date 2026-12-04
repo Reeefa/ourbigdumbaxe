@@ -13,12 +13,12 @@ import tuning from "../tuning.js";
 import { OPTIONS, cleanOptions, stepOption, optionText, wrap } from "./menus.js";
 import { heroById } from "./roster.js";
 import { strength } from "../sim/run.js";
-import { play, unlock } from "../sound.js";
+import { play, unlock, applyVolumes } from "../sound.js";
 
 const T = () => tuning.ui;
 
-// Options that can change in the middle of a run: only how you play, never the run's rules.
-export const PAUSE_OPTIONS = ["layout", "touch"];
+// Options that can change in the middle of a run: volumes and how you play, never the run's rules.
+export const PAUSE_OPTIONS = ["sound", "music", "layout", "touch"];
 
 // The strength rating is kept ×10 (500 shows as 50.0).
 export const strengthText = (x10) => (Math.max(0, x10) / 10).toFixed(1);
@@ -145,6 +145,7 @@ export function openPause({ root = document.body, input, prefs, onResume, onQuit
       prefs?.set("options", options);
       if (d.key === "layout") input?.setLayout(options.layout);
       if (d.key === "touch") input?.showTouch(options.touch === "auto" ? null : options.touch === "on");
+      if (d.key === "sound" || d.key === "music") applyVolumes(options);
       p.render();
     }
   } });
@@ -243,4 +244,78 @@ export function continueQueue({ root = document.body, players = 1, onYes, onNo }
     mask: (polled) => polled.map((p, i) => (boxes.has(i) ? { ...p, x: 0, y: 0, held: {}, pressed: {}, back: false } : p)),
     close() { for (const { box } of boxes.values()) box.close(); boxes.clear(); },
   };
+}
+
+// ---------- the duel ----------
+
+// The ladder between rounds: which rounds are done, which is next, each round's enemy bars (research's
+// line-up), and the health the hero carries in. `round` is the round about to start (1-15).
+export function ladderView(round, heroBars, total = tuning.mode.duelRounds) {
+  return {
+    rungs: Array.from({ length: total }, (_, i) => ({ n: i + 1, bars: tuning.mode.duelEnemyBars[i] ?? 0, done: i + 1 < round, next: i + 1 === round })),
+    heroBars, total, round,
+  };
+}
+
+export function openDuelLadder({ root = document.body, input, round = 1, hero, heroId, onGo, onQuit } = {}) {
+  const pick = heroById(heroId ?? { fighter: "mike", amazon: "joe", dwarf: "cretched" }[hero?.role]);
+  const bars = hero?.health?.bars ?? tuning.mode.duelHeroBars;
+  const v = ladderView(round, bars);
+  const html = () => `
+      <div class="menu-screen duel-ladder">
+        <h2>${round === 1 ? "The duel" : `Round ${round} next`}</h2>
+        <ol class="rungs">
+          ${v.rungs.map((r) => `<li class="${r.done ? "done" : ""}${r.next ? " next" : ""}">
+            <b>${r.done ? "✓" : r.n}</b><span class="pips" aria-label="${r.bars} bars each">${"<i></i>".repeat(r.bars)}</span></li>`).join("")}
+        </ol>
+        <div class="carry" style="--hero:${pick.colour}">
+          <span class="hud-tag">P1</span><b>${pick.name}</b>
+          <span class="hud-health">${Array.from({ length: Math.max(bars, 1) }, (_, i) => `<i class="bar"><i style="width:${i < bars ? 100 : 0}%"></i></i>`).join("")}</span>
+          <span class="hint">${bars} bar${bars === 1 ? "" : "s"}, health carries on</span>
+        </div>
+        <div class="menu-list">
+          <button data-do="go" class="primary">Fight round ${round}</button>
+          <button data-do="quit" class="quiet">Quit to title</button>
+        </div>
+      </div>`;
+  const p = panel({ root, cls: "duel", html, input, back: () => {}, act(d) {
+    p.close();
+    if (d.do === "go") onGo?.(); else onQuit?.();
+  } });
+  return { ...p, view: v };
+}
+
+// The duel's end. One player: how far they got, and the score with the health bonus. Versus: who won.
+export function duelResultText({ versus = false, winner = null, round = 1, won = false, bars = 0 } = {}) {
+  if (versus) return { top: winner ? `${winner} wins` : "A draw", sub: "" };
+  if (won) return { top: "Duel won", sub: `All ${tuning.mode.duelRounds} rounds, ${bars} bar${bars === 1 ? "" : "s"} left` };
+  return { top: "Duel over", sub: `You reached round ${round} of ${tuning.mode.duelRounds}` };
+}
+
+export function openDuelResult({ root = document.body, input, versus = false, heroes = [], settings = {}, winnerSlot = null, round = 1, won = false, onAgain, onDone } = {}) {
+  const lines = scoreLines(heroes, settings);
+  const win = winnerSlot ? lines[winnerSlot - 1] : null;
+  const bars = heroes[0]?.health?.bars ?? 0;
+  const { top, sub } = duelResultText({ versus, winner: win?.name, round, won, bars });
+  const html = () => `
+      <div class="menu-screen">
+        <h2 class="game-over">${top}</h2>
+        ${sub ? `<p class="hint">${sub}</p>` : ""}
+        <div class="scores">
+          ${lines.map((l) => `
+          <div class="score-card p${l.slot}${win && win.slot === l.slot ? " winner" : ""}" style="--hero:${l.colour}">
+            <div class="hud-who"><span class="hud-tag">P${l.slot}</span><b>${l.name}</b></div>
+            ${versus ? `<div class="grade">${win?.slot === l.slot ? "Win" : "Lose"}</div>` : `<dl><dt>Points</dt><dd>${l.points}</dd></dl>`}
+          </div>`).join("")}
+        </div>
+        <div class="menu-list">
+          <button data-do="again" class="primary">${versus ? "Fight again" : "Try again"}</button>
+          <button data-do="done" class="quiet">Back to title</button>
+        </div>
+      </div>`;
+  const p = panel({ root, cls: "game-over-screen duel-result", html, input, back: () => { p.close(); onDone?.(); }, act(d) {
+    p.close();
+    if (d.do === "again") onAgain?.(); else onDone?.();
+  } });
+  return { ...p, text: { top, sub } };
 }
