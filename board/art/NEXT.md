@@ -1,5 +1,2 @@
 # art: NEXT
-- [x] Merge origin/main first.
-- [x] Map: stop 1 sits under the note box (y 174 down). Move it above (and the route's first dots) in tools/art/map.mjs and map.png.
-- [x] Stage 3 background (deck, docking, fishing village) from the owner's Midjourney pictures when they come. Wait for them if not.
-- [ ] Anything the duel arena needs, with fight.
+- [ ] Waiting: the owner's places for stages 4-6 (the lead asked the owner). Then the long pictures, one per stage.
