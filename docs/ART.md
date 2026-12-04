@@ -212,6 +212,20 @@ Done: `game/art/stages/stage1-1.png`.
 > side-scrolling 16-bit beat 'em up stage background, pixel art, side view, the edge of a small town in rural East Africa at golden hour, two small houses with tin roofs at the left, a long low wall painted in blue and cream stripes along a dusty football pitch, white goalposts behind the wall, acacia trees, a big low sun over green hills, red dirt ground filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
 
 
+**Stage 2: riverside and market (owner, 2026-12-04).** Early morning after the night camp. 1952 px in three pictures;
+pictures 2 and 3 start with the end of the one before (left 160 px) so the joins match. Layouts made by
+`tools/art/stage2-layout.py`; zones in the `-guide.png` files.
+
+Section 1 (x 0-639): `axe-stage2-1-layout-blurred.png`
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, a riverbank in rural East Africa in soft early-morning light, tall reeds and papyrus at the left, a wooden jetty on posts, three wooden dugout fishing canoes on a calm wide river, green hills on the far bank, a big shade tree at the right and the first wooden sheds of a market, red-brown earth path filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+Section 2 (x 640-1279): `axe-stage2-2-layout-blurred.png`
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, continuing along the riverbank in rural East Africa in soft early-morning light, the big shade tree at the far left, a waterfront market: wooden stalls with blue, yellow and green awnings piled with fruit, a red and an orange market umbrella, wooden racks of fish drying in the sun, a big mango tree, woven baskets, the wide river and green hills behind, red-brown earth path filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 20:7 --iw 1.5 --style raw
+
+Section 3 (x 1280-1951, the end fight on the landing): `axe-stage2-3-layout-blurred.png`
+> side-scrolling 16-bit beat 'em up stage background, pixel art, side view, a ferry landing on a wide river in rural East Africa in morning light, the last market stall and an orange umbrella at the far left, a tin-roofed warehouse with a dark doorway, a white river ferry with a red cabin moored behind a row of wooden posts, a shade tree at the right, green hills on the far bank, wide wooden plank dock filling the bottom 35% of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 26:7 --iw 1.5 --style raw
+
+
 ## The portal (art, 2026-12-03)
 `tools/art/portal.mjs` -> `game/art/portal.js`: our own swirl, 80x96, sits over the portal painted on stage1-1.png (centre at stage x 31, y 102). `open` (spark, slit, grows, 40 frames), `swirl` (loops), `spit` (flares when someone comes through), `close`. Previews: `docs/art/portal.png`, `docs/art/portal-open.gif` (opening scene: heroes tumble out, then the ape, rat and chef dog run off into town). play.js draws it on stage 1: opens at the start, then turns.
 
