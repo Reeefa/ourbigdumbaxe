@@ -1,7 +1,5 @@
 # fight: NEXT
-The game is on the page: `game/play.js` (lead's) runs your world and draws it. Anything new the page must show: say what in your note (state names, fields).
-- [x] Thieves from research (kind 6): when they appear, run, sleep, get kicked, what they drop (pots and food). FEATURES "Pots from thieves".
-- [x] The other enemy kinds' patterns (hulk, tall soldier, small fighter, knight), from research.
-- [x] Bosses: the giant's and the overlord's patterns; spore knight from the boss's orb (art's PROPS.orb).
-- [ ] Stage clear and the next stage: `w.stageDone` -> a stage-2 world keeping heroes' points, lives and pots (a `nextStage(w)` the page can call). Stage 2 layout of our own once art's background is in.
-- [ ] Duel mode (research modes.md): arena rounds and versus.
+The page (`game/play.js`) calls nextStage after the camp's morning card (or after the tally when there's no camp) and loads STAGES[id].art; walk-in is on for stage 1.
+- [ ] Stage 2 on art's background (`stage2-1/2/3.png`, 2077 px, street top 147, depth 72; places in docs/ART.md): our own locks and waves (rule 2), pacing from research's stage 2 table when it lands (use your best read of stages.md until then). Boss fight on the ferry landing. `node --test` plays it through.
+- [ ] Duel mode (research modes.md): arena rounds and versus. ui's duel screens are on main (openDuelLadder, drawRoundStart, drawRoundWon, openDuelResult); note the lead what the page must call.
+- [ ] The map screen's timing in the sim if it needs any (after the morning card, before nextStage); otherwise skip.
