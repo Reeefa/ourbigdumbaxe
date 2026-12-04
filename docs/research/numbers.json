@@ -1199,6 +1199,45 @@
    "unit": "[centre in front, centre up, half width, half height], walking poses",
    "source": "ROM frame tables 0597A2 (poses 01-03), 05B24A (poses 01-03)",
    "confidence": "confirmed"
+  },
+  "freeBeast": {
+   "value": {
+    "moves": false,
+    "attacks": false,
+    "runsOffFacing": true
+   },
+   "unit": "",
+   "source": "ROM 0066D8-006732",
+   "confidence": "confirmed"
+  },
+  "enemyClaim": {
+   "value": {
+    "onScreenFrom": 16,
+    "onScreenTo": 304,
+    "onePerBeast": true,
+    "walkSpeed": 1.25,
+    "pick": "nearest eligible enemy (sideways + depth gap)"
+   },
+   "unit": "px, px/frame",
+   "source": "ROM 00965C-00974A, 005258-0052B2, 001484",
+   "confidence": "confirmed"
+  },
+  "enemyRider": {
+   "value": {
+    "near": 48,
+    "attackUnder": 80,
+    "far": 115,
+    "lineUp": 8,
+    "walk": [
+     1,
+     1
+    ],
+    "attack": "the beast's own attack",
+    "chargeLikeOnFoot": "likely"
+   },
+   "unit": "px, px/frame",
+   "source": "ROM 006374-0063A4, 00676E, 005AA0",
+   "confidence": "confirmed (charge likely)"
   }
  },
  "enemy": {
