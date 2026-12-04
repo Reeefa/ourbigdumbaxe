@@ -130,6 +130,11 @@ section, at most 128 colours, no smoothing. The walkable street starts at y = 14
 | Stage | Section | File | Place |
 | --- | --- | --- | --- |
 | 1 | 1 of 3 (x 0–639) | `game/art/stages/stage1-1.png` | Market street just past the portal (portal glowing at the left), shopfronts, stalls, a baobab, a minibus |
+| 1 | 2 of 3 (x 640–1119, 480 wide) | `game/art/stages/stage1-2.png` | Shopfronts, a fuel stop, a kiosk, acacias, a water tower |
+| 1 | 3 of 3 (x 1120–1759) | `game/art/stages/stage1-3.png` | Edge of town at sunset: two houses, a striped wall along a dusty football pitch (end-of-stage fight). Sun set behind the hill by hand. |
+
+Whole stage: `docs/art/stage1.png` (1760 px; the original's stage 1 runs to ~1900, so the last lock may need moving or a fourth section).
+The joins show a little (light and road colour change); fine for now, the owner may recut.
 
 The owner (2026-12-03): stage 1 starts here for now; it can be recut later.
 
