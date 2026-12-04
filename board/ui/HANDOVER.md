@@ -1,6 +1,7 @@
 # ui handover
-Status: controls, screens tool and menus done (branch ui, 8e4cee6); next is the HUD.
-- Menus: game/screens/menus.js (openMenus), roster in game/screens/roster.js. Not wired into app.js; that's the lead's (note sent with the snippet).
-- Asked research whether two players may pick the same hero; allowed for now.
-- tools/screens.mjs: scenes menu-* added; art/title/ pictures may be missing on purpose (stand-ins).
-- Next, the HUD: health bars (16 points a bar), lives, magic pots, score, for one or two players. Read fight's world state on branch fight for what the HUD shows.
+Status: HUD done (branch ui, 6cb3dbf); next is the sound list and music request.
+- HUD: game/screens/hud.js (hudView logic, openHud draws). Bottom on wide, top on phones. Lead has the wiring note.
+- Fight has a note with the hero fields the HUD reads (lives, pots, score, magicLevel, invincible); stand-ins until then.
+- Pots are drawn in code; swap for art's pot picture when there is one.
+- Menus still not wired into app.js (lead's).
+- Next: docs/SOUND-LIST.md and docs/MUSIC-REQUEST.md by mood, from _audio-library (INDEX.md on Drive).
