@@ -2,12 +2,13 @@
 // (hit boxes, the combo counter, grab and throw). Numbers from tuning.move; rules from docs/research/heroes.md.
 
 import { tuning } from "../tuning.js";
-import { HIT, applyHit, bodyBox, moveBox, overlaps, hittable, lying, stabbable, beaten, throwActor } from "./combat.js";
+import { HIT, applyHit, touches, bodyBox, moveBox, overlaps, hittable, lying, stabbable, beaten, throwActor } from "./combat.js";
 
 const byRole = (v, role) => (typeof v === "object" ? v[role] : v);
 const FIGHTERS = new Set(["hero", "enemy"]);
-const isFoe = (h, a) => a.kind !== h.kind && FIGHTERS.has(a.kind);
-const foes = (world, h) => world.actors.filter((a) => isFoe(h, a) && !a.gone && !beaten(a));
+// In the two-player duel (world.versus) the other hero is a foe too.
+const isFoe = (h, a, world) => FIGHTERS.has(a.kind) && (a.kind !== h.kind || (world?.versus && a !== h));
+const foes = (world, h) => world.actors.filter((a) => isFoe(h, a, world) && !a.gone && !beaten(a));
 const STANDING = new Set(["stand", "walk", "attack", "hurt"]);
 
 // The target the button looks at: the last enemy hit, else the nearest one sideways.
@@ -23,7 +24,7 @@ export function targetOf(world, h) {
 // A lying enemy close in front (or right underfoot), same depth: the down-stab's target.
 export function lyingFoeNear(world, h) {
   const D = tuning.move.downStab;
-  return world.actors.find((a) => isFoe(h, a) && stabbable(a)
+  return world.actors.find((a) => isFoe(h, a, world) && stabbable(a)
     && (a.x - h.x) * h.facing > -8 && Math.abs(a.x - h.x) < D.range && Math.abs(a.z - h.z) < D.depth) ?? null;
 }
 
@@ -37,7 +38,7 @@ export function chooseMove(world, h) {
   const dist = t ? Math.abs(t.x - h.x) : Infinity;
   const points = t ? t.health.points : Infinity;
   if (dist < M.rangeClose) {
-    const canGrab = Math.abs(t.z - h.z) <= M.grabDepth && t.y === 0 && STANDING.has(t.state) && !t.riding && t.type !== "thief" && hittable(t);
+    const canGrab = Math.abs(t.z - h.z) <= M.grabDepth && t.y === 0 && STANDING.has(t.state) && !t.riding && t.type !== "thief" && t.kind !== "hero" && hittable(t);
     return canGrab ? "grab" : "slash";
   }
   if (dist < M.rangeReach) {
@@ -85,7 +86,7 @@ export function stepAttack(world, h, pressed, dirX) {
   if (mv.t >= start && mv.t < start + len) {
     const box = moveBox(h, m.box[h.role]);
     for (const a of foes(world, h)) {
-      if (!mv.hit.includes(a.id) && hittable(a) && overlaps(box, bodyBox(a))) connect(world, h, a, mv.name);
+      if (!mv.hit.includes(a.id) && hittable(a) && touches(world, box, a)) connect(world, h, a, mv.name);
     }
   }
   mv.t++; h.t++;
@@ -98,7 +99,7 @@ function stepDownStab(world, h) {
   if (mv.t >= start && mv.t < start + len) {
     const box = moveBox(h, D.box);
     for (const a of world.actors) {
-      if (!isFoe(h, a) || mv.hit.includes(a.id) || !stabbable(a) || !overlaps(box, bodyBox(a), D.depth)) continue;
+      if (!isFoe(h, a, world) || mv.hit.includes(a.id) || !stabbable(a) || !overlaps(box, bodyBox(a), D.depth)) continue;
       applyHit(world, h, a, { power: D.power, type: D.type });
       mv.hit.push(a.id);
     }
@@ -113,7 +114,7 @@ function stepGrab(world, h, dirX) {
   const [seize, hold, heave] = M.grabPhases;
   if (!mv.victim && mv.t < seize) {
     const box = moveBox(h, M.moves.grab.box[h.role]);
-    const a = foes(world, h).find((f) => hittable(f) && f.y === 0 && !f.riding && f.type !== "thief"
+    const a = foes(world, h).find((f) => hittable(f) && f.y === 0 && !f.riding && f.type !== "thief" && f.kind !== "hero"
       && Math.abs(f.z - h.z) <= M.grabDepth && overlaps(box, bodyBox(f), M.grabHitDepth));
     if (a) { connect(world, h, a, "grab"); mv.victim = a.id; }
   }
@@ -140,7 +141,7 @@ function strike(world, h, box, name, hitList, dir = h.facing) {
   const m = tuning.move.moves[name];
   let n = 0;
   for (const a of foes(world, h)) {
-    if (hitList.includes(a.id) || !hittable(a) || !overlaps(box, bodyBox(a))) continue;
+    if (hitList.includes(a.id) || !hittable(a) || !touches(world, box, a)) continue;
     applyHit(world, h, a, { power: byRole(m.power, h.role), type: m.type }, dir);
     hitList.push(a.id);
     h.combo.count++; h.combo.lastHitFrame = world.frame; h.combo.targetId = a.id;

@@ -40,6 +40,14 @@ export function moveBox(a, box, side = 1) {
 }
 
 // All three tests strict: touching edges don't hit. Depth: gap under hitDepth (grabs: grabHitDepth).
+// A hit box touching a fighter, or the beast it rides: any hit on a rider or its beast knocks the rider off
+// (research: mounts.md "Knocking riders off").
+export function touches(world, box, a) {
+  if (overlaps(box, bodyBox(a))) return true;
+  const b = a.riding && world.actors.find((x) => x.id === a.riding);
+  return !!b && overlaps(box, bodyBox(b));
+}
+
 export function overlaps(box, body, depth = tuning.move.hitDepth) {
   return Math.abs(box.x - body.x) < box.hw + body.hw
     && Math.abs(box.y - body.y) < box.hh + body.hh

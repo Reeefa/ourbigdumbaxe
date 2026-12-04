@@ -284,3 +284,15 @@ Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12
 
 Knight (enemy.knight), corrected by research 65c65a2: under 55 every other attack is the low thrust, the rest drawn from 8 (double cut 4, triple cut 2, hop 2); hop: crouch 10, up 4, falling cut [20,20,20,24] 4 knockdown; leap: runs 56 px past the hero (leapRunsPast), jumps up 7.5 at a quarter of its run speed, diving strike 12 while falling (confirmed, ROM 0054D2-005558, 005848-0058F2). Turning back toward the hero before the jump is ours (likely: the dive only reaches the hero that way).
 | scenes.map | `{ letter: 4, hold: 180, delay: 30, walk: 90 }` | frames | letter and hold from research (modes.md "Between stages"); delay and the marker's walk are ours | confirmed / ours |
+
+## duel (fight, in the mode group)
+
+Research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mode.duelArena.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| duel | lives 1, pots 0, continues 0, bars left added to points after round 15 | | Research: ROM 00A0A2-00A3F8 | confirmed |
+| duelLineups | 15 rounds of kinds (and beasts) | | Research: ROM 0752B0 groups 0x15-0x23 | confirmed; "tail/breath beast" read as our breath beast, "sweep beast" as our tail beast (likely) |
+| duelArena | 320 wide, floor 72 deep, start x 96 and 224 at depth 36, enemies enter 24 px off the sides at depths 30/50/16 | px | Ours: the original's arena is 128 px deep with starts 96 px from each side; we keep the stages' floor depth for the art | ours |
+
+Not set by research: the colour variant of each duel round (all variant 0 for now: guess).

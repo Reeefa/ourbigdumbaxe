@@ -181,6 +181,28 @@ export const tuning = {
     duelRounds: 15,
     duelEnemyBars: [2,2,4,2,3,2,4,7,5,5,3,5,7,5,8],
     duelHeroBars: 10,
+    // fight: the duel in full (research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups).
+    duel: {"lives":1,"pots":0,"continues":0,"scoreAddsBarsLeft":true},
+    duelLineups: [
+      [{"kind":"soldierA"}],
+      [{"kind":"soldierB","beast":"tailBeast"}],
+      [{"kind":"tallSoldier"}],
+      [{"kind":"soldierB"},{"kind":"soldierB"}],
+      [{"kind":"soldierA","beast":"breathBeast"},{"kind":"soldierA","beast":"breathBeast"}],
+      [{"kind":"knight"},{"kind":"knight"}],
+      [{"kind":"soldierA","beast":"tailBeast"},{"kind":"soldierA","beast":"breathBeast"}],
+      [{"kind":"hulk"}],
+      [{"kind":"tallSoldier"},{"kind":"tallSoldier"}],
+      [{"kind":"giant"},{"kind":"giant"}],
+      [{"kind":"soldierA"},{"kind":"soldierA"},{"kind":"soldierB"}],
+      [{"kind":"tallSoldier"},{"kind":"tallSoldier"}],
+      [{"kind":"giant"},{"kind":"giant"}],
+      [{"kind":"knight"},{"kind":"knight"},{"kind":"knight"}],
+      [{"kind":"hulk"},{"kind":"hulk"}]
+    ],
+    // The arena is ours: one 320 px screen with the stages' floor depth; the original's start spots are 96 px in
+    // from its left edge and 96 px in from its right (x 800 and 944 of 704-1024).
+    duelArena: {"width":320,"xMin":8,"xMax":312,"depth":72,"startX":[96,224],"startDepth":36,"enterOff":24,"enterDepths":[30,50,16]},
   },
 
   // boss: Boss line-ups are our own (rule 2). Strength curve to match: docs/research/bosses.md.

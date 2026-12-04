@@ -51,7 +51,7 @@ export function startBeastAttack(world, rider) {
   return true;
 }
 
-const opponentsOf = (world, rider) => world.actors.filter((a) => (rider.kind === "hero" ? a.kind === "enemy" : a.kind === "hero") && !a.gone);
+const opponentsOf = (world, rider) => world.actors.filter((a) => a !== rider && (rider.kind === "hero" ? a.kind === "enemy" || (world.versus && a.kind === "hero") : a.kind === "hero") && !a.gone);
 
 // The beast's hit box at this point of its attack.
 function attackBox(b, step) {
