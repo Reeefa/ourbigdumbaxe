@@ -213,6 +213,11 @@ anything past 2:1 experimental (our 20:7 worked), so if 17:2 comes out stretched
 draws the zones; `python3 tools/art/long-stage.py cut <picture> <floor y> <length> <name>` cuts any ratio into 640 px pieces.
 Stages 1-3 can be redone this way if it works.
 
+**Stage 1, one long picture (trial, 2026-12-04)**: layout `axe-stage1-long-layout-blurred.png` (3808x448, today's stage 1
+stretched to the original's 1904 px and blurred); zones in `axe-stage1-long-layout-guide.png`.
+> side-scrolling 16-bit beat 'em up stage background, one long continuous panorama, pixel art, side view, a small-town street in rural East Africa from left to right: a swirling purple magic portal glowing at the far left edge, a row of brightly painted shopfronts with hand-painted signs, corrugated awnings and fruit market stalls, a white minibus, more shopfronts, a roadside fuel station with a red canopy and yellow pumps, a whitewashed kiosk, acacia trees and a metal water tower, then the edge of town at golden hour with two small tin-roofed houses and a long low wall in blue and cream stripes along a dusty football pitch, green hills and a low sun behind, the light warming from afternoon at the left to golden hour at the right, red dirt road filling the bottom third of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 17:2 --iw 1.5 --style raw
+Cut: `python3 tools/art/long-stage.py cut <picture> <floor y> 1904 stage1` (fight's stage 1 is 1760 now; the extra 144 px give room for the original's last lock).
+
 **Stage 1, first section (640×224 of the ~1900 px stage)**, 2026-12-03. Layout: `docs/art/requests/axe-stage1-layout-blurred.png`
 (upload as the image prompt); zones: `axe-stage1-layout-guide.png`. Bottom 40%: the walkable street, kept plain.
 Prompt:
