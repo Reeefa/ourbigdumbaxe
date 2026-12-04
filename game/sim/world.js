@@ -4,19 +4,20 @@
 //   const w = createWorld({ heroes: [{ role: "fighter" }], seed: 7 });
 //   stepWorld(w, [{ right: true }]);          // one frame, one input per hero
 
+import { tuning } from "../tuning.js";
 import { createHero, stepHero } from "./hero.js";
 import { createEnemy, stepEnemy } from "./enemy.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
 
-export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal" } = {}) {
+export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default } = {}) {
   const w = {
     frame: 0,
     rng: seed >>> 0,
-    stage, difficulty,
+    stage, difficulty, life,
     bounds: { ...bounds },
-    actors: heroes.map((h, i) => createHero({ id: `p${i + 1}`, role: h.role, x: h.x ?? 60 + i * 40, z: h.z ?? 40, facing: h.facing ?? 1 })),
+    actors: heroes.map((h, i) => createHero({ id: `p${i + 1}`, role: h.role, x: h.x ?? 60 + i * 40, z: h.z ?? 40, facing: h.facing ?? 1, life })),
     nextId: 1,
   };
   for (const e of enemies) addEnemy(w, e);
