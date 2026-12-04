@@ -146,8 +146,8 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
       <div class="menu-screen">
         <h2>Duel</h2>
         <div class="menu-list">
-          <button data-do="duel" data-versus="0"><b>Against the computer</b><span>${tuning.mode.duelRounds} rounds. Your health carries over.</span></button>
-          <button data-do="duel" data-versus="1"><b>Against each other</b><span>Two players, ${tuning.mode.duelHeroBars} bars each.</span></button>
+          <button data-do="duel" data-versus="0"><b>Against the computer</b><span>${tuning.mode.duelRounds} rounds, one life, no magic. Your health carries on.</span></button>
+          <button data-do="duel" data-versus="1"><b>Against each other</b><span>Two players, ${tuning.mode.duelHeroBars} bars each, one life, no magic.</span></button>
           <button data-do="back" class="quiet">Back</button>
         </div>
       </div>`,

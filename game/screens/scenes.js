@@ -20,6 +20,7 @@ import { STAGES } from "../data/stages.js";
 import { heroesOf } from "../sim/world.js";
 import { ENDING_PAGES, EPILOGUE, CREDITS } from "../data/ending.js";
 import { STOPS, NOTES } from "../data/journey.js";
+import { ROUTE, MARKER } from "../art/map.js";
 import { NAME } from "../data/name.js";
 
 const S = () => tuning.ui.scenes;
@@ -107,8 +108,15 @@ export function endingSkip(t) {
   return ["burst", "glow", "rise", "hush"].includes(at.part) ? t : at.start + at.len;
 }
 
-export const easyEndText = () => ({ top: "Well fought", lines: ["That's as far as easy goes.", "Play on normal or hard", "for the whole story."] });
-export const easyEndDone = (t) => t >= S().easyEnd;
+// Easy's end (research, modes.md "Easy setting"): fade to dark (about 21 frames), the message types a
+// letter every 4 frames, all over 800 frames, then a fade out (about 21); the score screen follows.
+export const EASY_END = "Well fought! But the robots aren't finished. Play on normal or hard to end this for good.";
+export const easyEndText = () => ({ top: "Well fought", lines: wrap(EASY_END, 34) });
+export function easyEndAt(t) {
+  const E = S().easyEnd, typed = Math.min(EASY_END.length, Math.floor(Math.max(0, t - E.fade) / E.letter));
+  return { typed, fadeIn: Math.min(1, t / E.fade), fadeOut: Math.max(0, (t - E.fade - E.text) / E.fade), done: t >= E.fade * 2 + E.text };
+}
+export const easyEndDone = (t) => easyEndAt(t).done;
 
 // The map between stages (research, modes.md "Between stages"): the note types one letter every 4 frames,
 // then holds 180 frames; start skips the lot. Our marker walks the route while the note types.
@@ -119,10 +127,19 @@ export function mapAt(t, from) {
   const length = M.delay + note.length * M.letter + M.hold;
   return { note, typed, shown: note.slice(0, typed), walk, length, done: t >= length };
 }
-// Where the marker is: eased along the straight line between the two stops.
+// The dots of the leg out of stage `from` (art's ROUTE), both stops included.
+export function legDots(from) {
+  const leg = ROUTE.filter((p) => p.leg === from), start = ROUTE.find((p) => p.stop === from);
+  return start && leg[0] !== start ? [start, ...leg] : leg; // a stop's dot belongs to the leg leading into it
+}
+// Where the marker is: eased along art's dotted route from one stop to the next. Also how many of the
+// leg's dots it has passed (they turn red behind it).
 export function mapMarker(from, to, walk) {
-  const a = STOPS[from] ?? STOPS[1], b = STOPS[to] ?? a, k = walk * walk * (3 - 2 * walk);
-  return { x: Math.round(a.x + (b.x - a.x) * k), y: Math.round(a.y + (b.y - a.y) * k) };
+  const dots = legDots(from), k = walk * walk * (3 - 2 * walk);
+  if (dots.length < 2) { const a = STOPS[from] ?? STOPS[1]; return { x: a.x, y: a.y, passed: 0 }; }
+  const f = k * (dots.length - 1), i = Math.min(dots.length - 2, Math.floor(f)), r = f - i;
+  const a = dots[i], b = dots[i + 1];
+  return { x: Math.round(a.x + (b.x - a.x) * r), y: Math.round(a.y + (b.y - a.y) * r), passed: Math.floor(f) + 1 };
 }
 
 // ---------- drawing ----------
@@ -344,14 +361,15 @@ export function drawEnding(g, w, t, { bossAt = { x: W() / 2, y: 160 }, top = 147
   return at.done;
 }
 
-// Easy's early end, after stage 5: a short card, then the score screen.
+// Easy's early end, after stage 5: the screen goes dark and the message types out, then the score screen.
 export function drawEasyEnd(g, w, t) {
-  const { top, lines } = easyEndText();
-  const a = Math.min(1, t / 30);
-  g.save(); g.globalAlpha = a * 0.75; g.fillStyle = SHADOW; g.fillRect(0, 0, W(), H); g.restore();
-  text(g, top, W() / 2, 70, { size: 24, colour: GOLD, alpha: a });
-  lines.forEach((l, i) => text(g, l, W() / 2, 104 + i * 18, { size: 12, alpha: a }));
-  return easyEndDone(t);
+  const at = easyEndAt(t);
+  g.save(); g.globalAlpha = at.fadeIn; g.fillStyle = "#000"; g.fillRect(0, 0, W(), H); g.restore();
+  let left = at.typed; // wrapped first, so words don't jump lines as they type
+  const lines = wrap(EASY_END, 34);
+  lines.forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (part) text(g, part, 34, 92 + i * 18 - (lines.length - 1) * 9, { size: 12, align: "left" }); });
+  if (at.fadeOut > 0) { g.save(); g.globalAlpha = Math.min(1, at.fadeOut); g.fillStyle = "#000"; g.fillRect(0, 0, W(), H); g.restore(); }
+  return at.done;
 }
 
 // The stand-in map until art's picture: parchment, a river, hills, the route and the stops.
@@ -372,32 +390,41 @@ export function drawMap(g, w, t, { from = 1, to = from + 1, picture = null } = {
   const at = mapAt(t, from);
   if (picture) g.drawImage(picture, 0, 0, W(), H); else standInMap(g);
   const ids = Object.keys(STOPS).map(Number).sort((a, b) => a - b);
-  g.lineCap = "round";
-  for (let i = 0; i < ids.length - 1; i++) { // the route: walked part solid, the rest dashed
-    const a = STOPS[ids[i]], b = STOPS[ids[i + 1]], walked = ids[i + 1] <= from;
-    g.setLineDash(walked ? [] : [3, 4]); g.strokeStyle = walked ? "#7a2e1e" : "rgba(80,50,30,.6)"; g.lineWidth = walked ? 3 : 2;
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-  }
-  g.setLineDash([]);
   const m = mapMarker(from, to, at.walk);
-  g.strokeStyle = "#7a2e1e"; g.lineWidth = 3; g.beginPath(); g.moveTo(STOPS[from].x, STOPS[from].y); g.lineTo(m.x, m.y); g.stroke();
+  // Art's dotted route: legs already walked in red, the one being walked turns red behind the marker.
+  const legI = {};
+  for (const p of ROUTE) {
+    const n = (legI[p.leg] = (legI[p.leg] ?? -1) + 1);
+    if (p.stop) continue;
+    const walked = p.leg < from || (p.leg === from && n + (from > 1 ? 1 : 0) < m.passed);
+    g.fillStyle = SHADOW; g.fillRect(p.x - 2, p.y - 2, 4, 4);
+    g.fillStyle = walked ? "#d43a2a" : "#efe2c0"; g.fillRect(p.x - 1, p.y - 1, 2, 2);
+  }
   for (const id of ids) {
     const s = STOPS[id], done = id <= from;
     g.fillStyle = SHADOW; g.beginPath(); g.arc(s.x, s.y, 5, 0, 7); g.fill();
-    g.fillStyle = done ? "#c8553d" : id === to ? GOLD : "#efe2c0"; g.beginPath(); g.arc(s.x, s.y, 3.5, 0, 7); g.fill();
-    text(g, String(id), s.x, s.y - 11, { size: 9, colour: id === to ? GOLD : INK });
+    g.fillStyle = done ? "#d43a2a" : id === to ? GOLD : "#efe2c0"; g.beginPath(); g.arc(s.x, s.y, 3.5, 0, 7); g.fill();
+    text(g, String(id), s.x + 9, s.y, { size: 9, colour: id === to ? GOLD : INK, align: "left" });
   }
-  const bob = Math.round(Math.abs(Math.sin(t / 5)) * 2) * (at.walk < 1 ? 1 : 0); // the marker: a little axe on a pin
-  g.fillStyle = SHADOW; g.fillRect(m.x - 1, m.y - 16 - bob, 3, 14);
-  g.fillStyle = GOLD; g.beginPath(); g.moveTo(m.x + 1, m.y - 18 - bob); g.lineTo(m.x + 9, m.y - 22 - bob); g.lineTo(m.x + 9, m.y - 10 - bob); g.lineTo(m.x + 1, m.y - 13 - bob); g.fill();
-  g.strokeStyle = SHADOW; g.lineWidth = 1; g.stroke();
+  // Art's flag marker, waving (2 frames), its foot on the route.
+  const frame = MARKER.frames[Math.floor(t / MARKER.each) % MARKER.frames.length];
+  const ox = m.x - MARKER.foot.x, oy = m.y - MARKER.foot.y;
+  frame.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === ".") return;
+    g.fillStyle = MARKER.palette[c.charCodeAt(0) - 65]; g.fillRect(ox + x, oy + y, 1, 1);
+  }));
   // The note, typed into a box along the bottom (wrapped to the canvas).
-  g.save(); g.globalAlpha = 0.82; g.fillStyle = SHADOW; g.fillRect(8, H - 50, W() - 16, 42); g.restore();
-  text(g, `Stage ${to}${STOPS[to]?.label ? ": " + STOPS[to].label : ""}`, 16, H - 41, { size: 10, colour: GOLD, align: "left" });
+  // The box goes along the top when either stop is low on the map, so it never covers them.
+  const by = mapBoxTop(from, to);
+  g.save(); g.globalAlpha = 0.82; g.fillStyle = SHADOW; g.fillRect(8, by, W() - 16, 42); g.restore();
+  text(g, `Stage ${to}${STOPS[to]?.label ? ": " + STOPS[to].label : ""}`, 16, by + 9, { size: 10, colour: GOLD, align: "left" });
   let left = at.typed; // wrap the whole note first, so words don't jump lines as they type
-  wrap(at.note, 52).forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (part) text(g, part, 16, H - 26 + i * 13, { size: 10, align: "left" }); });
+  wrap(at.note, 52).forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (part) text(g, part, 16, by + 24 + i * 13, { size: 10, align: "left" }); });
   return at.done;
 }
+
+// Top of the note box: along the bottom, unless a stop of this leg sits where it would be.
+export const mapBoxTop = (from, to) => ([STOPS[from], STOPS[to]].some((p) => p && p.y > H - 64) ? 8 : H - 50);
 
 // Splits words into lines of at most `n` letters.
 export function wrap(s, n) {
