@@ -61,6 +61,7 @@ Hero frames by move (`ANIM` in `heroes.js`; the pose that can hit is `hit`):
 | jump attack | `jatk0` wind-up, `jatk1` hit (held to landing) |
 | dash attack | `dash0` (hop) |
 | dash-jump thrust, down-stab | `thrust0` (weapon down) |
+| riding attack | `ride1` (heroes and every enemy) |
 | down-stab (owner, 2026-12-03) | `stab0` raise point down, `stab1` stab into the ground ahead (hit), then `stand0` |
 | back attack | `back0` behind, `back1` in front; amazon front then behind, fighter front, behind, front, `jatk1`; dwarf behind then front |
 | magic | `cast0` raise (held), `cast1` release |
@@ -130,20 +131,25 @@ The pan in flight is `PROPS.pan`: 4 spinning frames, 16×16, centre 8,8.
 Every alien and local also has every shared enemy pose (stand to ride). Previews: `docs/art/enemies-<id>.png`,
 `enemies-cast.png`, `enemies-locals.gif` (fists, knocked down, dazed, up, cheer).
 
-## The beasts (our own: worn-out coin-op kiddie rides)
+## The beasts (our own: worn-out coin-op kiddie rides, drawn as main characters)
 Drawn by `tools/art/beasts.mjs` into `game/art/beasts.js`. Frames 128×96, feet on (64, 92), facing right.
+Second pass (owner, 2026-12-03: "treat them like main characters"): 2 px shade bands, feather / scale / scute
+texture, big expressive eyes that blink, look about and go cross-eyed when hurt, and the ride's wear: chipped
+paint showing the metal, rivets, a coin plate, pivot bolts at the joints, a saddle with stitching, a stirrup and
+the ride's handlebar.
 
 ![Beasts with riders](art/beasts-ridden.png)
 
-| Beast | Kind (research) | Look | Attack frames |
+| Beast | Kind (fight) | Look | Attack frames |
 | --- | --- | --- | --- |
-| **Ostrich** | tail | Plum body, pink neck and legs, white tail plume, orange beak, red saddle | `atk0` plume up, `atk1` plume whipped behind (hit), `atk2` |
-| **Dragon** | breath | Green, yellow belly, red spines, little wings, blue saddle | `atk0` rears back, `atk1` jaw open (hit, flame from `mouth`), `atk2` |
-| **Croc** | sweep | Long green croc on four legs, cream belly, orange saddle | `atk0` tail coiled, `atk1` tail swept low behind (hit), `atk2` |
+| **Ostrich** | tailBeast | Plum feathered body with scalloped feathers, folded wing with white tips, pink S-neck that bobs as it walks, big lashed eye, flat orange beak, drumstick thighs, two-toed feet, five-strand white tail plume, red saddle | `atk0` plume fanned up, `atk1` plume whipped behind (hit), `atk2` |
+| **Dragon** | breathBeast | Green scaly body, yellow plated belly, red spines down neck, back and tail, bat wing with finger bones, horns, brow, cheek frill, little clawed arms, spade tail, blue saddle; puffs smoke when idle | `atk0` breathes in (rears back), `atk1` jaw wide, flame from `mouth` (hit), `atk2` |
+| **Croc** | sweepBeast | Long green croc with two rows of back scutes and ridge spikes down the tail, cream belly scales, sprawled legs, eye bump with a slit pupil, interlocking teeth and a sly smile, orange saddle | `atk0` tail coiled up, `atk1` tail swept flat and low behind (hit), `atk2` |
 
-All have `stand0-1`, `walk0-3`, `hurt0` (rider knocked off), `jump0` (air). Each frame has `saddle`; draw the rider's
-`ride0` so its `RIDER_SEAT` lands there. The flame is `FLAMES` (76, 92, 108 px long). Every beast shows a coin plate.
-Sheets: `docs/art/beasts-<id>.png`.
+Frames for every beast: `stand0-2` (breathing, blink), `look0` (glances about while waiting), `walk0-3`, `run0-3`
+(running off), `atk0-2`, `hurt0` (rider knocked off), `jump0` (air), `mount0` (kneels while a rider climbs on).
+Each frame has `saddle`; draw the rider's `ride0` (or `ride1`, the riding attack) so its `RIDER_SEAT` lands there.
+The flame is `FLAMES`: 76, 92 and 108 px long, two flickers each. Sheets: `docs/art/beasts-<id>.png`, `beasts-walk.gif`.
 
 ## Magic, pickups and thieves
 Drawn by `tools/art/items.mjs` into `game/art/magic.js` and `game/art/items.js`.

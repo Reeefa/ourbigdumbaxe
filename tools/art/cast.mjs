@@ -110,7 +110,7 @@ const gulper = {
     eye: "#fad646", eyeS: "#d2a028", pupil: "=line",
     foot: "#468c5a", footS: "#2c5e3a",
   },
-  build: { thigh: 7, shin: 7, hipH: 15, chest: 34, chestH: 15, waist: 28, belly: 6, torso: 28, arm: [8, 8], limbW: 8.5, armW: 6, hunch: 2, head: [0, 0], hand: 3.4, footW: 5, shoulderX: -4 },
+  build: { band: 2, thigh: 7, shin: 7, hipH: 15, chest: 34, chestH: 15, waist: 28, belly: 6, torso: 28, arm: [8, 8], limbW: 8.5, armW: 6, hunch: 2, head: [0, 0], hand: 3.4, footW: 5, shoulderX: -4 },
   headLast: true,
   idle: { sw: 8, bend: 20, w: 0 }, farIdle: { sw: -10, bend: 20 },
   legs: { thigh: "skin", shoe: "foot" },
@@ -226,17 +226,18 @@ function drawSkitter(pose) {
   const lift = nm === "close0" ? 10 : nm === "close1" ? -4 : nm === "hurt0" ? -6 : 0; // rear up / dip (degrees)
   const reach = hit ? 5 : attack ? -3 : 0;
   const cx = FOOT.x - 2 + reach, cy = FOOT.y - 21 - (pose.bob || 0) - (nm === "stand1" ? 1 : 0) - (pose.air ? 8 : 0);
-  // legs: three pairs, far side darker; each a hip, knee up high, foot on the ground
-  const legs = [[-11, -1], [-2, 0], [7, 1]];
+  // legs: three pairs splayed out from under the shell (back, middle, front), far side darker; tripod gait
+  const legs = [[-12, -1], [-2, -0.3], [9, 1]];
   const free = pose.air || pose.rot;
-  const drawLegs = (far) => legs.forEach(([ox, k], i) => {
-    const ph = walk ? ((step + i + (far ? 2 : 0)) % 4) : 0;
+  const drawLegs = (far) => legs.forEach(([ox, dir], i) => {
+    const ph = walk ? ((step + (i % 2 ? 2 : 0) + (far ? 2 : 0)) % 4) : 0;
     const swing = [-3, 0, 3, 0][ph], up = ph === 1 ? 3 : 0;
-    const hx = cx + ox + (far ? -1 : 0), hy = cy + 2;
-    const kx = hx + (ox < 0 ? -7 : ox > 0 ? 7 : 0) + swing, ky = hy - 7 - (far ? 1 : 0);
-    const fx = kx + (ox < 0 ? -3 : ox > 0 ? 3 : 0) + swing / 2, fy = free ? hy + 8 : FOOT.y - up;
-    const m = limb(hx, hy, kx, ky, 3, 2.4); limb(kx, ky, fx, fy, 2.4, 1.6, m);
+    const hx = cx + ox + (far ? -2 : 0), hy = cy + 5;
+    const kx = hx + dir * 9 + swing, ky = hy - 2 - (far ? 1 : 0);
+    const fx = kx + dir * 4 + swing / 2 + (dir === -0.3 ? 2 : 0), fy = free ? hy + 9 : FOOT.y - up;
+    const m = limb(hx, hy, kx, ky, 3.4, 3); limb(kx, ky, fx, fy, 3, 1.8, m);
     far ? px.paint(m, idx("legS"), idx("legS"), idx("leg")) : P(m, "leg");
+    if (!far) { dot(kx, ky - 1, "tusk"); dot(fx, fy, "tuskS"); }
   });
   drawLegs(true);
   // carapace: a low dome with three lit plates
@@ -293,7 +294,7 @@ function local(id, o) {
     kind: heavy ? "soldierA" : "soldierB", group: "local",
     colors: { line: LINE, eye: EYE, ...SKIN[o.skin || 0], ...o.colors },
     build: o.build, idle: o.weapon ? { sw: 24, bend: 56, w: 50 } : FISTS, farIdle: { sw: -6, bend: 14 },
-    legs: o.legs, top: o.top, arms: { skin: "skin", ...o.arms },
+    legs: { sole: "shoeS", knee: o.legs.thigh === "pants" ? "pantsS" : undefined, ...o.legs }, top: o.top, arms: { skin: "skin", ...o.arms },
     head: humanHead({ hair: "hair", ...o.head }),
     weapon: o.weapon, extra: ["dazed0", "dazed1", "cheer0", "cheer1"], anim: ["dazed", "cheer"],
   }];
@@ -371,7 +372,7 @@ const LOCALS = Object.fromEntries([
 // ---------------- the giant (owner's design, 2026-12-03) and the final boss ----------------
 // Giant: huge heavy wrestler, short white hair, grey goatee, black trunks with hanging straps,
 // dark wraps on the upper arms and forearms, bare chest and legs. Our own drawing from the owner's picture.
-const GIANT_BUILD = { thigh: 18, shin: 17, hipH: 36, chest: 30, chestH: 12, waist: 26, belly: 6, torso: 35, arm: [16, 15], limbW: 12, armW: 9, hunch: 4, head: [8, 9], headY: 3, headX: 2, bellyX: 6, bellyIn: 6, bellyUp: 3, hand: 4.2, footW: 6 };
+const GIANT_BUILD = { thigh: 18, shin: 17, hipH: 36, chest: 30, chestH: 12, waist: 26, belly: 6, torso: 35, arm: [16, 15], limbW: 12, armW: 9, hunch: 4, head: [8, 9], headY: 3, headX: 2, bellyX: 6, bellyIn: 6, bellyUp: 3, band: 2, hand: 4.2, footW: 6 };
 const giant = {
   kind: "giant", frame: BIG, colors: {
     line: LINE, eye: "#f0e6d4",
@@ -401,7 +402,7 @@ const giant = {
   },
   arms: { skin: "skin", wrap: "wrap", bands: [["upper", 0.45, 0.95], ["fore", 0.3, 0.55], ["fore", 0.72, 0.92]] },
   head: (h) => {
-    humanHead({ hair: "hair", style: "crop", beard: "beard" })(h);
+    humanHead({ hair: "hair", style: "short", beard: "beard" })(h);
     // a fuller goatee and heavy brow at this size
     for (const [x, y] of [[2, 4], [3, 5], [4, 5], [5, 5], [6, 4], [3, 6], [4, 6], [5, 6], [4, 7], [1, 3], [6, 3]]) h.S(x, y, "beard");
     h.S(4, 4, "skinS"); h.S(5, 3, "line"); h.S(4, 3, "line");

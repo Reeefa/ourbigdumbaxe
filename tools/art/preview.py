@@ -66,3 +66,22 @@ reel = ["stand0", "swingA0", "swingA1", "hurt0", "fly0", "lie0", "lie0", "dazed0
 fr = [strip(locals_[:6], f, 2) for f in reel]
 fr[0].save("docs/art/enemies-locals.gif", save_all=True, append_images=fr[1:], duration=240, loop=0)
 print("wrote docs/art/enemies-cast.png and enemies-locals.gif")
+
+# beasts: docs/art/beasts-walk.gif (all three walking, then attacking), run after tools/art/beasts.mjs
+B = json.loads(subprocess.check_output(["node", "-e", "import('./game/art/beasts.js').then(m=>console.log(JSON.stringify({B:m.BEASTS,S:m.SIZE,F:m.FOOT})))"]))
+BW, BH, BF = B["S"]["w"], B["S"]["h"], B["F"]
+def bframe(b, f):
+    im = Image.new("RGB", (BW, BH), BG); px = im.load(); pal = B["B"][b]["palette"]; fr = B["B"][b]["frames"][f]
+    for j, r in enumerate(fr["rows"]):
+        for i, n in enumerate(unpack(r)):
+            if n: px[fr["x"] + i, fr["y"] + j] = tuple(int(pal[n - 1][k:k + 2], 16) for k in (1, 3, 5))
+    for x in range(BW): px[x, BF["y"] + 1] = GROUND
+    return im
+seq = ["walk%d" % (t % 4) for t in range(12)] + ["atk0", "atk0", "atk1", "atk1", "atk1", "atk2", "stand0", "stand1", "stand2", "look0", "look0", "stand0"]
+fr = []
+for f in seq:
+    im = Image.new("RGB", (BW * 3, BH), BG)
+    for i, b in enumerate(B["B"]): im.paste(bframe(b, f), (i * BW, 0))
+    fr.append(im.resize((im.width * 3, BH * 3), Image.NEAREST))
+fr[0].save("docs/art/beasts-walk.gif", save_all=True, append_images=fr[1:], duration=150, loop=0)
+print("wrote docs/art/beasts-walk.gif")

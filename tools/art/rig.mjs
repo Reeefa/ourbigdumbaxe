@@ -40,6 +40,7 @@ export const POSES = [
   { name: "held0", air: true, lean: -4, near: { a: 10, bend: 20 }, far: { a: -12, bend: 30 }, arm: { sw: 130, bend: 40 }, w: 40, farArm: { sw: 110, bend: 50 }, farFree: true },
   { name: "mount0", lean: 10, near: { a: 82, bend: 80, lift: true }, far: { a: -6, bend: 4 }, arm: { sw: 120, bend: 20 }, w: 60, farArm: { sw: 110, bend: 20 }, farFree: true },
   { name: "ride0", air: true, near: { a: 80, bend: 82 }, far: { a: 70, bend: 80 }, arm: IDLE },
+  { name: "ride1", air: true, lean: 12, near: { a: 84, bend: 86 }, far: { a: 72, bend: 82 }, arm: { sw: 96, bend: 0 }, w: 100, farArm: { sw: -20, bend: 30 } },
 ];
 // Extra poses a character asks for by name (spec.extra).
 export const EXTRA = {
@@ -72,6 +73,7 @@ export const ANIM = {
   held: { frames: ["held0"] },
   mount: { frames: ["mount0"] },
   ride: { frames: ["ride0"] },
+  rideAttack: { frames: ["ride1"] },
 };
 export const EXTRA_ANIM = {
   grab: { frames: ["grab0", "grab1"], hit: 0 },
@@ -90,7 +92,10 @@ export function draw(spec, pose) {
   const idx = (n) => { const i = names.indexOf(real(n)); if (i < 0) throw new Error(`no colour ${n}`); return i + 1; };
   const has = (n) => n in C;
   let px = new Pix(W, H);
-  const P = (m, n, sep = 0) => px.paint(m, idx(n), has(n + "S") ? idx(n + "S") : idx(n), has(n + "L") ? idx(n + "L") : idx(n), sep ? idx(sep) : 0);
+  // big characters (b.band) get a 2 px shade band like the heroes' title pictures; the rest a 1 px edge
+  const P = (m, n, sep = 0) => b.band && m.size > 40
+    ? px.paintBand(m, { base: idx(n), shade: has(n + "S") ? idx(n + "S") : idx(n), light: has(n + "L") ? idx(n + "L") : idx(n), sep: sep ? idx(sep) : 0, band: b.band })
+    : px.paint(m, idx(n), has(n + "S") ? idx(n + "S") : idx(n), has(n + "L") ? idx(n + "L") : idx(n), sep ? idx(sep) : 0);
   const dark = (m, n) => px.paint(m, idx(has(n + "S") ? n + "S" : n), idx(has(n + "S") ? n + "S" : n), idx(n));
   const dot = (x, y, n) => px.set(x, y, idx(n));
 
@@ -251,7 +256,7 @@ export function humanHead(o) {
     // hair cap
     if (o.style !== "bald") {
       const cap = new Set();
-      for (const k of ellipse(hcx - 0.5, hcy - 1, rx + 0.6, ry + 0.4)) { const [x, y] = k.split(",").map(Number); if (y <= hcy - ry + 3 || (x <= hcx - 1 && y <= hcy + (o.style === "crop" ? 1 : 3))) cap.add(k); }
+      for (const k of ellipse(hcx - 0.5, hcy - 1, rx + 0.6, ry + 0.4)) { const [x, y] = k.split(",").map(Number); if (o.style === "short" ? (y <= hcy - ry + 2 || (x <= hcx - rx + 2 && y <= hcy - 1)) : (y <= hcy - ry + 3 || (x <= hcx - 1 && y <= hcy + (o.style === "crop" ? 1 : 3)))) cap.add(k); }
       if (o.style === "puff") for (const k of ellipse(hcx - 1, hcy - 3, rx + 1.6, ry)) { const [, y] = k.split(",").map(Number); if (y <= hcy - 1) cap.add(k); }
       P(cap, o.hair);
       S(-1, 0, sk + "S");

@@ -112,7 +112,7 @@ import { EFFECTS, SPELLS } from "../game/art/magic.js";
 import { ITEMS, THIEVES, THIEF_ANIM } from "../game/art/items.js";
 
 test("three beasts: tail, breath and sweep, every frame fits and rests on the ground, with a saddle", () => {
-  assert.deepEqual(Object.values(BEASTS).map((b) => b.kind).sort(), ["breath", "sweep", "tail"]);
+  assert.deepEqual(Object.values(BEASTS).map((b) => b.kind).sort(), ["breathBeast", "sweepBeast", "tailBeast"]);
   for (const [id, b] of Object.entries(BEASTS)) {
     assert.ok(b.palette.length <= 15, `${id}: ${b.palette.length} colours`);
     for (const a of [...Object.values(BEAST_ANIM), b.attack]) for (const f of a.frames) assert.ok(b.frames[f], `${id}: missing ${f}`);
@@ -124,7 +124,7 @@ test("three beasts: tail, breath and sweep, every frame fits and rests on the gr
     }
   }
   assert.ok(BEASTS.dragon.frames.atk1.mouth);
-  assert.deepEqual(FLAMES.frames.map((f) => f.w), [76, 92, 108]);
+  assert.deepEqual(FLAMES.frames.map((f) => f.w), [76, 76, 92, 92, 108, 108]);
   for (const id of Object.keys(HEROES)) assert.ok(RIDER_SEAT[id]);
 });
 

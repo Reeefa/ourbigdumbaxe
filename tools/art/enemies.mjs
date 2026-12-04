@@ -84,6 +84,7 @@ const POSES = [
   // beasts
   { name: "mount0", lean: 10, near: { a: 82, bend: 80, lift: true }, far: { a: -6, bend: 4 }, arm: { sw: 120, bend: 20 }, w: 60, farArm: { sw: 110, bend: 20 }, farFree: true },
   { name: "ride0", air: true, near: { a: 80, bend: 82 }, far: { a: 70, bend: 80 }, arm: IDLE },
+  { name: "ride1", air: true, lean: 12, near: { a: 84, bend: 86 }, far: { a: 72, bend: 82 }, arm: { sw: 96, bend: 0 }, w: 100, farArm: { sw: -20, bend: 30 } },
 ];
 
 const ANIM = {
@@ -100,6 +101,7 @@ const ANIM = {
   held: { frames: ["held0"] },
   mount: { frames: ["mount0"] },
   ride: { frames: ["ride0"] },
+  rideAttack: { frames: ["ride1"] },
 };
 
 // ---------- drawing ----------

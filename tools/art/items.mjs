@@ -52,16 +52,21 @@ function pillar(t) { // flame pillar on an enemy, 32x72
   for (const [x, y] of [[8, 10 + t * 4], [24, 18 - t * 3], [14, 4 + t * 2]]) px.set(x, y, 3);
   px.outline(1); return px;
 }
-function firebird(t) { // level 7: a fire bird that sweeps the screen, 112x56
-  const px = new Pix(112, 56), up = t ? -10 : 8;
-  px.paint(poly([[52, 28], [20, 28 + up - 14], [4, 22 + up - 18], [30, 34 + up / 2], [54, 34]]), 4, 5, 3);   // far wing
-  px.paint(poly([[0, 30], [36, 22], [40, 38], [6, 40]]), 4, 5, 3);   // tail streamers
-  for (let x = 4; x < 36; x += 5) px.set(x, 31 + (x % 3), 2);
-  px.paint(ellipse(58, 30, 22, 9), 3, 4, 2);                            // body
-  px.paint(ellipse(84, 24, 8, 7), 3, 4, 2);                             // head
-  px.paint(poly([[90, 22], [104, 25], [90, 28]]), 7, 4, 2);             // beak
-  px.set(86, 22, 1); px.paint(poly([[78, 18], [72, 6], [82, 16]]), 4, 5, 3);  // crest
-  px.paint(poly([[60, 28], [40, 28 - up - 20], [26, 26 - up - 24], [48, 36], [64, 36]]), 3, 4, 2); // near wing
+function firebird(t) { // level 7: a fire bird that sweeps the screen, 112x64; t 0 = wings up, 1 = wings down
+  const px = new Pix(112, 64);
+  const wingFan = (sx, sy, angs, lens, col) => { for (let i = 0; i < angs.length; i++) { const a = angs[i] * D, ex = sx + Math.cos(a) * lens[i], ey = sy + Math.sin(a) * lens[i]; px.paint(limb(sx, sy, ex, ey, 7, 3), col[0], col[1], col[2]); px.paint(ellipse(ex, ey, 2, 2), 3, 4, 2); } };
+  const up = [-100, -115, -130, -145, -160], down = [150, 165, 180, 195, 210];
+  wingFan(56, 30, (t ? down : up).map((a) => a + 12), [30, 32, 30, 26, 20], [5, 6, 4]);       // far wing
+  // tail: three curling flame streamers
+  for (const [dy, len] of [[-4, 40], [0, 48], [4, 38]]) { const pts = [[44, 32 + dy], [28, 30 + dy * 2 + (t ? 3 : -3)], [12, 32 + dy * 3], [44 - len, 30 + dy * 3 + (t ? -3 : 3)]]; for (let i = 0; i + 1 < pts.length; i++) px.paint(limb(...pts[i], ...pts[i + 1], 6 - i * 1.6, 4.4 - i * 1.4), 4, 5, 3); }
+  px.paint(ellipse(58, 33, 17, 8), 3, 4, 2);                                                   // body
+  for (let x = 46; x < 70; x += 4) px.set(x, 36, 4);
+  px.paint(limb(70, 30, 80, 24, 9, 7), 3, 4, 2);                                                // neck
+  px.paint(ellipse(83, 22, 7, 6), 3, 4, 2);                                                     // head
+  px.paint(poly([[88, 21], [100, 24], [88, 26]]), 7, 4, 2);                                     // beak
+  px.set(85, 20, 1); px.set(86, 20, 1); px.set(85, 19, 2);                                       // eye
+  for (const [x, y, ex, ey] of [[80, 17, 72, 4], [83, 16, 80, 2], [86, 17, 88, 6]]) px.paint(limb(x, y, ex, ey, 3, 1.4), 4, 5, 3);   // crest
+  wingFan(60, 29, t ? down : up, [34, 36, 34, 30, 24], [3, 4, 2]);                           // near wing
   px.outline(1); return px;
 }
 function sun(t) { // level 8: a falling sun, 96x96, bursts when it lands
@@ -153,14 +158,14 @@ function thief(pose, sackCol) {
   const P = (m, n) => px.paint(m, ti(n), ti(THIEF_PAL[n + "S"] ? n + "S" : n), ti(THIEF_PAL[n + "L"] ? n + "L" : n));
   const lie = pose.startsWith("lie") || pose === "fly0", sleep = pose.startsWith("sleep");
   const step = pose.startsWith("run") ? +pose.slice(3) : 0, run = pose.startsWith("run");
-  const lean = run ? 20 : 0, hy = sleep ? F.y - 6 : F.y - 9;
+  const lean = run ? 20 : 0, hy = sleep ? F.y - 6 : F.y - 11;
   // tail
   P(limb(18, hy, 10, F.y - 2, 2.4, 1.4), "fur");
   // legs
   if (!sleep) for (const [far, ph] of [[true, 2], [false, 0]]) {
-    const a = run ? [26, 0, -24, 0][(step + ph) % 4] : 4;
-    const fx = 22 + Math.sin(a * D) * 8, fy = run && (step + ph) % 4 === 1 ? F.y - 3 : F.y;
-    const m = limb(22, hy, fx, fy, 3, 2.4); limb(fx, fy, fx + 3, fy, 2, 2, m);
+    const a = run ? [34, 0, -32, 0][(step + ph) % 4] : 4;
+    const kx = 22 + Math.sin(a * D) * 5 + 2, ky = hy + 5, fx = 22 + Math.sin(a * D) * 11, fy = run && (step + ph) % 4 === 1 ? F.y - 4 : F.y;
+    const m = limb(22, hy, kx, ky, 3.4, 2.6); limb(kx, ky, fx, fy, 2.6, 2, m); limb(fx, fy, fx + 3, fy, 2, 2, m);
     far ? px.paint(m, ti("furS"), ti("furS"), ti("fur")) : P(m, "fur");
   }
   // sack over the shoulder (behind), body, head
