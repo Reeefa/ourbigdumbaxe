@@ -67,9 +67,14 @@ From the original's ROM, with the public guide for menu wording. Research notes 
   (table `07529C`, `00A424`). Depth limits come from the arena's floor map (not decoded; likely a flat band like the
   stages). A second set (x 688 and 1040, likely the two-player duel walking in from the sides) is unconfirmed.
 - Enemies of a round come in as the round's wave group (`0x15 + round`), from the screen sides.
-- Arena depth limits: **open**. The floor is a collision map unpacked into RAM at stage start (`FF9700`, loaded from
-  a packed block by the list at `074030`; cells of 8 px, `004BA8`). Reading it needs the unpacker; until then use the
-  stages' depth band.
+- **Arena floor (confirmed 2026-12-03, collision map `07471E` → RAM `FF9700`, lookup `004BA8`; tool `tools/colmap.py`)**:
+  the duel uses **stage 6's floor map** (same entry). Cells are 8 px; a cell is looked up at sideways x and
+  (depth − height). Across the whole arena screen (x 704–1024) the floor (cell type 1) runs from depth − height
+  **328 to 455**: standing on the floor (height 163) that is **depth 491 to 618** (128 px deep). Above it is an edge
+  (type 8, blocks moving further back); below it, in the middle of the screen, there is no floor. The start depth 547
+  is in the middle of the band. (A short bit of floor carries on lower at the far left, x 704–744.) The floor maps are not packed: each stage
+  has a grid of 160 × 224 px blocks, each a run-length list of (count, cell) bytes; `tools/colmap.py` unpacks and draws
+  any stage's map (`python3 colmap.py <rom> <stage index 0–8> [x from] [x to]`).
 - **A round is won when every enemy of the round is beaten** (no enemy actors left, `00B2C8`); there is no timer.
 - **One player**: 15 rounds (line-ups above). Each round: the hero is reset (`00A0A2`): it keeps only its health,
   hero and player; **lives 1, pots 0, no continues**. A **180-frame** intro before the fight (start skips it).
@@ -148,8 +153,23 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 In all, about **25 s of scripted scene + text + credits (2–3 minutes with credits, likely)**. Steps 2–5 total
 540 frames (9 s) before the screen darkens.
 
-### Easy setting
-Finishing stage 5 on easy goes to a short end instead of stage 6 (`009CE8`, likely: a "try a harder level" style stop).
+### Easy setting: the short ending (confirmed 2026-12-03, `009CE8`, `009CA6`, `009BE4`, `009C22`, text `074772` #5)
+- Finishing **stage 5 on easy** skips the map screen and stage 6–7: controls lock, the screen fades to dark (about
+  21 frames), the ending music starts, and a message types out on a dark screen, one letter every 4 frames, over
+  **800 frames** (13 s). Then it fades out and the results screen follows (900 frames or a button), then the title.
+  No boss, no epilogue, no credits.
+- What it says, in substance: congratulations, but true peace will not come until you play and beat the harder
+  settings. (Our own wording goes in our game; the original's text is in the ROM at `074772` #5.)
+- For comparison, the full ending's message (#6) says the long battle is over, the evil emperor is beaten, the world
+  is at peace, and you are a true hero.
+
+### Between stages: the map screen (found 2026-12-03, `009E2A–009EE8`, texts `074772` #0–#4)
+After each of stages 1–5 (after the camp for 1–4) a **map screen** shows the journey so far and types a short story
+note (one letter every 4 frames, then held 180 frames; start skips it), then the next stage loads. The notes, in
+substance: 1 → we set out for the ancient ruins; 2 → the ruins were the enemy's base, destroyed, now on to their
+headquarters; 3 → mountains block the castle, so we go through a cave; 4 → through the hot cave, at the castle gate;
+5 → the enemy lord must be inside: the real battle starts. (Correction to "no story scene": there is none before
+stage 1, but there is one between every stage.)
 
 ### Test cases (opening and ending)
 12. Stage start: heroes walk in by themselves; the player can act 10 frames after one is 64 px into the screen.
