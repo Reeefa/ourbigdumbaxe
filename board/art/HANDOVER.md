@@ -1,4 +1,5 @@
 # art: handover
-Status: NEXT done on branch art: stage 2 background cut from the owner's Midjourney; waiting for a new NEXT list.
-- Stage 2: game/art/stages/stage2-1..3.png (2077 px), cut by tools/art/cut-stage.py; originals docs/art/requests/mj/; preview docs/art/stage2.png. Joins show a little.
-- Moves: tools/art/rig.mjs EXTRA + EXTRA_ANIM; spells: game/art/spells.js; camp: tools/art/camp.mjs; portal: tools/art/portal.mjs; thieves in tools/art/items.mjs.
+Status: NEXT done on branch art (map, overlord spell, stage 3 prompts) plus softer stage joins; waiting for the owner's stage 3 Midjourney pictures.
+- Owner (2026-12-04): stage 3 across the river by ferry; the overlord's place an abandoned funfair. Stages 4-6 places not chosen.
+- Joins: tools/art/blend-joins.py <stage> <n> re-makes game/art/stages/<stage>-n.png from docs/art/requests/cut/; cut new MJ pictures with tools/art/cut-stage.py into docs/art/requests/cut/ first, then blend.
+- Map: tools/art/map.mjs; overlord spell: spells.js "overlord"; stage 3 layouts: tools/art/stage3-layout.py.
