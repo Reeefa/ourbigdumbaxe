@@ -1,5 +1,4 @@
 # fight: NEXT
-- [x] Merge origin/main first (stage 2 and the map are in).
-- [x] One-on-one duel mode: one player's 15-round ladder and the two-player duel, to research's docs/research/modes.md (arena never scrolls, rounds by wave group, bars carry over, results screen). Tests for the ten checks in modes.md.
-- [x] Your open point: the dwarf can't knock the thrower off the tail beast. Check the dwarf's slash box against research's numbers; fix if ours is wrong, else leave it and say so.
-- [ ] Stage 3 (the ferry crossing to the fishing village) on research's stage 3 layout, once art's stage 3 background is in. Wait for it if not.
+- [ ] Merge origin/main first (b4fedaa: the duel is wired into play.js; arena in).
+- [ ] Stage 3 on art's picture (game/art/stages/stage3-1..3.png, 1821 px, street top 147, depth 72) and research's stage 3 layout lock by lock. Player wording: "Stage 3: fight across the river on the ferry and into a fishing village."
+- [ ] Duel round colour variants once research has them (TUNING.md says all variant 0 for now).
