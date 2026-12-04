@@ -1,3 +1,4 @@
 # lead: HANDOVER
-Status: Merged all four branches (176 tests, 28 screens clean); owner wants up to three players eventually (in FEATURES, SESSIONS, lists); waiting on fight's stage 1 to wire the game in.
-- Down-stab unticked: not in the original; asked the owner.
+Status: Game is on the page: menus -> stage 1 for 1-3 players with HUD, pause, continue, score (game/play.js); 236 tests, 42 screens clean.
+- Merged all four branches first. FEATURES: 19 boxes ticked. UPDATES: "Stage 1 plays".
+- Stand-ins in play.js: spell scene, Go marker, continue freezes everyone.
