@@ -217,3 +217,6 @@ Done: `game/art/stages/stage1-1.png`.
 
 ## Thieves (owner's design, 2026-12-03)
 Replaces the meerkats. A man in a dark brown hoodie, hood up over a black beanie, sunglasses, full beard, blue jeans, yellow and white trainers, a crowbar and a sack. Drawn on the general rig in `tools/art/items.mjs` -> `game/art/items.js` (96x80 like the heroes, feet on 48, 76). potThief: black sack (as drawn); foodThief: burlap sack. Frames: run0-3, sleep0-1 (sitting, sack beside him), fly0, lie0. Preview: `docs/art/thief.png`, `docs/art/items.png`.
+
+## Camp (art, 2026-12-03)
+`tools/art/camp.mjs` -> `game/art/stages/camp.png` (320x224, night on the savanna: stars, crescent moon, flat-topped hill, acacias, firelit red dirt, a bedroll at each sleep spot from tuning.camp.sleepSpots) and `game/art/camp.js` (4 flame frames on the fire at x 160, depth 22). Heroes have `sleep0-1` (on the back, knees up, weapon along the body; Joe's eyes shut) and play.js draws little z's over them. Previews: `docs/art/camp.png`, `docs/art/camp-in-play.png`.
