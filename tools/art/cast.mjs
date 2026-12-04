@@ -7,7 +7,7 @@
 //            sheets. They fight the heroes by mistake, are never killed (knocked down, sit up dazed,
 //            get up), and turn friendly once the robots show up (cheer).
 import { Pix, rect, ellipse, limb, poly } from "./pix.mjs";
-import { draw, humanHead, POSES, EXTRA, W, H, FOOT } from "./rig.mjs";
+import { draw, humanHead, POSES, EXTRA, W, H, FOOT, BIG } from "./rig.mjs";
 
 const D = Math.PI / 180;
 const LINE = "#1c1018";
@@ -367,7 +367,123 @@ const LOCALS = Object.fromEntries([
     head: { style: "bald", beard: "hair", glasses: true } }),
 ]);
 
-export const CAST = { dog, gulper, stalker, skitter: { ...skitterSpec, custom: drawSkitter }, spore, ...LOCALS };
+
+// ---------------- the giant (owner's design, 2026-12-03) and the final boss ----------------
+// Giant: huge heavy wrestler, short white hair, grey goatee, black trunks with hanging straps,
+// dark wraps on the upper arms and forearms, bare chest and legs. Our own drawing from the owner's picture.
+const GIANT_BUILD = { thigh: 18, shin: 17, hipH: 36, chest: 30, chestH: 12, waist: 26, belly: 6, torso: 35, arm: [16, 15], limbW: 12, armW: 9, hunch: 4, head: [8, 9], headY: 3, headX: 2, bellyX: 6, bellyIn: 6, bellyUp: 3, hand: 4.2, footW: 6 };
+const giant = {
+  kind: "giant", frame: BIG, colors: {
+    line: LINE, eye: "#f0e6d4",
+    skin: "#c88e5a", skinS: "#94603a", skinL: "#e6b07a",
+    hair: "#ece6d8", hairS: "#bab2a2", beard: "#a8a094",
+    pants: "#24202a", pantsS: "=line", pantsL: "#3c3644",
+    wrap: "#3a3040", wrapS: "#201a24", wrapL: "#54485a",
+    shoe: "=pants", shoeS: "=line",
+  },
+  build: GIANT_BUILD,
+  idle: { sw: 18, bend: 30, w: 0 }, farIdle: { sw: -8, bend: 20 },
+  legs: { thigh: "skin", shoe: "shoe" },
+  top: {
+    mat: "skin",
+    pattern: ({ T, hipX, chestY, hipY }) => {
+      for (const [x, y] of [[2, 9], [3, 9], [8, 9], [9, 9]]) T(hipX + x, chestY + y, "skinS");   // chest
+      for (let y = chestY + 11; y < hipY - 2; y += 2) T(hipX + 5, y, "skinS");                  // belly line
+      T(hipX + 5, hipY - 6, "skinS"); T(hipX - 4, chestY + 4, "skinL"); T(hipX + 1, chestY + 3, "skinL");
+    },
+    after: ({ P, dot, px, idx, hipX, hipY, b, pose }) => {
+      // black trunks, with straps hanging down the thighs
+      const w = b.waist / 2;
+      P(poly([[hipX - w, hipY - 5], [hipX + w, hipY - 5], [hipX + w - 2, hipY + 4], [hipX + 3, hipY + 9], [hipX - 5, hipY + 9], [hipX - w + 2, hipY + 4]]), "pants");
+      for (let x = Math.round(hipX - w); x <= hipX + w; x++) dot(x, hipY - 5, "pantsL");
+      if (!pose.rot) for (const ox of [-8, -3, 6, 11]) for (let y = hipY + 6; y <= hipY + 15; y++) if (px.get(hipX + ox, y)) dot(hipX + ox, y, "pants");
+    },
+  },
+  arms: { skin: "skin", wrap: "wrap", bands: [["upper", 0.45, 0.95], ["fore", 0.3, 0.55], ["fore", 0.72, 0.92]] },
+  head: (h) => {
+    humanHead({ hair: "hair", style: "crop", beard: "beard" })(h);
+    // a fuller goatee and heavy brow at this size
+    for (const [x, y] of [[2, 4], [3, 5], [4, 5], [5, 5], [6, 4], [3, 6], [4, 6], [5, 6], [4, 7], [1, 3], [6, 3]]) h.S(x, y, "beard");
+    h.S(4, 4, "skinS"); h.S(5, 3, "line"); h.S(4, 3, "line");
+    for (const x of [2, 3, 4, 5]) h.S(x, -3, "skinS");
+    h.S(3, -1, "eye"); h.S(4, -1, "line"); h.S(9, 1, "skinS");
+  },
+  extra: ["grab0", "grab1", "throw0", "throw1"], anim: ["grab", "throw"],
+};
+
+// Final boss: the rat crossed with the giant. Huge furry rat body on the giant's frame, rat head (torn ear,
+// glowing red eye, steel jaw bolt), the giant's black trunks and arm wraps, a waistcoat with a watch chain,
+// a cigar and a bowler hat (owner, 2026-12-03).
+const boss = {
+  kind: "overlord", frame: BIG, colors: {
+    line: LINE,
+    skin: "#c8985a", skinS: "#8a6436", skinL: "#ecc88e",
+    pink: "#ea9a94", pinkS: "#b0625e",
+    vest: "#7a2a4a", vestS: "#4e1a30", gold: "#f0c040",
+    pants: "#24202a", pantsS: "=line", hat: "=pants",
+    wrap: "#3a3040", wrapS: "=pants",
+    glow: "#ff4030", cigar: "#7a4a2a", smoke: "#d8d4cc", steel: "#9aa4b4",
+  },
+  build: { ...GIANT_BUILD, head: [9, 8], headY: 2 },
+  idle: { sw: 18, bend: 30, w: 0 }, farIdle: { sw: -8, bend: 20 },
+  legs: { thigh: "skin", shoe: "pink" },
+  tail: ({ P, dot, hipX, hipY }) => {
+    const pts = [[hipX - 8, hipY - 1], [hipX - 18, hipY + 4], [hipX - 25, hipY + 14], [hipX - 28, hipY + 24], [hipX - 36, hipY + 28]];
+    for (let i = 0; i + 1 < pts.length; i++) P(limb(...pts[i], ...pts[i + 1], 5 - i, 4.4 - i), "pink");
+    for (const [x, y] of pts.slice(1, 4)) dot(x, y, "pinkS");
+  },
+  top: {
+    mat: "vest",
+    pattern: ({ T, hipX, chestY, hipY, P, U, half, b }) => {
+      // open waistcoat over a furry belly
+      P(ellipse(...U(hipX + 7, hipY - 12), 9, 13), "skin");
+      P(limb(...U(hipX + 5, chestY - 1), ...U(hipX + 1, chestY + 6), 4, 3), "skin");
+      for (const y of [chestY + 8, chestY + 14, chestY + 20]) T(hipX - 1, y, "gold");
+      // watch chain across the belly
+      for (let i = 0; i <= 10; i++) T(hipX + i, chestY + 21 + Math.sin(i / 10 * Math.PI) * 4, "gold");
+    },
+    after: ({ P, dot, hipX, hipY, b }) => {
+      const w = b.waist / 2;
+      P(poly([[hipX - w, hipY - 4], [hipX + w, hipY - 4], [hipX + w - 2, hipY + 4], [hipX + 3, hipY + 9], [hipX - 5, hipY + 9], [hipX - w + 2, hipY + 4]]), "pants");
+    },
+  },
+  arms: { skin: "skin", wrap: "wrap", bands: [["upper", 0.5, 0.95], ["fore", 0.35, 0.85]], handColor: "pink" },
+  head: ({ P, S, dark, px, idx, hcx, hcy, pose, dot }) => {
+    P(rect(hcx - 5, hcy + 4, 10, 6), "skin");
+    // ears stick out from under the hat: far one behind, near one torn
+    dark(ellipse(hcx - 9, hcy - 6, 5, 5.4), "skin"); S(-9, -6, "pinkS");
+    const ear = ellipse(hcx - 4, hcy - 8, 5.4, 5.8);
+    for (const [x, y] of [[-8, -12], [-7, -13], [-8, -11], [-9, -10]]) ear.delete(`${hcx + x},${hcy + y}`);
+    P(ear, "skin");
+    px.paint(ellipse(hcx - 4, hcy - 8, 3.2, 3.8), idx("pink"), idx("pinkS"), idx("pink"));
+    P(ellipse(hcx, hcy, 9, 8), "skin");
+    // long snout, pink nose
+    P(poly([[hcx + 3, hcy - 3], [hcx + 11, hcy - 2], [hcx + 20, hcy + 1], [hcx + 20, hcy + 5], [hcx + 9, hcy + 7], [hcx + 1, hcy + 7]]), "skin");
+    for (let x = 4; x <= 18; x++) S(x, 6, "skinL");
+    for (const [x, y] of [[20, 1], [21, 1], [21, 2], [20, 2], [22, 2], [21, 3]]) S(x, y, "pink");
+    for (let x = 7; x <= 18; x++) S(x, 4, x > 16 ? "skinS" : "line");
+    S(3, 4, "steel"); S(3, 5, "steel"); S(4, 4, "line");             // jaw bolt
+    // eye: dark socket, glowing red (shut when dazed), heavy brow
+    for (const [x, y] of [[5, -3], [8, -3], [6, -2], [7, -2]]) S(x, y, "line");
+    S(6, -3, pose.dazed ? "line" : "glow"); S(7, -3, pose.dazed ? "line" : "glow");
+    for (let x = 4; x <= 9; x++) S(x, -5, "skinS");
+    for (const [x, y] of [[14, 2], [15, 1], [16, 0], [14, 3]]) S(x, y, "skinS");  // whisker dots
+    // cigar from the corner of the mouth, glowing tip, a curl of smoke
+    P(limb(hcx + 14, hcy + 5, hcx + 23, hcy + 3, 2.4, 2.2), "cigar");
+    S(24, 3, "glow"); S(24, 2, "glow");
+    if (!pose.rot) for (const [x, y] of [[24, 0], [25, -2], [24, -4], [25, -6], [26, -7]]) S(x, y, "smoke");
+    // bowler hat: round black crown, curled brim, plum band, a shine
+    const crown = ellipse(hcx - 1, hcy - 9, 7.5, 6.5);
+    P(new Set([...crown].filter((k) => +k.split(",")[1] <= hcy - 6)), "hat");
+    P(rect(hcx - 11, hcy - 6, 21, 2), "hat");
+    S(-11, -7, "hat"); S(9, -7, "hat");
+    for (let x = -7; x <= 5; x++) S(x, -7, "vest");
+    S(-4, -13, "smoke"); S(-3, -14, "smoke");
+  },
+  extra: ["grab0", "grab1", "throw0", "throw1", "cast0", "cast1"], anim: ["grab", "throw", "cast"],
+};
+
+export const CAST = { dog, giant, boss, gulper, stalker, skitter: { ...skitterSpec, custom: drawSkitter }, spore, ...LOCALS };
 export const PROP_PALETTE = ["#1c1018", "#b8c2ce", "#6a7488", "#f0ece0", "#d43a2a", "#f4c632"];
 
 // Every frame for one cast member: the shared poses plus its extras.
@@ -379,7 +495,7 @@ export function drawCast(id) {
     const r = spec.custom ? spec.custom(pose) : draw(spec, pose);
     names = r.names; frames[pose.name] = { px: r.px, ground: !pose.air || pose.place === "ground" };
   }
-  return { kind: spec.kind, group: spec.group, palette: names.map((n) => spec.colors[n]), frames, anim: spec.anim || [] };
+  return { kind: spec.kind, group: spec.group, frame: spec.frame, palette: names.map((n) => spec.colors[n]), frames, anim: spec.anim || [] };
 }
 
 // The thrower's pizza pan in flight: four turns of a spinning disc (16x16 frames, centre 8,8).

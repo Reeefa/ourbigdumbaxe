@@ -346,8 +346,8 @@ for (const id of Object.keys(ENEMIES)) {
 for (const id of Object.keys(CAST)) {
   const c = drawCast(id), packed = {};
   for (const [f, fr] of Object.entries(c.frames)) packed[f] = { ...pack(fr.px), ground: fr.ground };
-  out[id] = { kind: c.kind, ...(c.group ? { group: c.group } : {}), palette: c.palette, frames: packed, ...(c.anim.length ? { more: c.anim } : {}) };
-  sheets.push({ id, frames: Object.fromEntries(Object.entries(c.frames).map(([k, v]) => [k, v.px])), palette: c.palette });
+  out[id] = { kind: c.kind, ...(c.group ? { group: c.group } : {}), ...(c.frame ? { size: { w: c.frame.w, h: c.frame.h }, foot: c.frame.foot } : {}), palette: c.palette, frames: packed, ...(c.anim.length ? { more: c.anim } : {}) };
+  sheets.push({ id, frames: Object.fromEntries(Object.entries(c.frames).map(([k, v]) => [k, v.px])), palette: c.palette, frame: c.frame });
 }
 const pans = drawPan();
 const PROPS = { pan: { palette: PROP_PALETTE, size: 16, frames: pans.map((p) => p.rows(LETTERS)) } };
@@ -364,7 +364,8 @@ writeFileSync("game/art/enemies.js",
   `// Things enemies throw: the thrower's pan, 4 spinning frames, ${16}x${16}, centre 8,8, rows of palette letters.\n` +
   `export const PROPS = ${JSON.stringify(PROPS)};\n`);
 
-function sheet(file, list, palette, Z, cols) {
+function sheet(file, list, palette, Z, cols, F = { w: W, h: H, foot: FOOT }) {
+  const { w: W, h: H, foot: FOOT } = F;
   const cw = W * Z, ch = H * Z, rowsN = Math.ceil(list.length / cols), SW = cw * Math.min(cols, list.length), SH = ch * rowsN;
   const img = new Uint8Array(SW * SH * 4);
   const fill = (x, y, w, h, [r, g, b2]) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const o = (j * SW + i) * 4; img[o] = r; img[o + 1] = g; img[o + 2] = b2; img[o + 3] = 255; } };
@@ -377,5 +378,5 @@ function sheet(file, list, palette, Z, cols) {
   });
   writePNG(file, SW, SH, img);
 }
-for (const s of sheets) sheet(`docs/art/enemies-${s.id}.png`, Object.values(s.frames), s.palette, 3, 8);
+for (const s of sheets) sheet(`docs/art/enemies-${s.id}.png`, Object.values(s.frames), s.palette, 3, 8, s.frame);
 console.log(`wrote game/art/enemies.js (${POSES.length} poses each) and docs/art/enemies-<id>.png`);

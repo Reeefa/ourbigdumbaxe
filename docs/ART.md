@@ -106,6 +106,14 @@ writes them into `game/art/enemies.js` with the ape and rat. Same frame, ground 
 | **Spore** | knight | Our own alien: mushroom cap over a shadowed face with glowing eyes, long pale robe, orb staff. |
 | **Locals** (15) | soldier A (heavy builds) or B | The people where the portal opens, from the owner's two sheets (adults only). Everyday clothes; most fight with fists, one with a broom, one with a frying pan. Kept as plain, even-handed people: no exaggerated features. |
 
+| **Giant** | giant | The owner's design (2026-12-03): huge heavy wrestler, short white hair, grey goatee, black trunks with hanging straps, dark wraps on the upper arms and forearms. Bigger frame (below). |
+| **Boss** | overlord | The owner's brief (2026-12-03): the rat crossed with the giant. Huge sandy rat on the giant's frame, torn ear, glowing red eye, steel jaw bolt, pink tail, the giant's trunks and arm wraps, a plum waistcoat with gold buttons and a watch chain over a furry belly, a cigar, a black bowler hat. |
+
+**Big frame**: the giant and the boss are 128×112 with the ground point (64, 108) (`size` and `foot` in their
+`enemies.js` entries; `drawEnemy` reads them). Both are about 90 px tall. Extra moves: `grab` (`grab0` reach,
+`grab1` holding the hero up) and `throw`; the boss also has `cast` (`cast0` raise, `cast1` release).
+Preview: `docs/art/enemies-big.png`.
+
 The story the owner agreed (2026-12-03): the locals fight the heroes by mistake, blaming them for the robots.
 They are never killed: knocked down, they sit up dazed and get up; once the robots show up they turn friendly.
 
