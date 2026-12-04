@@ -1,6 +1,5 @@
 # art: handover
-Status: beasts, magic effects, pickups, thieves, down-stab, boss cane and orb, share picture and icons done on branch art (f02b5d2); waiting for a new NEXT.
-- Beasts are our own coin-op kiddie rides (ostrich tail, dragon breath, croc sweep). Thieves are meerkats.
-- Magic: Joe fire, Mike storm, Cretched quake.
-- Owner 2026-12-03: boss gets a cane if it helps match the original's boss (it does: long sweep).
-- Could improve: skitter legs, giant's hair, fire bird wings, thief run legs, stage 1 seams.
+Status: second pass on all art done on branch art (80e40da), beasts redrawn as main characters; waiting for a new NEXT.
+- Owner 2026-12-03: beasts are memorable, treat them like main characters.
+- Beasts: tools/art/beasts.mjs (18 frames each). Previews: docs/art/beasts-ridden.png, beasts-walk.gif.
+- Could still improve: stage 1 section 3 sky (owner could redo in Midjourney), thief run cycle.
