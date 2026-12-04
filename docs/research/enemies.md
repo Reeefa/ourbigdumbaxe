@@ -191,8 +191,9 @@ from the start of the move: **wind-up** (until the first hit pose), **active** (
 Shared by every kind:
 - Walk: 4 poses × 15 frames (knight 6 × 12). Run during a dash: 4 poses × 7 frames for soldiers and tall soldiers, giant 4 × 6, knight 3 × 6.
 - Flinch when hit: **15 frames** (3 poses × 5). Knocked down: lies 60 frames, then a crouch pose 20 frames (see Getting hit; the 250 in the script is only a hold time).
-- Kind 6 has a single idle script, 100 bars, and is never placed in any stage: an unused placeholder.
-- The Overlord (kind 8) does not use this table (one idle script); its moves run from its own code (`bosses.md`).
+- Kinds 6 (thief) and 8 (Overlord) use a second script table without colour variants (`0064DA`, table `07F814` for
+  the Overlord, `07F476` for the thief). The thief has walk/run/flinch scripts and the same swipe/throw scripts as
+  kind 4 but never attacks. The Overlord's sweep: `bosses.md`. (Corrects "single idle script" written earlier.)
 
 ## Hits per colour variant (confirmed 2026-12-03, scripts `07EE64`; [start frame, frames, power, type])
 Frames from the start of the move. Type 1 light, 4 knockdown, 5 grab. Variants in the kind's order.

@@ -67,6 +67,9 @@ From the original's ROM, with the public guide for menu wording. Research notes 
   (table `07529C`, `00A424`). Depth limits come from the arena's floor map (not decoded; likely a flat band like the
   stages). A second set (x 688 and 1040, likely the two-player duel walking in from the sides) is unconfirmed.
 - Enemies of a round come in as the round's wave group (`0x15 + round`), from the screen sides.
+- Arena depth limits: **open**. The floor is a collision map unpacked into RAM at stage start (`FF9700`, loaded from
+  a packed block by the list at `074030`; cells of 8 px, `004BA8`). Reading it needs the unpacker; until then use the
+  stages' depth band.
 - **A round is won when every enemy of the round is beaten** (no enemy actors left, `00B2C8`); there is no timer.
 - **One player**: 15 rounds (line-ups above). Each round: the hero is reset (`00A0A2`): it keeps only its health,
   hero and player; **lives 1, pots 0, no continues**. A **180-frame** intro before the fight (start skips it).
@@ -117,3 +120,37 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 2. Duel round 1 (one player): enemies have 2 bars; the hero has 10 bars.
 3. The hero ends round 1 with 7 bars: round 2 starts with 7 bars.
 4. Round 10: two giants with 5 bars each, whatever their variant's normal health.
+
+## Opening and ending (confirmed 2026-12-03 unless marked; game flow `009774`, stage-7 sequence `00B34E`, epilogue `00B618`, credits `00F0A2`)
+### Before stage 1
+- Front end: logo, title, mode and options menus, hero select (`00C648` states). **No story scene is played between
+  hero select and stage 1** (the select's last state goes straight to stage loading, `00C97E` → game state 0).
+  Story text, if any, belongs to the attract loop (likely, not decoded).
+- Stage start (every stage): the stage loads, the heroes are placed at their start spots off to the left, and
+  **walk in on their own** (the game holds "right" for them, `0004C0`, `009878`) until one is 64 px into the screen;
+  then controls are locked **10 frames** more, then play (`0098AA–009904`). Stage 1 start spots: x 144 and 128.
+- Our portal scene can sit where the original does nothing: between hero select and the walk-in.
+
+### Ending (after the Overlord's last bar)
+| Step | Frames | What happens |
+| --- | --- | --- |
+| 1 | — | The Overlord falls slowly (half gravity) |
+| 2 | 180 | Controls locked; a death effect where it fell (actor `6C`) |
+| 3 | 120 | Three effects appear by each hero (actor `6E`) |
+| 4 | 180 | The heroes and the fallen boss rise (3 px/frame up); three more effects (`6F`) |
+| 5 | 60 | Two scene actors appear (`70`, `71`); music stops |
+| 6 | about 21 | Fade to dark (ending music) |
+| 7 | 800 | Ending text pages (`00A81E`) |
+| 8 | about 21 | Fade out |
+| 9 | — | Epilogue scene: 180 (an actor `72` with music), 60 (three actors `74`), 180 (actor `2E`), fade, 60 |
+| 10 | about 7–10 s per page (likely) | Credits: each page fades in, slides in at 0.25 px/frame, holds 60 frames; about 10 pages |
+| 11 | 900 or a button | Results / score screen, then back to the title |
+In all, about **25 s of scripted scene + text + credits (2–3 minutes with credits, likely)**. Steps 2–5 total
+540 frames (9 s) before the screen darkens.
+
+### Easy setting
+Finishing stage 5 on easy goes to a short end instead of stage 6 (`009CE8`, likely: a "try a harder level" style stop).
+
+### Test cases (opening and ending)
+12. Stage start: heroes walk in by themselves; the player can act 10 frames after one is 64 px into the screen.
+13. Overlord beaten: 9 s of scene before the fade to the ending text; the text holds 800 frames.
