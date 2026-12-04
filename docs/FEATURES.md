@@ -15,11 +15,11 @@ A box is ticked when it's on `main` and tested.
 ## Moves
 - [x] Combo string
 - [x] Grab and throw
-- [ ] Dash attack
-- [ ] Jump attack
-- [ ] Dash-jump attack
-- [ ] Back attack
-- [ ] Down-stab on fallen enemies
+- [x] Dash attack
+- [x] Jump attack
+- [x] Dash-jump attack
+- [x] Back attack
+- [x] Down-stab on fallen enemies
 
 ## Magic
 - [ ] Pots from thieves
@@ -30,6 +30,12 @@ A box is ticked when it's on `main` and tested.
 - [ ] Beast 2, ridden
 - [ ] Beast 3, ridden
 - [ ] Knock riders off and take their beast
+
+## Story (owner, 2026-12-03)
+- [ ] The heroes and the animatronics come through a portal into Africa
+- [ ] Locals fight the heroes by mistake and are never killed: knocked down, sit up dazed, get up
+- [ ] When the robots show up, the locals turn friendly
+- [ ] Biological aliens in the roster, a good variety of enemies; no children as enemies
 
 ## Enemies and stages
 - [ ] Enemies with their own patterns

@@ -4,3 +4,4 @@ One line each (what, where, one sentence). The lead passes them to `Games\_libra
 - Real-time controls: `game/input.js` (ui). Gamepad first, keyboard and touch buttons, one or two players, double-tap run, six button layouts; plain JSON per frame.
 - Screens tool: `tools/screens.mjs` (ui). Shoots every scene at 1440x900 and 390x844 and fails on page errors or a too-wide page; any kit game, change SCENES.
 - Pixel painter: `tools/art/pix.mjs` (art). Shading, outline, rotate and shift, PNG writer, no packages.
+- Body rig: `tools/art/rig.mjs` (art). Draws side-view brawler bodies in poses; any side-on game.
