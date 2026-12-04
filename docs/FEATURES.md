@@ -8,13 +8,13 @@ A box is ticked when it's on `main` and tested.
 - [ ] Screen locks for fights
 
 ## Heroes
-- [ ] Fighter role: own reach, speed and magic
-- [ ] Amazon role: own reach, speed and magic
-- [ ] Dwarf role: own reach, speed and magic
+- [ ] Fighter role (Mike): own reach, speed and magic
+- [ ] Amazon role (Joe): own reach, speed and magic
+- [ ] Dwarf role (Cretched): own reach, speed and magic
 
 ## Moves
-- [ ] Combo string
-- [ ] Grab and throw
+- [x] Combo string
+- [x] Grab and throw
 - [ ] Dash attack
 - [ ] Jump attack
 - [ ] Dash-jump attack
