@@ -3,17 +3,10 @@
 // original types a note here too (research, modes.md "Between stages"), ours tell our own story.
 // Art draws the map picture to match STOPS (320x224, the canvas); until then a stand-in is drawn in code.
 
-// Stage n's spot on the map: x, y on the 320x224 canvas, kept above the note box (y 174 down).
-// The route runs through them in order.
-export const STOPS = {
-  1: { x: 40, y: 150, label: "Market" },
-  2: { x: 96, y: 136, label: "River" },
-  3: { x: 150, y: 140, label: "Ruins" },
-  4: { x: 196, y: 104, label: "Hills" },
-  5: { x: 236, y: 80, label: "Hot cave" },
-  6: { x: 266, y: 58, label: "Gate" },
-  7: { x: 290, y: 40, label: "Fortress" },
-};
+// Stage n's spot on the map: taken from art's map (game/art/map.js), so the stops sit on its picture.
+// The label is art's place name (empty until the owner picks the place).
+import { STOPS as ART_STOPS } from "../art/map.js";
+export const STOPS = Object.fromEntries(ART_STOPS.map((s) => [s.stage, { x: s.x, y: s.y, label: s.place }]));
 
 // After stage n (the key), on the way to stage n + 1.
 export const NOTES = {

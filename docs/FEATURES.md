@@ -40,8 +40,8 @@ A box is ticked when it's on `main` and tested.
 ## Enemies and stages
 - [x] Enemies with their own patterns
 - [x] Bosses with their own patterns
-- [ ] The stage list, each with our own layout
-- [ ] A map between stages with a short story note (in the original; research 2026-12-04)
+- [ ] The stage list, each with our own layout (stages 1 and 2 of 7 play, 2026-12-04)
+- [x] A map between stages with a short story note (in the original; research 2026-12-04; notes are a draft for the owner)
 - [ ] An ending, and easy mode stopping after stage 5 (in the original)
 
 ## Rules of the run

@@ -3,8 +3,8 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-04: on the page (`game/play.js`): menus -> stage 1 (walk-in, portal, title card, music, art's spell scenes) -> tally -> camp -> morning card -> `nextStage` (false until fight lays out stage 2, so the score screen) . Wired but not reachable yet: stage 7's ending (ui's `drawEnding`, when the last stage is 7 and cleared), easy's stop after stage 5, the overlord's orbs and spell (a storm on the heroes stands in for its scene). 284 tests, 76 screens clean.
-Art's stage 2 background is in (`stage2-*.png`, 2077 px); fight lays out STAGES[2].
+2026-12-04 (second merge): research, fight, art and ui merged. On the page: menus -> stage 1 -> tally -> camp -> morning card -> map -> stage 2 (riverbank, market, ferry landing) -> tally -> camp -> morning -> score screen (no stage 3 yet). The map shows after stages 1-5 when the next stage exists, on art's `map.png`; its stops come from `game/art/map.js` (journey.js reads them). Any button skips the map. The overlord's spell uses art's scene. 290 tests, 80 screens clean.
+Map loose ends: stop 1 sits under the note box; ui draws straight lines over art's dotted route; map notes 2-5 still say ruins, hills, hot cave, fortress, not the owner's ferry, fishing village and funfair.
 Music rule in play.js (stand-in): "boss" when a giant or overlord is on, or the camera is past 85% of the stage.
 
 ## Heroes (owner, 2026-12-02)
@@ -20,10 +20,10 @@ The heroes and the animatronics (ape, rat, chef dog) come through a portal into 
 - Grade names: the six middle ones are stand-ins for the owner.
 
 ## Sessions
-- fight: stage 2 layout on art's background, then the duel.
-- ui: the map screen between stages; duel wiring help.
-- art: the map picture; the overlord's spell scene; stage 3's place with the owner.
-- research: the map screen; stages 2-7 pacing tables.
+- fight: the duel, then stage 3 once art has its background.
+- ui: map fixes (route, stop 1, notes to match the owner's places).
+- art: stage 3 background from the owner's Midjourney pictures; move stop 1 above the note box.
+- research: stage 3 (ferry crossing) and the duel ladder in detail for fight.
 
 ## Spec points
 - The original has no down-stab on fallen enemies; the owner wants one added (2026-12-03).

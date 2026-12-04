@@ -16,7 +16,7 @@ import { drawSpellScene } from "./art/spells.js";
 import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openGameOver, continueQueue } from "./screens/overlays.js";
-import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, endingAt, endingSkip } from "./screens/scenes.js";
+import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, drawMap, endingAt, endingSkip } from "./screens/scenes.js";
 import { nextStage } from "./sim/stage.js";
 import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
@@ -169,6 +169,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   const LAST = Math.max(...Object.keys(STAGES).map(Number));
   const BOSS_MUSIC_AT = 0.85; // of the stage's length: the end fight's music (stand-in rule)
   const campBg = new Image(); campBg.src = "art/stages/camp.png";
+  const mapImg = new Image(); mapImg.src = "art/stages/map.png"; // art's map between stages
   const heroIds = settings.heroes.map((h) => h.id);
   const w = createWorld({
     heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
@@ -181,7 +182,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   const hud = openHud({ settings });
   let raf = 0, last = 0, acc = 0, paused = false, overlay = null, over = false;
-  let titleT = 0, clearT = null, campT = null, endT = null, easyT = null, prevSnap = null, music = null;
+  let titleT = 0, clearT = null, campT = null, endT = null, easyT = null, mapT = null, mapFrom = 1, mapSkip = false, prevSnap = null, music = null;
   const tune = (id) => { if (music !== id) { music = id; playMusic(id); } };
   applyVolumes(cleanOptions({ ...(prefs?.get?.("options") ?? {}), ...settings }));
   const names = settings.heroes.map((h) => heroById(h.id).name);
@@ -205,6 +206,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
 
   function step() {
     const polled = input.poll();
+    if (mapT !== null) { if (polled.some((p) => p.pressed?.start || p.pressed?.attack || p.pressed?.jump)) mapSkip = true; return; } // the map: any button skips
     if (polled.some((p, i) => p.pressed?.start && !continues.seat(i))) return pause();
     continues.step(polled);
     const heroes = heroesOf(w);
@@ -232,8 +234,13 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     if (startCamp(w)) { titleT = null; prevSnap = null; music = null; tune("camp"); return; }
     onward();
   }
-  // On to the next stage; until fight has it, the score screen.
+  // On to the next stage: the map first after stages 1-5 (research), when the next stage is laid out.
   function onward() {
+    if (w.stageId <= 5 && STAGES[w.stageId + 1]) { mapT = 0; mapFrom = w.stageId; mapSkip = false; continues.close(); return; }
+    go();
+  }
+  // Until fight has the next stage, the score screen.
+  function go() {
     if (!nextStage(w)) return gameOver();
     showStage(w.stageId); titleT = 0; prevSnap = null; music = null;
   }
@@ -250,6 +257,11 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   function draw() {
     const cx = Math.round(w.camera?.x ?? 0), top = S.street.top;
     g.fillStyle = "#16130f"; g.fillRect(0, 0, W, H);
+    if (mapT !== null) { // the map covers the screen, drawn on its own
+      const pic = mapImg.complete && mapImg.naturalWidth ? mapImg : null;
+      if ((drawMap(g, w, mapT++, { from: mapFrom, to: mapFrom + 1, picture: pic }) || mapSkip) && !paused) { mapT = null; go(); }
+      return;
+    }
     if (w.camp) drawCamp();
     else {
       let x0 = 0;

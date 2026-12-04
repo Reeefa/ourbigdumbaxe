@@ -2,6 +2,13 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-04: Stage 2 and the map
+Live: not yet
+- Stage 2: fight along the riverbank and through the waterfront market to the ferry landing, where the brute and his knights wait.
+- Between stages, a map shows how far you've come and what's next.
+- Stage backgrounds now blend where their pieces meet.
+- The overlord has a spell of his own: watch out for his prize wheel.
+
 ## 2026-12-04: Magic scenes and music
 Live: not yet
 - Every hero's magic plays its own scene: fire pillars, a fire bird and a falling sun; sparks, lightning and a storm; earthquakes.

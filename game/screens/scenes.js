@@ -393,7 +393,7 @@ export function drawMap(g, w, t, { from = 1, to = from + 1, picture = null } = {
   g.strokeStyle = SHADOW; g.lineWidth = 1; g.stroke();
   // The note, typed into a box along the bottom (wrapped to the canvas).
   g.save(); g.globalAlpha = 0.82; g.fillStyle = SHADOW; g.fillRect(8, H - 50, W() - 16, 42); g.restore();
-  text(g, `Stage ${to}: ${STOPS[to]?.label ?? ""}`, 16, H - 41, { size: 10, colour: GOLD, align: "left" });
+  text(g, `Stage ${to}${STOPS[to]?.label ? ": " + STOPS[to].label : ""}`, 16, H - 41, { size: 10, colour: GOLD, align: "left" });
   let left = at.typed; // wrap the whole note first, so words don't jump lines as they type
   wrap(at.note, 52).forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (part) text(g, part, 16, H - 26 + i * 13, { size: 10, align: "left" }); });
   return at.done;
