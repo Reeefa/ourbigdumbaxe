@@ -68,17 +68,23 @@ export const SCENES = [
   { name: "menu-heroes", about: "hero select, one player", run: menus("heroes") },
   {
     name: "menu-heroes-2p",
-    about: "hero select, two players: player 1 ready on Joe, player 2 on Cretched",
+    about: "hero select, two players: player 1 ready on Joe (taken), player 2 stepped off it to Cretched",
     run: async (page) => {
       await menus("title", `
         document.querySelector('[data-do=play]').click();
         document.querySelector('[data-mode=together]').click();
         document.querySelectorAll('.hero-card')[1].click();
       `)(page);
-      // Player 2 is on the arrow keys: one step right, through the real controls.
-      await page.keyboard.down("ArrowRight"); await sleep(80); await page.keyboard.up("ArrowRight"); await sleep(80);
-      const tags = await page.$$eval(".hero-card", (cards) => cards.map((c) => c.querySelector(".tags").textContent.trim()));
-      if (tags[1] !== "P1 ready" || tags[2] !== "P2") throw new Error(`hero select is off: ${JSON.stringify(tags)}`);
+      const tags = () => page.$$eval(".hero-card", (cards) => cards.map((c) => c.querySelector(".tags").textContent.trim()));
+      const tap = async (key) => { await page.keyboard.down(key); await sleep(80); await page.keyboard.up(key); await sleep(80); };
+      // Player 1 took Joe, so player 2's ring stepped off him onto Cretched.
+      let t = await tags();
+      if (t[1] !== "P1 ready" || t[2] !== "P2") throw new Error(`player 2 didn't step off the taken hero: ${JSON.stringify(t)}`);
+      // Player 2 is on the arrow keys: right twice goes Mike, then Cretched, skipping Joe.
+      await tap("ArrowRight"); t = await tags();
+      if (t[0] !== "P2") throw new Error(`player 2 didn't skip the taken hero: ${JSON.stringify(t)}`);
+      await tap("ArrowRight"); t = await tags();
+      if (t[2] !== "P2") throw new Error(`hero select is off: ${JSON.stringify(t)}`);
     },
   },
   { name: "menu-options", about: "options", run: menus("options") },
