@@ -1,5 +1,5 @@
 # lead: HANDOVER
-Status: Research merged, tuning baseline in; fight, ui, art and research have NEXT lists.
-- main: research's pass merged; game/tuning.js + docs/TUNING.md from numbers.json (rule 1). Tests 14 pass.
-- Layouts, lock positions and boss line-ups are not in tuning.js: our own stages (rule 2).
-- Next for lead: merge as notes arrive; build the shell in app.js once ui's screens and fight's first stage land.
+Status: Merged research, fight, ui and art on main (87 tests, screens clean); waiting on fight's first stage and ui's HUD to wire the game in.
+- FEATURES: combo string, grab and throw ticked; hero names added (Mike, Joe, Cretched).
+- INBOX-PENDING: input.js, screens.mjs, pix.mjs (to pass to Games\_library\INBOX.md).
+- Board copy here had a stuck rebase from an old commit; reset to origin/board, nothing lost.
