@@ -308,9 +308,10 @@ export const SCENES = [
   { name: "end-text", about: "ending: the first text page (canvas)", run: canvasScene(`drawEnding(g, w, 561 + 120);`) },
   { name: "end-party", about: "ending: the town's party (canvas)", run: canvasScene(`const p = endingParts(); let t = 0; for (const [n, l] of p) { if (n === "party") break; t += l; } drawEnding(g, w, t + 200);`) },
   { name: "end-credits", about: "ending: the first credits page (canvas)", run: canvasScene(`const p = endingParts(); let t = 0; for (const [n, l] of p) { if (n === "credits0") break; t += l; } drawEnding(g, w, t + 200);`) },
-  { name: "easy-end", about: "easy's early end after stage 5 (canvas)", run: canvasScene(`drawEasyEnd(g, w, 120);`) },
-  { name: "map-1", about: "map after stage 1: walking to the river, the note typing (canvas)", run: canvasScene(`const pic = new Image(); pic.src = "art/stages/map.png"; await new Promise((r) => { pic.onload = pic.onerror = r; }); drawMap(g, w, 120, { from: 1, to: 2, picture: pic.naturalWidth ? pic : null });`) },
-  { name: "map-5", about: "map after stage 5: at the gate, the note typed (canvas)", run: canvasScene(`const pic = new Image(); pic.src = "art/stages/map.png"; await new Promise((r) => { pic.onload = pic.onerror = r; }); drawMap(g, w, 400, { from: 5, to: 6, picture: pic.naturalWidth ? pic : null });`) },
+  { name: "easy-end", about: "easy's early end after stage 5, the message half typed (canvas)", run: canvasScene(`drawEasyEnd(g, w, 21 + 4 * 45);`) },
+  { name: "map-1", about: "map after stage 1: walking to the market, the note typing (canvas)", run: canvasScene(`const pic = new Image(); pic.src = "art/stages/map.png"; await new Promise((r) => { pic.onload = pic.onerror = r; }); drawMap(g, w, 120, { from: 1, to: 2, picture: pic.naturalWidth ? pic : null });`) },
+  { name: "map-2", about: "map after stage 2: halfway along the ferry leg (canvas)", run: canvasScene(`const pic = new Image(); pic.src = "art/stages/map.png"; await new Promise((r) => { pic.onload = pic.onerror = r; }); drawMap(g, w, 45, { from: 2, to: 3, picture: pic.naturalWidth ? pic : null });`) },
+  { name: "map-5", about: "map after stage 5: at stage 6, the note typed (canvas)", run: canvasScene(`const pic = new Image(); pic.src = "art/stages/map.png"; await new Promise((r) => { pic.onload = pic.onerror = r; }); drawMap(g, w, 400, { from: 5, to: 6, picture: pic.naturalWidth ? pic : null });`) },
   {
     name: "touch",
     about: "the touch buttons over the game, holding right and attack",

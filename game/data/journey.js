@@ -8,11 +8,12 @@
 import { STOPS as ART_STOPS } from "../art/map.js";
 export const STOPS = Object.fromEntries(ART_STOPS.map((s) => [s.stage, { x: s.x, y: s.y, label: s.place }]));
 
-// After stage n (the key), on the way to stage n + 1.
+// After stage n (the key), on the way to stage n + 1. The owner's places so far: 1 the portal town,
+// 2 a riverside market, 3 a fishing village (by ferry), 7 an abandoned funfair; 4-6 not chosen yet.
 export const NOTES = {
-  1: "The robots ran for the river. We follow them at first light.",
-  2: "The ferry is ours. Across the water, their trail leads to the old ruins.",
-  3: "The ruins hid their workshop. Hills block the way on, so we go under them.",
-  4: "Out of the hot cave at last. Their fortress gate is right ahead.",
-  5: "Their boss must be inside. The real fight starts now.",
+  1: "The robots ran for the river. We follow them to the market at first light.",
+  2: "The market is ours again. We take the ferry across to a fishing village.",
+  3: "The village is safe. Their tracks lead on, away from the water.",
+  4: "Closer now. At night we hear a far-off tune, wobbly and out of tune.",
+  5: "Lights ahead: an old funfair, long shut. Their boss is in there.",
 };

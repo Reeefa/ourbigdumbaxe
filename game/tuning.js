@@ -223,10 +223,10 @@ export const tuning = {
       // The ending (research, modes.md "Ending"): burst 180, glow 120, rise 180, hush 60, fades about 21, text 800,
       // epilogue 180 + 60 + 180 + fade + 60 = about 501. Credit pages: research says about 7-10 s each (likely); ours 420.
       ending: { burst: 180, glow: 120, rise: 180, hush: 60, fade: 21, text: 800, party: 501, creditPage: 420 },
-      easyEnd: 360,
-      // The map between stages: a letter every 4 frames, then held 180 (research, modes.md "Between stages");
-      // the wait before typing and the marker's walk are ours.
-      map: { letter: 4, hold: 180, delay: 30, walk: 90 } },
+      easyEnd: { fade: 21, letter: 4, text: 800 }, // research, modes.md "Easy setting"
+      // The map between stages (research, modes.md "Between stages"): typing starts after 10 frames, a letter
+      // every 4, then held 180. The marker's walk is ours (the original has no marker; it pans the map).
+      map: { letter: 4, hold: 180, delay: 10, walk: 90 } },
     // duelIntro and duelResults are the original's (research, modes.md "Duel, in full"); the rest are ours.
   },
   // fight: camp: the rest between stages 1-4, when thieves come for the sacks (research: stages.md "Thieves in full").

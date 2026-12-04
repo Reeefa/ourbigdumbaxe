@@ -51,7 +51,9 @@ export const scoreLines = (heroes, settings = {}) =>
 let open = 0;
 const cover = (on) => { open = Math.max(0, open + (on ? 1 : -1)); document.body.classList.toggle("in-menus", open > 0); };
 
-function panel({ root, cls, html, act, back, input, player = null, keys = true }) {
+// `timeout` (frames): if nobody picks anything by then, it goes back (the duel's results hold 300 frames).
+function panel({ root, cls, html, act, back, input, player = null, keys = true, timeout = 0 }) {
+  let frames = 0;
   const el = document.createElement("div");
   el.className = `menus overlay ${cls}`;
   root.append(el);
@@ -70,9 +72,11 @@ function panel({ root, cls, html, act, back, input, player = null, keys = true }
   const onKey = (e) => { if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); back?.(); } };
   if (keys) addEventListener("keydown", onKey); // not for a continue box: Escape would answer every one
 
-  function step(frames = []) {
+  function step(polled = []) {
     if (closed) return;
-    const mine = player == null ? frames : frames.slice(player, player + 1);
+    if (timeout && ++frames >= timeout) { back?.(); return; }
+    const frames_ = polled;
+    const mine = player == null ? frames_ : frames_.slice(player, player + 1);
     const any = (k) => mine.some((f) => f?.pressed?.[k]);
     const list = stops();
     if (any("up") || any("down")) { focus = wrap(focus, any("up") ? -1 : 1, list.length); highlight(); play("move"); }
@@ -287,6 +291,7 @@ export function openDuelLadder({ root = document.body, input, round = 1, hero, h
 }
 
 // The duel's end. One player: how far they got, and the score with the health bonus. Versus: who won.
+// Like the original, it goes back to the title by itself after 300 frames if nobody picks.
 export function duelResultText({ versus = false, winner = null, round = 1, won = false, bars = 0 } = {}) {
   if (versus) return { top: winner ? `${winner} wins` : "A draw", sub: "" };
   if (won) return { top: "Duel won", sub: `All ${tuning.mode.duelRounds} rounds, ${bars} bar${bars === 1 ? "" : "s"} left` };
@@ -314,7 +319,7 @@ export function openDuelResult({ root = document.body, input, versus = false, he
           <button data-do="done" class="quiet">Back to title</button>
         </div>
       </div>`;
-  const p = panel({ root, cls: "game-over-screen duel-result", html, input, back: () => { p.close(); onDone?.(); }, act(d) {
+  const p = panel({ root, cls: "game-over-screen duel-result", html, input, timeout: tuning.ui.scenes.duelResults, back: () => { p.close(); onDone?.(); }, act(d) {
     p.close();
     if (d.do === "again") onAgain?.(); else onDone?.();
   } });

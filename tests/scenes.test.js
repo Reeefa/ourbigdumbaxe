@@ -154,7 +154,9 @@ test("ending: research's lengths in order, skippable only after the world scene"
   assert.equal(endingSkip(600), t0.start + t0.len);
   assert.equal(endingAt(endingLength()).done, true);
   assert.equal(easyEndText().lines.join(" ").includes("normal or hard"), true);
-  assert.equal(easyEndDone(tuning.ui.scenes.easyEnd), true);
+  const EE = tuning.ui.scenes.easyEnd;
+  assert.equal(easyEndDone(EE.fade * 2 + EE.text - 1), false);
+  assert.equal(easyEndDone(EE.fade * 2 + EE.text), true);
 });
 
 test("stand-in music: every mood's lines are whole bars of real notes", async () => {
@@ -184,7 +186,37 @@ test("map between stages: a letter every 4 frames, held 180, the marker walks fr
   assert.equal(mapAt(M.delay + 4 * note.length, 1).shown, note);
   assert.equal(mapAt(M.delay + 4 * note.length + 179, 1).done, false);
   assert.equal(mapAt(M.delay + 4 * note.length + 180, 1).done, true);
-  assert.deepEqual(mapMarker(1, 2, 0), { x: STOPS[1].x, y: STOPS[1].y });
-  assert.deepEqual(mapMarker(1, 2, 1), { x: STOPS[2].x, y: STOPS[2].y });
+  const at = (m) => ({ x: m.x, y: m.y });
+  assert.deepEqual(at(mapMarker(1, 2, 0)), { x: STOPS[1].x, y: STOPS[1].y });
+  assert.deepEqual(at(mapMarker(1, 2, 1)), { x: STOPS[2].x, y: STOPS[2].y });
   for (const n of Object.values(NOTES)) assert.ok(wrap(n, 52).length <= 2, `"${n}" fits two lines`);
+});
+
+test("easy's end types a letter every 4 frames after the fade, within the 800 frames", async () => {
+  const { easyEndAt, EASY_END } = await import("../game/screens/scenes.js");
+  const E = tuning.ui.scenes.easyEnd;
+  assert.deepEqual([E.fade, E.letter, E.text], [21, 4, 800]);
+  assert.equal(easyEndAt(E.fade).typed, 0);
+  assert.equal(easyEndAt(E.fade + 40).typed, 10);
+  assert.ok(EASY_END.length * E.letter <= E.text, "the message fits in 800 frames");
+  assert.equal(easyEndAt(E.fade + E.text).typed, EASY_END.length);
+});
+
+test("map: the marker follows art's dotted route; notes fit; box never covers the leg's stops", async () => {
+  const { mapMarker, legDots, mapBoxTop, wrap } = await import("../game/screens/scenes.js");
+  const { STOPS, NOTES } = await import("../game/data/journey.js");
+  for (const from of [1, 2, 3, 4, 5]) {
+    const dots = legDots(from);
+    assert.ok(dots.length >= 2);
+    assert.deepEqual([dots[0].x, dots[0].y], [STOPS[from].x, STOPS[from].y]);
+    assert.deepEqual([dots.at(-1).x, dots.at(-1).y], [STOPS[from + 1].x, STOPS[from + 1].y]);
+    const a = mapMarker(from, from + 1, 0), b = mapMarker(from, from + 1, 1);
+    assert.deepEqual([a.x, a.y], [STOPS[from].x, STOPS[from].y]);
+    assert.deepEqual([b.x, b.y], [STOPS[from + 1].x, STOPS[from + 1].y]);
+    const top = mapBoxTop(from, from + 1);
+    for (const s of [STOPS[from], STOPS[from + 1]]) assert.ok(s.y < top - 6 || s.y > top + 48, `stop under the box on leg ${from}`);
+    assert.ok(wrap(NOTES[from], 52).length <= 2);
+  }
+  assert.ok(NOTES[2].includes("ferry") && NOTES[2].includes("fishing village"));
+  assert.ok(NOTES[5].includes("funfair"));
 });
