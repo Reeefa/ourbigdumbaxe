@@ -186,6 +186,8 @@ export const tuning = {
     gradeAt: [1000, 900, 800, 700, 600, 500, 400],
     // Top and bottom names from research; the six between are stand-ins until the owner names them.
     gradeNames: ["SA", "S", "A", "B", "C", "D", "E", "F"],
+    // Canvas moments (game/screens/scenes.js), in frames. Our feel, not the original's numbers.
+    scenes: { goBlink: 16, titleIn: 20, titleHold: 90, titleOut: 30, tallyDelay: 30, tallyFrames: 60, tallyHold: 90 },
   },
   // fight: camp: the rest between stages 1-4, when thieves come for the sacks (research: stages.md "Thieves in full").
   camp: {
