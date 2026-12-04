@@ -42,6 +42,22 @@ const menus = (screen, then = "") => async (page) => {
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
 };
 
+// Shows the HUD (game/screens/hud.js) over a stand-in stage. `setup` runs in the page with
+// createWorld and returns { w, settings, touch }.
+const hud = (setup) => async (page) => {
+  await page.evaluate(async (setup) => {
+    const { createWorld } = await import("./sim/world.js");
+    const { openHud, hudView } = await import("./screens/hud.js");
+    const { w, settings, touch } = new Function("createWorld", setup)(createWorld);
+    const stage = document.createElement("div");
+    stage.style.cssText = "position:fixed;inset:0;z-index:1;background:linear-gradient(#6b8fb0 0 45%,#c9a46a 45% 60%,#8a6a3e 60%)";
+    document.body.append(stage);
+    if (touch) { const { createInput } = await import("./input.js"); createInput({ players: 1 }).showTouch(true); }
+    openHud({ settings }).update(hudView(w, settings));
+  }, setup);
+  await page.waitForSelector(".hud .hud-player");
+};
+
 // Files that may be missing on purpose: the screen draws a stand-in until art's picture is on main.
 const OPTIONAL = [/^\/art\/title\//];
 
@@ -66,6 +82,23 @@ export const SCENES = [
     },
   },
   { name: "menu-options", about: "options", run: menus("options") },
+  {
+    name: "hud-1p",
+    about: "the HUD, one player: Joe with 2 bars and a bit, 3 of 8 pots, choosing level 2, touch buttons on",
+    run: hud(`
+      const w = createWorld({ heroes: [{ role: "amazon" }] });
+      Object.assign(w.actors[0], { pots: 3, magicLevel: 2, score: 128, lives: 3, health: { bars: 2, points: 6, perBar: 16 } });
+      return { w, settings: { mode: "story", players: 1, heroes: [{ id: "joe", role: "amazon" }], bars: 3 }, touch: true };`),
+  },
+  {
+    name: "hud-2p",
+    about: "the HUD, two players: Mike on his last bar, Cretched out of lives",
+    run: hud(`
+      const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }] });
+      Object.assign(w.actors[0], { pots: 5, score: 2040, lives: 1, health: { bars: 1, points: 9, perBar: 16 } });
+      Object.assign(w.actors[1], { pots: 1, score: 870, lives: 0, health: { bars: 0, points: 0, perBar: 16 } });
+      return { w, settings: { mode: "story", players: 2, heroes: [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }], bars: 4 } };`),
+  },
   { name: "title", about: "the first screen", run: async (page) => { await page.waitForSelector("#title:not([hidden])"); } },
   {
     name: "touch",
