@@ -1,5 +1,5 @@
 # art: handover
-Status: NEXT done on branch art (map, overlord spell, stage 3 prompts) plus softer stage joins; waiting for the owner's stage 3 Midjourney pictures.
-- Owner (2026-12-04): stage 3 across the river by ferry; the overlord's place an abandoned funfair. Stages 4-6 places not chosen.
-- Joins: tools/art/blend-joins.py <stage> <n> re-makes game/art/stages/<stage>-n.png from docs/art/requests/cut/; cut new MJ pictures with tools/art/cut-stage.py into docs/art/requests/cut/ first, then blend.
-- Map: tools/art/map.mjs; overlord spell: spells.js "overlord"; stage 3 layouts: tools/art/stage3-layout.py.
+Status: map fix and stage 3 background done on branch art; duel arena prompt sent to the owner (inside the pizza restaurant), waiting for the picture.
+- Stage 3: game/art/stages/stage3-1..3.png (1821 px), from docs/art/requests/cut/ via blend-joins.py.
+- Arena: layout docs/art/requests/axe-arena-layout-blurred.png, prompt in docs/ART.md; cut to game/art/stages/arena.png (320x224) when it comes.
+- Owner (2026-12-04): stage 3 ferry crossing; overlord's place an abandoned funfair; arena inside the pizza restaurant.
