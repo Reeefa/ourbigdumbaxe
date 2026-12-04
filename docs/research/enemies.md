@@ -13,7 +13,7 @@ and the variant decides its health. Names below are working names by size and be
 | 3 | Giant (grabber) | 12 × 48 | 5, 7, 7 | 4 |
 | 4 | Thrower | 10 × 24 | 2, 1, 1 | 1 |
 | 5 | Hulk | 16 × 40 | 7, 8, 10, 10, 10, 10 | 4 |
-| 6 | Small fighter (same body as 4) | 10 × 24 | 2, 1, 1 | 1 |
+| 6 | Thief (same body as 4; see stages.md) | 10 × 24 | 100 (always refilled: cannot be beaten) | 1 |
 | 7 | Knight | 12 × 28 | 2, 3, 5 | 2 |
 | 8 | Overlord (final boss kind) | 18 × 48 | 16, 16, 16 | 16 |
 
@@ -30,14 +30,13 @@ and the variant decides its health. Names below are working names by size and be
 | Giant | stomp 8 (around itself, 24); big swing 8 (80 px, very tall box); **grab** 8 (44 px) | all |
 | Thrower | low swipe 2 (48 px); a thrown weapon (separate actor `20`) | swipe |
 | Hulk | huge swing 8 (**96 px**, tall); swing 8 (58 px) | all |
-| Small fighter | low swipe 2 (48 px) | yes |
+| Thief (kind 6) | low swipe 2 (48 px), not used: thieves never attack | yes |
 | Knight | low swing 4 (52); long swing 2 (64); low hit 2 (36); low hit 4 (24); diving hit **12** (28); hit 4 (40) | most |
 | Overlord | sweep 8 (**106 px**, very tall); magic (both heroes 8) | yes |
 
 ## How they move and pick attacks (confirmed, `0050DE–0056AA`, line-up `006190`)
 - Walking, spacing, lining up, who attacks and backing off: see "Movement rules in full" below (2026-12-03; replaces the rough numbers that were here).
-- **Soldiers, small fighter (kinds 0, 1, 6)**: lined up and close → melee; lined up but farther → **dash attack**:
-  rush at **5 px/frame** past the hero to a point 88 px beyond, then turn.
+- **Soldiers (kinds 0, 1)**: lined up and close → melee; lined up but farther → **charge** (see "Soldiers' charge, corrected").
 - **Tall soldier (2)**: attacks inside 56 px; picks the second swing inside 58 px when two heroes are near.
 - **Giant (3)**: attacks inside 72 px; inside 34 px and the hero is not riding → **grab** and throw.
 - **Thrower (4)**: lined up and 80–159 px away → **throws** its weapon; 44–53 px → swing; under 44 → other melee;
@@ -76,7 +75,7 @@ gap is from near up to this. "Far" = lined up and this far or more for 12 frames
 | Soldier B | 36 | 56 | 160 | 4, 4, 5, 5, 7, 7 |
 | Tall soldier (variants 0–2 in use) | 36 | 56 | 160, 100, 140 | 4, 5, 7 |
 | Giant | 50 | 70 | 140, 140, 140 | 6, 7, 8 |
-| Thrower, small fighter, knight | 36 | 56 | 120 | 6 |
+| Thrower, thief, knight | 36 | 56 | 120 | 6 |
 | Hulk | 70 | 120 | 160 | 8 (9 near the screen edge) |
 | Overlord | 50 | 140 | 300 | 8 (9 near the screen edge) |
 | Any enemy riding a beast | 48 | 80 | 115 | 8 |
@@ -86,7 +85,7 @@ Each kind's own attack choice then uses its ranges in "How they move and pick at
 ### Walking speeds per kind and variant (table `07EED0`, px/frame sideways, depth)
 | Kind | By variant 0, 1, 2, 3, 4, 5 |
 | --- | --- |
-| Soldiers A and B, small fighter | 0.5/0.375, then 0.6875/0.4375 ×3, 0.8125/0.5625, 0.6875/0.4375 |
+| Soldiers A and B, thief | 0.5/0.375, then 0.6875/0.4375 ×3, 0.8125/0.5625, 0.6875/0.4375 |
 | Tall soldier, giant | 0.5/0.375, 0.8125/0.5625, 0.6875/0.4375 |
 | Thrower | 0.8125/0.5625, 0.5/0.375, 0.6875/0.4375 |
 | Hulk | 0.5/0.375, 0.6875/0.4375, 0.6875/0.4375, 0.5/0.375, 0.6875/0.4375, 0.5/0.375 |
@@ -153,7 +152,7 @@ soldiers float 8 px clear of the ground.
 | Soldier B | [0, 32, 10, 24] | swings [30, 44, 24, 28] and [30, 44, 24, 24], 2, 1; close hit [16, 16, 16, 16], 4, 4 |
 | Tall soldier | [0, 32, 10, 28] (12 wide while attacking) | swings [32, 40, 28, 24] and [32, 32, 28, 8], 2, 1; low hit [24, 28, 16, 12], 4, 4; back hit [−32, 24, 20, 20], 8, 4 |
 | Giant | [0, 48, 12, 48] | stomp [0, 48, 24, 40], 8, 4; big swing [40, 60, 40, 60], 8, 4; grab [24, 24, 20, 20], 8, 5 |
-| Thrower, small fighter | [0, 24, 10, 24] | swipe [28, 28, 20, 4], 2, 4 (low, knocks down) |
+| Thrower, thief | [0, 24, 10, 24] | swipe [28, 28, 20, 4], 2, 4 (low, knocks down) |
 | Hulk | [0, 40, 16, 40] | long swing [40, 64, 56, 64], 8, 4; swing [28, 60, 30, 44], 8, 4 |
 | Knight | [0, 28, 12, 28] (idle pose [0, 24, 12, 24]) | [28, −4, 24, 16], 4, 1; [40, 0, 24, 16], 2, 1; [20, 32, 16, 10], 2, 4; [16, 12, 8, 24], 4, 4; dive [12, 12, 16, 14], 12, 4; [20, 20, 20, 24], 4, 4 |
 | Overlord | [0, 48, 18, 48] | sweep [40, 68, 66, 68], 8, 4 |
@@ -194,6 +193,38 @@ Shared by every kind:
 - Flinch when hit: **15 frames** (3 poses × 5). Knocked down: lies 60 frames, then a crouch pose 20 frames (see Getting hit; the 250 in the script is only a hold time).
 - Kind 6 has a single idle script, 100 bars, and is never placed in any stage: an unused placeholder.
 - The Overlord (kind 8) does not use this table (one idle script); its moves run from its own code (`bosses.md`).
+
+## Hits per colour variant (confirmed 2026-12-03, scripts `07EE64`; [start frame, frames, power, type])
+Frames from the start of the move. Type 1 light, 4 knockdown, 5 grab. Variants in the kind's order.
+
+| Kind, move (anim) | Variant 0 | Variant 1 | Variant 2 | Variant 3 | Variant 4 | Variant 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Soldier A, double swing (5) | 85: 38+8, 62+8 | 85: 38+8, 62+8 | 46: 21+4, 33+4 | 65: 30+6, 48+6 | 46: 21+4, 33+4 | 85: 38+8, 62+8 |
+| Soldier B, double swing (5) | 69: 22+8, 46+8 | 69: 22+8, 46+8 | 38: 13+4, 25+4 | 54: 18+6, 36+6 | 38: 13+4, 25+4 | 54: 18+6, 36+6 |
+| Tall soldier, double swing (5) | 61: 21+5, 44+5 | 46: 14+3, 32+3 | 46: 14+3, 32+3 | | | |
+| Tall soldier, back hit (15) | 34: 12+6 | 27: 10+5 | 22: 8+4 | | | |
+| Tall soldier, two back hits (16) | 52: 12+6, 30+6 | 42: 10+5, 25+5 | 34: 8+4, 20+4 | | | |
+| Giant, big swing (5) | 28: 13+5 | 20: 9+3 | 28: 13+5 | | | |
+| Giant, grab (16) | 70: 0+24 | 70: 0+24 | 70: 0+24 | | | |
+| Thrower, double swipe (5) | 67: 19+6, 49+6 | 85: 23+8, 62+8 | 85: 23+8, 62+8 | | | |
+| Thrower, throw (15) | 120: 108+12 | 102: 92+10 | 78: 70+8 | | | |
+| Thrower, quick swipe (16) | 32: 22+10 | 40: 28+12 | 40: 28+12 | | | |
+| Hulk, long swing (5) | 34: 19+5 | 34: 19+5 | 34: 19+5 | 23: 13+3 | 23: 13+3 | 23: 13+3 |
+| Hulk, close swing (15) | 34: 16+6 | 34: 16+6 | 34: 16+6 | 26: 12+4 | 26: 12+4 | 26: 12+4 |
+| Knight, double cut (5) | 50: 9+7, 26+7 | 43: 8+5, 23+5 | 34: 7+3, 19+3 | | | |
+| Knight, low thrust (15) | 26: 7+12 | 26: 7+12 | 26: 7+12 | | | |
+| Knight, low thrust (16) | 26: 7+12 | 19: 5+9 | 14: 3+8 | | | |
+| Knight, triple cut (17) | 56: 8+5, 23+5, 41+5 | 46: 6+4, 18+4, 33+4 | 37: 5+3, 15+3, 27+3 | | | |
+(First number = total frames.) Power and type per hit: numbers.json `enemy.hitsByVariant`.
+- The thrower's throw really ends with a swipe: its last pose is the same hitting pose as the quick swipe. The
+  weapon (actor `20`) is made when the move starts and flies on its own (`005402`); the swipe is extra.
+
+## Soldiers' charge, corrected (confirmed 2026-12-03, `005592–00566C`)
+Lined up and "far" for 12 frames: runs at **5 px/frame** toward the hero (run poses, **no hit box**). At **88 px short
+of the hero** it leaps (up 3.75 px/frame, keeps 5 px/frame forward, gravity 0.25: about 30 frames, 150 px) in its
+close-hit pose: soldiers A/B [0, 24, 16, 20] / [16, 16, 16, 16], power 4, knockdown, out until it lands (giant: stomp
+pose; knight: its 4-power low hit). The close-hit pose is used only here. (Earlier note "rushes past to 88 px
+beyond" was wrong.)
 
 ## Open
 - The thrower's weapon (actor `20`), the Overlord's orb (actor `21`), actor `75`: see `bosses.md`.

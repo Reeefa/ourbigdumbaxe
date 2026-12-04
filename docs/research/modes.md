@@ -21,6 +21,61 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 - One player: the pick goes in both slots (`00D352`); only player 1 plays.
 - The game starts when both picks are in (`00C554`).
 
+## Two players together, in full (confirmed 2026-12-03 unless marked; written to extend to three)
+### Enemies between heroes (planner `0092C0`, see `enemies.md` "Who attacks")
+- Every frame each hero gets up to **two attackers**, one each side, taken nearest-first from one shared list
+  (sideways gap + depth gap); an enemy is listed for one hero only. Everyone else waits near "its" hero.
+- A hero who is down with respawn invincibility gets none; its attackers stand still or move to the other hero.
+- An enemy that keeps switching targets (3 switches in about 30 frames) sticks to one for 60 frames (likely).
+- **Three players:** the same rule extends as it is written: walk the nearest-first list, give each hero up to two
+  (one per side), skip heroes with invincibility, everyone else waits. (Our extension; the original has two.)
+
+### Screen locks and the camera (camera `00D6A6–00D942`, locks `00AD12`)
+- **One shared screen.** Locks are shared: a lock engages when the camera reaches its spot, its waves come, and the
+  screen unlocks when they are beaten; the stage's end waits until no player is mid-death or continuing (`00AE2E`).
+- Heroes can't leave the screen: their x is held between the camera's left edge and left edge + 320 (`004BE0–004C46`;
+  a ridden beast between 48 and 272).
+- **Scrolling** goes forward only, at **1 px/frame**, and only when not locked:
+  one player: while the hero is right of the screen's middle (160 px);
+  two players: while the **midpoint** of the two is right of the middle **and** they are under **224 px** apart
+  sideways. (Odd detail: 0.75 px/frame when player 1 walks and player 2 stands; likely a quirk, not worth copying.)
+  So the trailing player holds the camera back, and the leader is stopped by the screen's right edge.
+- In stretches with up and down scrolling (table `07528E`), the screen also follows in height at 1 px/frame
+  between that stretch's limits; with two players it follows their midpoint and stops when they are 160 px or more
+  apart (likely: read once, not run).
+- **Three players:** use the midpoint of the leftmost and rightmost hero, and the spread between those two.
+- The duel arena never scrolls.
+
+### Pickups, food, spells, lives
+- Pickups go to whichever hero touches one first (both are tested each frame; riders too). Pots and food are not
+  shared or split. Food: +1 bar and the current bar refilled, for the hero who touched it.
+- Each player has own lives, health, pots, points, continues; no friendly fire.
+- A spell freezes everyone, including the other player(s), and hits only enemies.
+- Camp thieves run first to the sleeping hero on the left if that player holds pots, then to the one on the right
+  (`006F42–006F84`); see `stages.md`.
+
+### Test cases (two players)
+5. Heroes at screen x 100 and 250: midpoint 175, gap 150: the screen scrolls 1 px/frame.
+6. Heroes at screen x 20 and 260: gap 240: no scrolling; the right hero stops at the edge.
+7. Six soldiers, two heroes: two attack each hero, two wait.
+8. Player 2 picks up the meat first: only player 2 gains the bar.
+
+## Duel, in full (confirmed 2026-12-03, `00A0A2–00A3F8`, `0097B4`)
+- Arena: stage 8, one fixed screen (camera at 704, 480); start spots from table `07529C`.
+- **One player**: 15 rounds (line-ups above). Each round: the hero is reset (`00A0A2`): it keeps only its health,
+  hero and player; **lives 1, pots 0, no continues**. A **180-frame** intro before the fight (start skips it).
+  Round won when every enemy is beaten; health carries to the next round. Losing the life ends the duel (results
+  screen, 300 frames). After round 15 the hero's remaining bars are added to the duel score (`00A3E2`), then results.
+- **Two players**: one fight, both heroes 10 bars, 1 life, 0 pots, no enemies; the first hero to lose the life loses;
+  the other is shown as the winner (`00A2B6–00A39A`), results 300 frames. No rounds.
+- Duel fighters have **no pots**, so no magic (answers the open question).
+- Enemies in the duel use their normal patterns (the round's colour variant sets their speed and ranges, `enemies.md`).
+
+### Test cases (duel)
+9. One player, round 3 won with 6 bars left: round 4 starts with 6 bars, 1 life, 0 pots.
+10. Round 15 won with 4 bars: 4 is added to the duel score.
+11. Two-player duel: player 2's hero loses its life: player 1 wins; no second round.
+
 ## Duel (confirmed, `00A114–00A3F8`)
 - Flag `FF07CA` bit 1; the fight takes place in the arena (stage 8).
 - **One player**: a ladder of **15 rounds** against the computer. Enemies in round n get this many bars (8 points each):
@@ -49,7 +104,7 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 | 14 | 3 knights | 5 |
 | 15 | 2 hulks | 8 |
 - Each round also loads a colour variant, which sets the enemies' attack speed (`enemies.md`).
-- Whether duel fighters get pots: **to confirm**.
+- Duel fighters get **no pots** (confirmed 2026-12-03, see "Duel, in full").
 
 ## Test cases
 1. Two players: player 1's slash overlaps player 2: no damage.

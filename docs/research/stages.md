@@ -84,3 +84,39 @@ After stages 1–4 the heroes rest at a camp and thieves come for their sacks. E
 6. Easy difficulty: records marked "normal-and-hard" never spawn.
 7. A kind-4 enemy is knocked down twice: two pots drop; a third knockdown drops nothing.
 8. Camp after stage 2: three thieves carrying 1 pot, 2 pots and 1 meat.
+
+## Thieves in full (confirmed 2026-12-03 unless marked; thief actor `0C` = enemy kind 6, code `006EB2–0071B4`)
+Correction: kind 6 ("small fighter" in `enemies.md`) is the **thief**. It is never placed directly: camp thieves
+(actor `22`) hop in and turn into it. It has 100 bars and 1 point, refilled after every hit, so it can't be beaten.
+
+### Camp thieves (after stages 1–4)
+1. **Hop in** from the left of the screen: hops at a random 1.25, 1.5, 1.75 or 2 px/frame (2 for the first one),
+   up 3 px/frame, resting a random 14, 20, 26 or 30 frames between hops (10 for the first one) (`007196–00722C`).
+2. Once the camp's fight starts or it is past the middle, it waits 20 frames and becomes a thief.
+3. **Goes for pots**: if player 1 (sleeping on the left) holds pots, it runs left at **2.5 px/frame** to there;
+   then if player 2 (on the right) holds pots, runs right to there (`006F42–006F9A`). No pots held: skips this.
+   (It only runs past; no pots are taken from the heroes: no code found that takes them.)
+4. **Mills about**: picks a random direction (sideways 1.25–1.5, depth 0.75–1 px/frame, chosen to steer it back
+   toward the middle of the screen) for a random 30–80 frames, bounces off the screen and the ground's edges, then
+   stands for a random 30–80 frames, and again (`006FA6–00717E`).
+5. **Hit**: each knockdown drops **one** item of its kind (`005FF4`); with items left it gets up and mills about again.
+   With none left it runs off to the left at **2.5 px/frame** and can't be hit any more (`006F08–006F30`).
+- Camp items per thief: table above. The camp ends when all thieves are gone or after 1500 frames.
+
+### Item carriers during stages
+- Kind 4 (actor `0A`) carries 2 pots; each knockdown drops one (see above). It fights like a normal enemy.
+- Thieves in stage locks (stages 5 and 6, "thief drops"): spawned by the lock's list as kind 4 carriers (likely).
+- Actors `52–58` (runners, 1.25–1.5 px/frame, two asleep for 600 frames first) can't be hit: scenery only.
+
+### What each drop gives (pickup actor `28`, `001964`)
+| Item (id) | Gives |
+| --- | --- |
+| Pot (0) | +1 pot, up to the hero's cap (8 / 5 / 4) |
+| Meat (1) | +1 health bar up to the cap (Life option + 3), current bar refilled to 16 points |
+| Bread (2) | same as meat |
+A dropped item pops up 7 px/frame, drifts 0.5 px/frame until it lands, and stays until someone touches it.
+
+### Test cases (thieves)
+9. Camp after stage 1, player 1 holds 2 pots: the first thief hops in, runs left to player 1, then mills about.
+10. A camp thief with 1 pot is knocked down: a pot drops; on the next knockdown nothing drops and it runs off left.
+11. A thief takes 50 slashes: it never dies.
