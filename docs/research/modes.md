@@ -61,7 +61,13 @@ From the original's ROM, with the public guide for menu wording. Research notes 
 8. Player 2 picks up the meat first: only player 2 gains the bar.
 
 ## Duel, in full (confirmed 2026-12-03, `00A0A2–00A3F8`, `0097B4`)
-- Arena: stage 8, one fixed screen (camera at 704, 480); start spots from table `07529C`.
+- Arena: stage 8, **one fixed screen** (camera left edge at x 704, top at 480; screen covers x 704–1024). The camera
+  never moves in the duel (`00D6A6`).
+- **Floor**: a flat floor at height 163; heroes start at depth 547: one player at x 800, player 2 at x 944
+  (table `07529C`, `00A424`). Depth limits come from the arena's floor map (not decoded; likely a flat band like the
+  stages). A second set (x 688 and 1040, likely the two-player duel walking in from the sides) is unconfirmed.
+- Enemies of a round come in as the round's wave group (`0x15 + round`), from the screen sides.
+- **A round is won when every enemy of the round is beaten** (no enemy actors left, `00B2C8`); there is no timer.
 - **One player**: 15 rounds (line-ups above). Each round: the hero is reset (`00A0A2`): it keeps only its health,
   hero and player; **lives 1, pots 0, no continues**. A **180-frame** intro before the fight (start skips it).
   Round won when every enemy is beaten; health carries to the next round. Losing the life ends the duel (results
