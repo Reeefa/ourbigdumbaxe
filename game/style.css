@@ -138,3 +138,30 @@ button:hover { border-color: var(--accent); }
   .hud-health .bar { width: 22px; height: 11px; }
   .in-hud .touch-start { top: auto; bottom: 176px; }
 }
+
+/* Pause, continue and game over (game/screens/overlays.js). They borrow the menus' look. */
+.menus.overlay { z-index: 15; background: rgb(22 19 15 / .82); backdrop-filter: blur(2px); }
+.menus.overlay .menu-screen { justify-content: center; }
+.menus.continue { background: none; backdrop-filter: none; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.menus.continue.p1 { right: 50%; } .menus.continue.p2 { left: 50%; }
+.menus.continue.solo { inset: 0; }
+.continue-box { pointer-events: auto; display: grid; justify-items: center; gap: 8px; min-width: min(280px, 90vw); padding: 20px 24px; background: rgb(34 29 24 / .94); border: 2px solid var(--line); border-radius: 12px; }
+.continue.p1 .continue-box { border-color: var(--kit-p0); } .continue.p2 .continue-box { border-color: var(--kit-p1); }
+.continue-box h2 { margin: 0; font-size: 1.5rem; }
+.continue-box .count { font-size: 4rem; line-height: 1; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 #000; }
+.continue-box .menu-list { width: 100%; }
+.continue.p2 .hud-tag { background: var(--kit-p1); }
+.game-over { font-size: clamp(2.2rem, 8vw, 3.6rem); margin: 0; letter-spacing: .02em; text-shadow: 0 3px 0 #000; }
+.scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; }
+.score-card { display: grid; justify-items: center; gap: 6px; min-width: 160px; padding: 16px 20px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; }
+.score-card.p1 { border-color: var(--kit-p0); } .score-card.p2 { border-color: var(--kit-p1); }
+.score-card.p2 .hud-tag { background: var(--kit-p1); }
+.score-card .hud-who { grid-area: auto; }
+.score-card .grade { font-size: 3.2rem; line-height: 1; font-weight: 800; color: var(--accent); text-shadow: 0 3px 0 #000; }
+.score-card dl { display: grid; grid-template-columns: auto auto; gap: 2px 16px; margin: 0; font-variant-numeric: tabular-nums; }
+.score-card dt { color: var(--muted); text-align: left; } .score-card dd { margin: 0; text-align: right; font-weight: 700; }
+@media (max-width: 560px) {
+  .menus.continue.p1, .menus.continue.p2 { left: 0; right: 0; }
+  .menus.continue.p1:not(.solo) { bottom: 50%; } .menus.continue.p2:not(.solo) { top: 50%; }
+  .continue-box .count { font-size: 3rem; }
+}

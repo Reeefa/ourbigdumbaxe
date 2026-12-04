@@ -147,6 +147,12 @@ export const tuning = {
   // ui: Owned by ui.
   ui: {
     stickDeadZone: 0.5,
+    // Continue countdown in seconds (guess: research found the counter, not its start).
+    continueSeconds: 10,
+    // Grades from the top: strength (×10) at least this much (research, rules.md). Below the last: the last name.
+    gradeAt: [1000, 900, 800, 700, 600, 500, 400],
+    // Top and bottom names from research; the six between are stand-ins until the owner names them.
+    gradeNames: ["SA", "S", "A", "B", "C", "D", "E", "F"],
   },
 };
 

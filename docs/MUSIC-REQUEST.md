@@ -4,6 +4,7 @@ What the game needs, by mood, for whoever makes the music. The library (`_audio-
 2026-12-04) has no music of its own, only a few short stings, so every track here is new and ours.
 
 ## The sound of the game
+The owner likes this fusion (2026-12-03). Music is made on the PC with local generation.
 - A 16-bit arcade brawler's drive: punchy drums, a bass that pushes, a lead you can hum.
 - Set in Africa (the owner's story): hand drums (djembe, talking drum, shakers), kalimba, call-and-response
   lines, guitar in a highlife or soukous style where it fits.
