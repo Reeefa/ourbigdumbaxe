@@ -1397,7 +1397,7 @@
   },
   "walk": {
    "value": 0.5,
-   "unit": "px/frame",
+   "unit": "px/frame (variant 0 only; see walkSpeeds)",
    "source": "ROM 00517C",
    "confidence": "confirmed"
   },
@@ -1999,6 +1999,329 @@
    "unit": "[centre in front (negative = behind), centre up, half width, half height]; type 1 light, 4 knockdown, 5 grab",
    "source": "ROM enemy frame tables (as bodyBox), every pose with an attack type; which move uses which pose: enemies.md attack scripts",
    "confidence": "confirmed"
+  },
+  "attackersPerHero": {
+   "value": 2,
+   "unit": "enemies (nearest two, one each side); the rest wait",
+   "source": "ROM planner 0092C0-009680",
+   "confidence": "confirmed"
+  },
+  "spacing": {
+   "value": {
+    "soldierA": {
+     "near": 36,
+     "attackUnder": 56,
+     "far": [
+      140,
+      130,
+      80,
+      130,
+      100,
+      140
+     ],
+     "lineUp": [
+      4,
+      4,
+      5,
+      5,
+      7,
+      7
+     ]
+    },
+    "soldierB": {
+     "near": 36,
+     "attackUnder": 56,
+     "far": [
+      160,
+      160,
+      160,
+      160,
+      160,
+      160
+     ],
+     "lineUp": [
+      4,
+      4,
+      5,
+      5,
+      7,
+      7
+     ]
+    },
+    "tallSoldier": {
+     "near": 36,
+     "attackUnder": 56,
+     "far": [
+      160,
+      100,
+      140
+     ],
+     "lineUp": [
+      4,
+      5,
+      7
+     ]
+    },
+    "giant": {
+     "near": 50,
+     "attackUnder": 70,
+     "far": [
+      140,
+      140,
+      140
+     ],
+     "lineUp": [
+      6,
+      7,
+      8
+     ]
+    },
+    "thrower": {
+     "near": 36,
+     "attackUnder": 56,
+     "far": 120,
+     "lineUp": 6
+    },
+    "smallFighter": {
+     "near": 36,
+     "attackUnder": 56,
+     "far": 120,
+     "lineUp": 6
+    },
+    "knight": {
+     "near": 36,
+     "attackUnder": 56,
+     "far": 120,
+     "lineUp": 6
+    },
+    "hulk": {
+     "near": 70,
+     "attackUnder": 120,
+     "far": 160,
+     "lineUp": 8,
+     "lineUpAtEdge": 9
+    },
+    "overlord": {
+     "near": 50,
+     "attackUnder": 140,
+     "far": 300,
+     "lineUp": 8,
+     "lineUpAtEdge": 9
+    },
+    "riding": {
+     "near": 48,
+     "attackUnder": 80,
+     "far": 115,
+     "lineUp": 8
+    }
+   },
+   "unit": "px sideways (near, attackUnder, far) and px depth (lineUp, strictly less than); arrays by colour variant; far = dash after 12 frames lined up",
+   "source": "ROM 07EFA8, 0063A6-00648C, 006316-00636C",
+   "confidence": "confirmed"
+  },
+  "walkSpeeds": {
+   "value": {
+    "soldierA": [
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.8125,
+      0.5625
+     ],
+     [
+      0.6875,
+      0.4375
+     ]
+    ],
+    "soldierB": [
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.8125,
+      0.5625
+     ],
+     [
+      0.6875,
+      0.4375
+     ]
+    ],
+    "tallSoldier": [
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.8125,
+      0.5625
+     ],
+     [
+      0.6875,
+      0.4375
+     ]
+    ],
+    "giant": [
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.8125,
+      0.5625
+     ],
+     [
+      0.6875,
+      0.4375
+     ]
+    ],
+    "thrower": [
+     [
+      0.8125,
+      0.5625
+     ],
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.6875,
+      0.4375
+     ]
+    ],
+    "smallFighter": [
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.6875,
+      0.4375
+     ]
+    ],
+    "hulk": [
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.5,
+      0.375
+     ],
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.5,
+      0.375
+     ]
+    ],
+    "knight": [
+     [
+      0.6875,
+      0.4375
+     ],
+     [
+      0.8125,
+      0.5625
+     ],
+     [
+      0.9375,
+      0.6875
+     ]
+    ],
+    "overlord": [
+     [
+      0.625,
+      0.8125
+     ]
+    ],
+    "riding": [
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "unit": "px/frame [sideways, depth] by colour variant",
+   "source": "ROM 07EED0, 00637C",
+   "confidence": "confirmed"
+  },
+  "movement": {
+   "value": {
+    "stopDepthUnder": 4,
+    "backOffDepthSpeed": 0.5,
+    "wrongSide": {
+     "stepOutToDepth": 26,
+     "rushIfDepthAtLeast": 10,
+     "rushIfSidewaysAtLeast": 88,
+     "rushSpeed": 2,
+     "rushPast": 30
+    },
+    "waiting": {
+     "repickEvery": 60,
+     "speed": 1,
+     "keepOut": 140
+    },
+    "backAway": {
+     "fromThrustWithinDepth": 12,
+     "speedFactor": 1.25
+    },
+    "keepSidesIfDistanceGapUnder": 48,
+    "targetLockAfterSwitches": {
+     "switches": 3,
+     "lockFrames": 60
+    },
+    "difficultyChangesMovement": false,
+    "spawnFlag": {
+     "0": "always",
+     "1": "easy only",
+     "2": "normal and hard",
+     "3": "hard only"
+    }
+   },
+   "unit": "px, px/frame, frames",
+   "source": "ROM 006132-006246, 0057FE, 00605E, 00AF8A",
+   "confidence": "confirmed (target lock likely)"
   }
  },
  "stage": {

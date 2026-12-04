@@ -35,8 +35,7 @@ and the variant decides its health. Names below are working names by size and be
 | Overlord | sweep 8 (**106 px**, very tall); magic (both heroes 8) | yes |
 
 ## How they move and pick attacks (confirmed, `0050DE–0056AA`, line-up `006190`)
-- Walk speed 0.5 px/frame toward the hero (sideways and depth separately). They line up first: depth within 4 px
-  counts as lined up; they close depth when more than 10 px off and stop drifting inside 26 px.
+- Walking, spacing, lining up, who attacks and backing off: see "Movement rules in full" below (2026-12-03; replaces the rough numbers that were here).
 - **Soldiers, small fighter (kinds 0, 1, 6)**: lined up and close → melee; lined up but farther → **dash attack**:
   rush at **5 px/frame** past the hero to a point 88 px beyond, then turn.
 - **Tall soldier (2)**: attacks inside 56 px; picks the second swing inside 58 px when two heroes are near.
@@ -50,6 +49,88 @@ and the variant decides its health. Names below are working names by size and be
   **magic that hits both heroes for 8** (see `magic.md`), more often when it is near the screen centre.
 - Enemies can mount free beasts by walking to them (see `mounts.md`).
 - Randomness comes from one shared random routine (`00E3C2`); it is switched off when flag `FF077C` is set (likely the attract demo, which also forces normal difficulty).
+
+## Movement rules in full (confirmed 2026-12-03 unless marked; planner `0092C0–009680`, steering `0060F0–006496`, decide `0050F4–0055DC`)
+
+### Who attacks: two per hero (planner, every frame, `0092C0`)
+- Every frame the game lists the enemies (slots 2–6, not beasts/thieves, not busy being hit or thrown) with their
+  distance to each hero (sideways gap + depth gap), nearest first (`0095CC`, `009576`).
+- **One hero**: the nearest enemy and the second nearest are the **attackers**, one on each side of the hero
+  (mode 1 = attacks from the right, mode 2 = from the left). They keep their sides while both have one and their
+  distances differ by under 48 px; otherwise sides are handed out again by where they stand now (`009378–0093CC`).
+  A lone enemy attacks from whichever side it is on (mode 3). **Everyone else waits** (mode 4).
+- **Two heroes**: each hero gets up to two attackers from the nearest-first list (an enemy goes to one hero only);
+  the rest wait, each near the hero it was listed with (`00940E–009528`).
+- A hero who is getting up with invincibility (`+94` > 0, 180 frames after some knockdowns, `0011E4`) is left out:
+  enemies on that hero stop and stand (`0050FA`, `0056B4`) or turn to the other hero.
+- The planner does not run while a spell plays.
+
+### Spacing numbers per kind and colour variant (tables `07EFA8`, kinds 0–3; code for the rest, `0063A6–00648C`)
+"Near" = closest sideways gap it accepts (closer, it backs off). "Attack" = attacks when lined up and the sideways
+gap is from near up to this. "Far" = lined up and this far or more for 12 frames: soldiers dash (see above).
+"Line-up" = depth gap that counts as lined up (strictly less than).
+
+| Kind | Near | Attack under | Far | Line-up |
+| --- | --- | --- | --- | --- |
+| Soldier A (variants 0–5) | 36 | 56 | 140, 130, 80, 130, 100, 140 | 4, 4, 5, 5, 7, 7 |
+| Soldier B | 36 | 56 | 160 | 4, 4, 5, 5, 7, 7 |
+| Tall soldier (variants 0–2 in use) | 36 | 56 | 160, 100, 140 | 4, 5, 7 |
+| Giant | 50 | 70 | 140, 140, 140 | 6, 7, 8 |
+| Thrower, small fighter, knight | 36 | 56 | 120 | 6 |
+| Hulk | 70 | 120 | 160 | 8 (9 near the screen edge) |
+| Overlord | 50 | 140 | 300 | 8 (9 near the screen edge) |
+| Any enemy riding a beast | 48 | 80 | 115 | 8 |
+
+Each kind's own attack choice then uses its ranges in "How they move and pick attacks" above.
+
+### Walking speeds per kind and variant (table `07EED0`, px/frame sideways, depth)
+| Kind | By variant 0, 1, 2, 3, 4, 5 |
+| --- | --- |
+| Soldiers A and B, small fighter | 0.5/0.375, then 0.6875/0.4375 ×3, 0.8125/0.5625, 0.6875/0.4375 |
+| Tall soldier, giant | 0.5/0.375, 0.8125/0.5625, 0.6875/0.4375 |
+| Thrower | 0.8125/0.5625, 0.5/0.375, 0.6875/0.4375 |
+| Hulk | 0.5/0.375, 0.6875/0.4375, 0.6875/0.4375, 0.5/0.375, 0.6875/0.4375, 0.5/0.375 |
+| Knight | 0.6875/0.4375, 0.8125/0.5625, 0.9375/0.6875 |
+| Overlord | 0.625/0.8125 |
+| Riding a beast | 1.0/1.0 |
+(Correction: "walk 0.5" in the kinds section is only variant 0.)
+
+### How an attacker moves (modes 1 and 2, `006132–0061C6`)
+- **On its side of the hero**: walks toward the hero in both directions at its speeds; stops moving in depth once
+  under 4 px off. If closer than "near" sideways, it **backs off** sideways at its speed (depth at half speed).
+- **On the wrong side**: steps out of the hero's lane (depth away from the hero, at its depth speed) until 26 px off
+  in depth, while still walking sideways past the hero. If it is at least 10 px off in depth and 88 px or more away,
+  it instead **rushes**: runs sideways at **2 px/frame** (no depth) until 30 px past the hero, then decides again
+  (state `10`, `00522A`, `0057FE`).
+- It attacks only when lined up and in its attack band, the hero is not being held, has no invincibility, and the
+  enemy is not backing off (`0051F6–005226`).
+- After an attack it decides again at once; there is no extra rest (only the 20-frame pause after being hit).
+
+### Waiting enemies (mode 4, `0061FA–006246`)
+Every **60 frames** a waiting enemy picks a direction straight toward its hero (sideways + depth adding up to
+**1 px/frame**); if it is closer than **140 px** (sideways gap + depth gap) it walks straight **away** instead.
+So the crowd hovers about 140 px out until it is its turn.
+
+### Backing off from danger (`0062BC–006310`, `006176`)
+Within 12 px of depth: an enemy backs straight away (at 1.25 × its speed) from a hero doing the running-jump thrust;
+the hulk and the overlord also back away from a hero running or dash-attacking at them.
+
+### Two heroes: no flip-flopping (`00605E`, likely)
+If an enemy's target changes 3 times within about 30 frames, it keeps its current target for 60 frames.
+
+### Difficulty
+Enemy movement and attack choice **do not change with difficulty** (the setting is read only for spawns, the easy
+health cut and screens: `001EAC`, `009ABE`, `009CEE`, `00ABB2`, `00AF8A`, `00D474`, `00D5E6`). Spawn list entries
+carry a 2-bit flag: 0 always, 1 easy only, 2 normal and hard, 3 hard only (`00AF8A–00AFB4`). Harder stages feel
+harder through their colour variants (faster walk, wider attack bands, tighter line-up).
+
+### Test cases (movement)
+13. One hero, four soldiers: the two nearest attack (one each side); the other two hover about 140 px out.
+14. Soldier A variant 0 lined up 40 px from the hero: attacks. At 30 px: backs off. At 60 px: walks in.
+15. Soldier on the wrong side 50 px away, 0 px off in depth: steps out in depth to 26 px while walking past.
+16. Soldier on the wrong side 100 px away, 12 px off in depth: runs 2 px/frame to 30 px past the hero.
+17. Hard setting: soldier A variant 0 moves and attacks exactly as on easy.
+18. A hero with respawn invincibility: its attackers stand still until it ends.
 
 ## Getting hit (confirmed 2026-12-03, `005AE6–005C60`)
 - Light or combo hit: flinch **15 frames**; can't be hit again until it ends. Then a 20-frame pause before it acts
