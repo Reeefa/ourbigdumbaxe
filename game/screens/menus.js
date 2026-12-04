@@ -64,6 +64,18 @@ export function buildSettings({ mode, versus = false, picks, options }) {
 // Moves a highlight through n items, wrapping round.
 export const wrap = (i, dir, n) => (i + dir + n) % n;
 
+// Two players can't pick the same hero (research, modes.md "Picking heroes"): a picked hero is taken,
+// the other player's ring steps off it, and moving skips it.
+export const takenFor = (p, ready, picks) => [0, 1].filter((q) => q !== p && ready[q]).map((q) => picks[q]);
+
+export function stepHeroCursor(i, dir, taken, ids = HEROES.map((h) => h.id)) {
+  for (let k = 1; k <= ids.length; k++) {
+    const j = wrap(i, dir * k, ids.length);
+    if (!taken.includes(ids[j])) return j;
+  }
+  return i;
+}
+
 // ---------- in the browser ----------
 
 function placeholder(hero) {
@@ -128,8 +140,9 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
         <div class="hero-cards">
           ${HEROES.map((h, i) => {
             const here = [0, 1].filter((p) => p < state.players && state.cursor[p] === i);
+            const taken = state.players > 1 && [0, 1].some((p) => p < state.players && state.ready[p] && state.picks[p] === h.id);
             const tags = here.map((p) => `<span class="tag p${p + 1}${state.ready[p] ? " ready" : ""}">${state.ready[p] ? `P${p + 1} ready` : `P${p + 1}`}</span>`).join("");
-            return `<button class="hero-card${here.length ? " here" : ""}" data-do="hero" data-i="${i}">
+            return `<button class="hero-card${here.length ? " here" : ""}${taken ? " taken" : ""}" data-do="hero" data-i="${i}">
               <span class="tags">${tags}</span>
               ${heroPic(h)}
               <b>${h.name}</b><span>${h.plays}</span><span class="pots">Magic: ${magicPots(h)} pots</span>
@@ -189,7 +202,11 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
   function pickHero(p, i) {
     if (p >= state.players) return;
     if (state.ready[p]) { state.ready[p] = false; render(); return; } // pick again
+    if (takenFor(p, state.ready, state.picks).includes(HEROES[i].id)) return; // the other player has this hero
     state.cursor[p] = i; state.ready[p] = true; state.picks[p] = HEROES[i].id;
+    // The other player's ring steps off the hero just picked.
+    const o = 1 - p;
+    if (o < state.players && !state.ready[o] && state.cursor[o] === i) state.cursor[o] = stepHeroCursor(i, 1, takenFor(o, state.ready, state.picks));
     render();
     if (state.ready.slice(0, state.players).every(Boolean)) {
       const settings = buildSettings({ mode: state.mode, versus: state.versus, picks: state.picks, options });
@@ -213,6 +230,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     if (d.do === "hero") {
       // A click or tap picks for the first player who hasn't picked yet.
       const p = [0, 1].find((q) => q < state.players && !state.ready[q]) ?? 0;
+      if (takenFor(p, state.ready, state.picks).includes(HEROES[+d.i].id)) return;
       pickHero(p, +d.i);
     }
     if (d.do === "step") {
@@ -243,7 +261,7 @@ export function openMenus({ root = document.body, input, prefs, onStart, start =
     if (state.screen === "heroes") {
       frames.forEach((f, p) => {
         if (p >= state.players) return;
-        if (!state.ready[p] && (f.pressed.left || f.pressed.right)) { state.cursor[p] = wrap(state.cursor[p], f.pressed.left ? -1 : 1, HEROES.length); render(); }
+        if (!state.ready[p] && (f.pressed.left || f.pressed.right)) { state.cursor[p] = stepHeroCursor(state.cursor[p], f.pressed.left ? -1 : 1, takenFor(p, state.ready, state.picks)); render(); }
         if (f.pressed.attack || f.pressed.start) pickHero(p, state.cursor[p]);
         else if (f.pressed.jump) { if (state.ready[p]) { state.ready[p] = false; render(); } else back(); }
       });

@@ -76,6 +76,7 @@ button:hover { border-color: var(--accent); }
 .hero-card .tag { padding: 1px 8px; border-radius: 10px; font-size: .75rem; font-weight: 700; color: var(--bg); }
 .hero-card .tag.p1 { background: var(--kit-p0); } .hero-card .tag.p2 { background: var(--kit-p1); }
 .hero-card .tag.ready { outline: 2px solid var(--ink); }
+.hero-card.taken:not(.here) { opacity: .45; }
 
 .options { width: min(100%, 560px); }
 .option { display: grid; grid-template-columns: 1fr 40px minmax(150px, 220px) 40px; gap: 6px; align-items: center; text-align: left; }

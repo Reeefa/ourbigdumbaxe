@@ -48,3 +48,16 @@ test("the highlight wraps round", () => {
   assert.equal(wrap(0, -1, 3), 2);
   assert.equal(wrap(2, 1, 3), 0);
 });
+
+test("two players can't have the same hero: taken heroes are skipped", async () => {
+  const { takenFor, stepHeroCursor } = await import("../game/screens/menus.js");
+  const ids = HEROES.map((h) => h.id); // mike, joe, cretched
+  const picks = ["joe"], ready = [true, false];
+  assert.deepEqual(takenFor(1, ready, picks), ["joe"]);
+  assert.deepEqual(takenFor(0, ready, picks), []);
+  assert.deepEqual(takenFor(1, [false, false], picks), []); // un-picked: free again
+  assert.equal(stepHeroCursor(0, 1, ["joe"], ids), 2);  // Mike → (skip Joe) → Cretched
+  assert.equal(stepHeroCursor(2, -1, ["joe"], ids), 0); // Cretched → (skip Joe) → Mike
+  assert.equal(stepHeroCursor(1, 1, ["joe"], ids), 2);  // stepping off a taken hero
+  assert.equal(stepHeroCursor(0, 1, [], ids), 1);
+});
