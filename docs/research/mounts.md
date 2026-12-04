@@ -24,7 +24,7 @@ All beast hits have **power 8** (one enemy bar, half a hero bar) and knock down 
 | Sweep beast | 26 (two halves of 13, turning between) | behind, then the other side | box centre 52 behind, half width 24, near the ground (height 4) |
 
 A body-A beast also has a close bite pose (power 8, 40 px ahead) and body B one (36 px ahead); not used in the
-attack scripts above (likely used by enemy riders or when idle: to confirm in `enemies.md`).
+attack scripts above. Free beasts never attack (2026-12-03), so the bite is unused or only for ridden moves not found.
 
 ## Getting on (confirmed, `00143C–001554`, `0010A4`)
 - A beast with no rider checks both heroes, then any enemy walking toward it.
@@ -58,3 +58,37 @@ attack scripts above (likely used by enemy riders or when idle: to confirm in `e
 ## Beast bodies (confirmed 2026-12-03, frame tables `0597A2`, `05B24A`)
 [centre in front, centre up, half width, half height], walking: tail and breath beasts [0, 24, 24, 16];
 sweep beast [0, 24, 24, 24]. Riding does not change the beast's box; the rider keeps its own body box.
+
+## Free beasts and enemy riders (confirmed 2026-12-03; beast code `0066D8–006980`, claiming `00965C–00974A`, enemy decide `0050F4`)
+
+### A beast with no rider
+- It **stands still** and **never attacks on its own** (`0066D8`: idle pose, speed 0, only the 300-frame countdown runs).
+- When the countdown ends or after 3 knock-offs it runs off at 4 px/frame **the way it faces** and leaves (`006704`).
+- When a rider comes off, the countdown restarts at 300 and it stands again (`006926`).
+
+### Enemies going for a free beast (every frame, `00965C`)
+- Only beasts in the two beast slots that are free and on screen (between 16 and 304 px from the screen's left edge)
+  are claimed.
+- For each such beast, the **nearest enemy** (sideways gap + depth gap) that is on screen, walking or deciding (not
+  attacking, hit, held, riding or already going for a beast) is sent to it. One enemy per beast.
+- That enemy leaves the attacker/waiting plan (`009616`) and walks **straight at the beast at 1.25 px/frame**
+  (sideways + depth together, `005258–0052B2`). It gets on like a hero does: standing, same height, bodies touching
+  (`001484–001494`: only an enemy in this "going for a beast" state can get on). Climbing on takes 20 frames.
+- If the beast is gone (ran off, or someone else got on), the enemy goes back to the normal plan.
+
+### An enemy riding a beast
+- It plays by the normal enemy rules (attackers and waiters, `enemies.md`) with riding numbers: near 48, attacks when
+  lined up (depth gap under 8) and 48 to 79 px away sideways, far 115; walks at **1 px/frame** sideways and in depth.
+  The beast copies the rider's speed and facing every frame (`00676E`).
+- Attacking = the beast's own attack (tail, breath or sweep, the same as with a hero on it, power 8, knockdown);
+  the rider then waits until the beast's attack ends before deciding again (`005AA0`).
+- Lined up 115 px or more away for 12 frames, soldier riders charge like on foot (5 px/frame) (likely: same
+  states as on foot, `005592`, not seen running).
+- Any hit on the rider or the beast knocks the rider off (no damage), as with heroes; the beast is free again.
+
+### Test cases (beasts)
+8. A free beast with a hero 30 px in front of it: nothing happens for 300 frames, then it runs off.
+9. Free beast on screen, soldiers 60 and 100 px away: the 60 px one walks to it at 1.25 px/frame and gets on; the
+   other keeps attacking or waiting.
+10. Enemy on the breath beast, hero lined up 60 px away: the beast breathes (power 8).
+11. Enemy rider hit by a slash: knocked off, no damage; the beast stands free and its 300 countdown restarts.
