@@ -1,5 +1,4 @@
 # research handover
-Status: NEXT list done (stages pacing, boss patterns, duel arena; fight's two) on branch research, 8879b7b; waiting for a new NEXT list.
-- Open: Overlord close-attack pose/length; magic effect-actor lifetimes (except amazon 5); floor/depth limits (floor map near 004A80); easy ending after stage 5 (009CE8, likely); list commands 24-27 and 37-40 details.
-- tools/stagefull.py prints every stage's spawns, locks, waves and totals.
+Status: NEXT list done (Overlord sweep, opening and ending; two items stay open) on branch research, 48de2ad; waiting for a new NEXT list.
+- Open: magic effect actors' lifetimes (only amazon 5 decoded); arena depth limits: collision map packed in ROM (load list 074030, entries flag/dest FF9700/src), unpacker not written; attract-loop story (front-end states 7-10, 00CABA-00CCFE); credits page count/timing (00F0A2, likely).
 - ROM in scratch; re-download Drive id 1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q if gone.
