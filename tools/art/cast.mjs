@@ -103,6 +103,7 @@ const dog = {
 
 // ---------------- aliens ----------------
 const gulper = {
+  extra: ["windL0", "windL1", "windL2", "longSwing0", "longSwing1", "windC0", "windC1", "closeSwing0", "closeSwing1"], anim: ["longSwing", "closeSwing"],
   kind: "hulk", colors: {
     line: LINE, skin: "#7a4890", skinS: "#542e66", skinL: "#a070b6",
     belly: "#96c46e", bellyS: "#6c9650",
@@ -141,6 +142,7 @@ const gulper = {
 };
 
 const stalker = {
+  extra: ["turnBack0", "backHit0", "backHit1"], anim: ["backHit", "doubleBackHit"],
   kind: "tallSoldier", colors: {
     line: LINE, skin: "#309696", skinS: "#1c6068", skinL: "#6ec8be",
     plate: "#c8783c", plateS: "#965028",
@@ -177,6 +179,7 @@ const stalker = {
 };
 
 const spore = {
+  extra: ["guard0", "cutA0", "cutA1", "cutB0", "cutB1", "crouch0", "thrust0", "run0", "run1", "run2", "jump0", "dive0", "hopCrouch0", "fallCut0"], anim: ["doubleCut", "tripleCut", "lowThrust", "lowThrust2", "leapRun", "leap", "hopAttack"],
   kind: "knight", colors: {
     line: LINE, skin: "#9ab47a", skinS: "#68845a", skinL: "#c4dca4",
     robe: "#d6c4a0", robeS: "#a08c6c", robeL: "#f0e4c8",
