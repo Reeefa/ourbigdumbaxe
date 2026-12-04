@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HEROES, SIZE, FOOT, ANIM } from "../game/art/heroes.js";
-import { ENEMIES, ANIM as ENEMY_ANIM } from "../game/art/enemies.js";
+import { ENEMIES, ANIM as ENEMY_ANIM, MORE_ANIM, PROPS } from "../game/art/enemies.js";
 
 const LETTERS = ".ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 // same decoding as game/art/sprites.js (that file needs a browser canvas, so it isn't imported)
@@ -80,3 +80,24 @@ for (const [id, en] of Object.entries(ENEMIES)) {
     }
   });
 }
+
+test("the rest of the cast: thrower, four aliens and the locals", () => {
+  assert.equal(ENEMIES.dog.kind, "thrower");
+  assert.deepEqual(["gulper", "stalker", "skitter", "spore"].map((id) => ENEMIES[id].kind), ["hulk", "tallSoldier", "smallFighter", "knight"]);
+  const locals = Object.values(ENEMIES).filter((e) => e.group === "local");
+  assert.ok(locals.length >= 10, `${locals.length} locals`);
+  for (const l of locals) assert.deepEqual(l.more, ["dazed", "cheer"]);
+});
+
+test("enemies' own moves name frames they have", () => {
+  for (const [id, en] of Object.entries(ENEMIES)) for (const m of en.more || []) {
+    assert.ok(MORE_ANIM[m], `${id}: unknown move ${m}`);
+    for (const f of MORE_ANIM[m].frames) assert.ok(en.frames[f], `${id}: missing ${f}`);
+  }
+});
+
+test("the thrower's pan: four 16x16 spinning frames in its palette", () => {
+  const p = PROPS.pan;
+  assert.equal(p.frames.length, 4);
+  for (const f of p.frames) { assert.equal(f.length, 16); for (const r of f) { assert.equal(r.length, 16); for (const ch of r) assert.ok(LETTERS.indexOf(ch) <= p.palette.length); } }
+});
