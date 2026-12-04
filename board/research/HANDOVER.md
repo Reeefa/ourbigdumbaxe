@@ -1,4 +1,5 @@
 # research handover
-Status: NEXT list done (Overlord sweep, opening and ending; two items stay open) on branch research, 48de2ad; waiting for a new NEXT list.
-- Open: magic effect actors' lifetimes (only amazon 5 decoded); arena depth limits: collision map packed in ROM (load list 074030, entries flag/dest FF9700/src), unpacker not written; attract-loop story (front-end states 7-10, 00CABA-00CCFE); credits page count/timing (00F0A2, likely).
+Status: open items researched (arena floor found; magic effect waits are position-dependent) on branch research, fc5c250; waiting for a new NEXT list.
+- tools/colmap.py <rom> <stage index> [x0 x1] draws a stage's floor map (cells 8 px; y = depth - height + 256).
+- Still not decoded: attract-loop story; credits page count.
 - ROM in scratch; re-download Drive id 1Zw58A2hKMeCasPwfLzxzlYI03LyQU89q if gone.
