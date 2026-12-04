@@ -12,7 +12,7 @@ import { drawHero, drawEnemy, unpackRow, ENEMIES, ENEMY_ANIM, MORE_ANIM, PROPS }
 import { ANIM as HERO_ANIM } from "./art/heroes.js";
 import { BEASTS, ANIM as BEAST_ANIM, SIZE as BEAST_SIZE, FOOT as BEAST_FOOT, RIDER_SEAT, FLAMES } from "./art/beasts.js";
 import { ITEMS, THIEVES, THIEF_ANIM, THIEF_SIZE, THIEF_FOOT } from "./art/items.js";
-import { EFFECTS, SPELLS } from "./art/magic.js";
+import { drawSpellScene } from "./art/spells.js";
 import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
 import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openGameOver, continueQueue } from "./screens/overlays.js";
@@ -321,17 +321,17 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     const fr = ITEMS[a.item]?.[0]; if (!fr) return;
     g.drawImage(paint(`item/${a.item}`, ITEMS.palette, fr.rows, { w: fr.w, h: fr.h }), sx - (fr.w >> 1), sy - fr.h);
   }
+  // The spell playing (art's scenes in art/spells.js): dim, the hero's scene, flash and shake on the hit.
   function drawSpell() {
-    const sp = w.spell, caster = w.actors.find((a) => a.id === sp.casterId);
-    const id = caster ? heroIds[heroesOf(w).indexOf(caster)] : "mike";
-    const scene = (SPELLS[id] ?? []).find((s) => s.levels.includes(sp.level)) ?? SPELLS[id]?.[0];
-    g.fillStyle = "rgba(10,6,20,.45)"; g.fillRect(0, 0, W, H);
-    if (!scene || sp.t < 10) return;
-    const fx = EFFECTS[scene.uses[scene.uses.length - 1]]; if (!fx) return;
-    const n = Math.floor(sp.t / 5) % fx.frames.length, fr = fx.frames[n];
-    const c = paint(`fx/${scene.uses.at(-1)}/${n}`, fx.palette, fr.rows, { w: fr.w, h: fr.h });
-    const cx = w.camera?.x ?? 0;
-    for (const e of w.actors) if (e.kind === "enemy" && !e.gone) g.drawImage(c, Math.round(e.x - cx - fr.w / 2), Math.round(S.street.top + e.z - fr.h));
+    const sp = w.spell, caster = w.actors.find((a) => a.id === sp.casterId), cx = w.camera?.x ?? 0, top = S.street.top;
+    const heroId = caster ? heroIds[heroesOf(w).indexOf(caster)] ?? "mike" : "mike";
+    const at = (a) => ({ x: Math.round(a.x - cx), y: Math.round(top + a.z - (a.y || 0)) });
+    drawSpellScene(g, {
+      t: sp.t, sceneStart: sp.sceneStart, damageAt: sp.damageAt, end: sp.end, heroId, level: sp.level,
+      caster: caster ? at(caster) : { x: W / 2, y: top + 40 },
+      targets: w.actors.filter((e) => e.kind === "enemy" && !e.gone && e.type !== "thief").map(at),
+      W, H, floorTop: top, floorBottom: H - 4,
+    });
   }
 
   let closed = false;

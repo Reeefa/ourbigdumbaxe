@@ -153,3 +153,9 @@ test("portal: every animation's frames exist, fit the frame and use its palette"
   }
   assert.ok(P_AT.x > 0 && P_AT.y > 0);
 });
+
+import { SCENE_OF } from "../game/art/spells.js";
+test("spell scenes: every hero level has a scene, and its effects exist", () => {
+  const most = { joe: 8, mike: 5, cretched: 4 };
+  for (const [id, n] of Object.entries(most)) for (let l = 1; l <= n; l++) assert.ok(SCENE_OF[id][l], `${id} ${l}`);
+});

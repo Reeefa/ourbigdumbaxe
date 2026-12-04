@@ -220,3 +220,14 @@ Replaces the meerkats. A man in a dark brown hoodie, hood up over a black beanie
 
 ## Camp (art, 2026-12-03)
 `tools/art/camp.mjs` -> `game/art/stages/camp.png` (320x224, night on the savanna: stars, crescent moon, flat-topped hill, acacias, firelit red dirt, a bedroll at each sleep spot from tuning.camp.sleepSpots) and `game/art/camp.js` (4 flame frames on the fire at x 160, depth 22). Heroes have `sleep0-1` (on the back, knees up, weapon along the body; Joe's eyes shut) and play.js draws little z's over them. Previews: `docs/art/camp.png`, `docs/art/camp-in-play.png`.
+
+## Spell scenes (art, 2026-12-03)
+`game/art/spells.js` draws each scene frame by frame from world.spell (t, sceneStart, damageAt, end), using magic.js effects: dim in 4 steps, the caster's hands glow, the scene builds to the damage frame, a flash and a shake as it lands, then it holds through the brighten.
+- Joe 1-6 Fire pillars: embers at every enemy's feet rise into pillars; from level 4, extra pillars along the street (2 more per level); bursts on the hit.
+- Joe 7 Fire bird: swoops across from the caster's side; pillars rise where it passes.
+- Joe 8 Falling sun: the sky reddens, a sun sinks onto the street and bursts across the whole screen.
+- Mike 1-2 Sparks: sparks off his sword and over every enemy, more to the hit; short bolts on the hit.
+- Mike 3-4 Lightning: a cloud rolls in from his side, rain, a bolt on every enemy.
+- Mike 5 Thunderstorm: cloud over the whole sky, heavy rain, stray bolts, then every enemy struck twice.
+- Cretched 1-4 Quake: the ground trembles harder, cracks and dust round every enemy, rocks fall (3 per level + 3), stone spikes burst up on the hit.
+Previews: `docs/art/spells.png` (just before and on the hit), `docs/art/spell-<scene>.gif` (tools/art/spells-preview.mjs).
