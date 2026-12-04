@@ -192,6 +192,9 @@ section, at most 128 colours, no smoothing. The walkable street starts at y = 14
 | 2 | 1 of 3 (x 0–619) | `game/art/stages/stage2-1.png` | Riverbank at dawn: reeds, a jetty, dugout canoes, a big shade tree and the first market sheds |
 | 2 | 2 of 3 (x 620–1212) | `game/art/stages/stage2-2.png` | Waterfront market: awning stalls, an orange umbrella, fish drying racks, a mango tree |
 | 2 | 3 of 3 (x 1213–2076) | `game/art/stages/stage2-3.png` | Ferry landing (end fight): a tin warehouse, the moored ferry, posts, a plank dock as the floor |
+| 3 | 1 of 3 (x 0–613) | `game/art/stages/stage3-1.png` | On the ferry's deck mid-river: cabin, red wheelhouse, railing, cargo |
+| 3 | 2 of 3 (x 614–1186) | `game/art/stages/stage3-2.png` | The ferry docks: its bow, a wooden jetty and ramp down to the sand, a hut on stilts |
+| 3 | 3 of 3 (x 1187–1820) | `game/art/stages/stage3-3.png` | Fishing village (end fight): huts on stilts, nets, a big tree, canoes on the sand |
 
 Stage 2 (owner's Midjourney, 2026-12-04; originals in `docs/art/requests/mj/`) cut by `tools/art/cut-stage.py <picture> <floor y> <out>`: the part above the floor line to 147 rows, the floor to 77. 2077 px in all (the original's stage 2 is 1952). Whole: `docs/art/stage2.png`. Joins softened (owner, 2026-12-04) by `tools/art/blend-joins.py stage2 3` (and `stage1 3`): reads the unblended cuts in `docs/art/requests/cut/`, shades sky and floor rows towards each other near each join, cross-fades the plain rows and gives the floor a ragged dithered seam. Busy scenery (trees, stalls) still meets edge to edge.
 
@@ -202,6 +205,19 @@ The owner (2026-12-03): stage 1 starts here for now; it can be recut later.
 
 ## ComfyUI and Midjourney requests
 The owner makes stage backgrounds in Midjourney from a blurred layout picture and a prompt (as for Rancher).
+
+**One long picture per stage (owner, 2026-12-04)**, not three 20:7 pieces, so there are no joins. The ratio that matches
+the game is the stage's length : 224 (stage 1, 1904 px: `--ar 17:2`; stage 2, 1952 px: `--ar 61:7`). Midjourney calls
+anything past 2:1 experimental (our 20:7 worked), so if 17:2 comes out stretched or repeating, 48:9 also works: the top
+~15-39% (plain sky) is cut off and the floor is the bottom ~21-29%. `python3 tools/art/long-stage.py guide <length> <out> [ratio]`
+draws the zones; `python3 tools/art/long-stage.py cut <picture> <floor y> <length> <name>` cuts any ratio into 640 px pieces.
+Stages 1-3 can be redone this way if it works.
+
+**Stage 1, one long picture (trial, 2026-12-04)**: layout `axe-stage1-long-layout-blurred.png` (3808x448, today's stage 1
+stretched to the original's 1904 px and blurred); zones in `axe-stage1-long-layout-guide.png`.
+> side-scrolling 16-bit beat 'em up stage background, one long continuous panorama, pixel art, side view, a small-town street in rural East Africa from left to right: a swirling purple magic portal glowing at the far left edge, a row of brightly painted shopfronts with hand-painted signs, corrugated awnings and fruit market stalls, a white minibus, more shopfronts, a roadside fuel station with a red canopy and yellow pumps, a whitewashed kiosk, acacia trees and a metal water tower, then the edge of town at golden hour with two small tin-roofed houses and a long low wall in blue and cream stripes along a dusty football pitch, green hills and a low sun behind, the light warming from afternoon at the left to golden hour at the right, red dirt road filling the bottom third of the image, flat and clear for characters to walk on, no people, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 17:2 --iw 1.5 --style raw
+Cut: `python3 tools/art/long-stage.py cut <picture> <floor y> 1904 stage1` (fight's stage 1 is 1760 now; the extra 144 px give room for the original's last lock).
+Result (2026-12-04): the owner's picture came back 8.25:1 (upscaled to 6336x768). One light and no joins, but much less detail than the three pieces: Midjourney spends the same pixels on a far wider scene, so each shop is smeared and the portal lost its swirl (upscaling can't add the detail back). Comparison: `docs/art/stage1-long-vs-three.png` (top long, bottom today's). Not used; today's stage 1 stays. Original kept in `docs/art/requests/mj/stage1-long-midjourney.png`.
 
 **Stage 1, first section (640×224 of the ~1900 px stage)**, 2026-12-03. Layout: `docs/art/requests/axe-stage1-layout-blurred.png`
 (upload as the image prompt); zones: `axe-stage1-layout-guide.png`. Bottom 40%: the walkable street, kept plain.
@@ -277,3 +293,9 @@ play.js `pick` follows `times` when an animation has them. Sheet: `docs/art/enem
 
 ## The overlord's spell (art, 2026-12-04)
 `game/art/spells.js` scene "overlord" (SCENE_OF.overlord[1]): cigar smoke rings drift up, the screen turns funfair purple, a prize wheel rises over the street and spins slower and slower, then neon bolts hit every hero and tickets and coins rain down. play.js passes heroId "overlord" for world.spell.byEnemy. Preview `docs/art/spell-overlord.gif`.
+
+## Duel arena (owner, 2026-12-04)
+Inside the pizza restaurant, all the furniture messily pushed aside to make a makeshift street-brawl arena. One screen, 320x224, never scrolls; floor from y 147. Layout `docs/art/requests/axe-arena-layout-blurred.png` (tools/art/arena-layout.py), zones in `-guide.png`.
+> side-scrolling 16-bit beat 'em up arena background, pixel art, side view, inside a run-down family pizza restaurant at night turned into a makeshift street-brawl arena, all the tables and chairs messily shoved aside and piled against the walls, a table tipped on its side, a small animatronic show stage with closed red curtains at the back, faded posters on a red painted wall, two old arcade cabinets at the left, the counter and a glowing pizza oven at the right, warm overhead lights, a black and white checkered tile floor filling the bottom 35% of the image, flat and clear for characters to fight on, no people, no animatronics, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 10:7 --iw 1.5 --style raw
+Cut with `tools/art/cut-stage.py <picture> <floor y> game/art/stages/arena.png` (then trim to 320 wide).
+Done (2026-12-04): the owner liked the back of their picture (`docs/art/requests/mj/arena-midjourney.png`) but not its flat checker floor, so `tools/art/arena.py` redraws the whole floor as one checkerboard in perspective (from the foot of the back wall, under the pushed-aside furniture, darker to the back and sides, warm pools under the lamps, grime), then cuts to `game/art/stages/arena.png` (320x224, fight floor from y 147). Preview `docs/art/arena.png`.
