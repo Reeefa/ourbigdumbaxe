@@ -66,7 +66,11 @@ const roleToId = (role) => ({ fighter: "mike", amazon: "joe", dwarf: "cretched" 
 export function hudView(world, settings = {}) {
   const heroes = world.actors.filter((a) => a.kind === "hero");
   const maxBars = settings.mode === "duel" && settings.versus ? tuning.mode.duelHeroBars : settings.bars ?? tuning.score.lifeOption.default;
-  return heroes.map((h, i) => hudPlayer(h, { slot: i + 1, heroId: settings.heroes?.[i]?.id, maxBars }));
+  const duel = settings.mode === "duel";
+  return heroes.map((h, i) => {
+    const p = hudPlayer(h, { slot: i + 1, heroId: settings.heroes?.[i]?.id, maxBars });
+    return duel ? { ...p, pots: [] } : p; // no magic in the duel, so no pots
+  });
 }
 
 // ---------- in the browser ----------
@@ -77,7 +81,7 @@ const POT = `<svg viewBox="0 0 16 18" aria-hidden="true"><path class="pot-body" 
 function playerHtml(p) {
   return `
     <div class="hud-who"><span class="hud-tag">P${p.slot}</span><b>${p.name}</b></div>
-    <div class="hud-pots" aria-label="Magic pots">${p.pots.map((c) => `<i class="pot ${c}">${POT}</i>`).join("")}</div>
+    ${p.pots.length ? `<div class="hud-pots" aria-label="Magic pots">${p.pots.map((c) => `<i class="pot ${c}">${POT}</i>`).join("")}</div>` : ""}
     <div class="hud-health" aria-label="Health">${p.health.map((f) => `<i class="bar"><i style="width:${Math.round(f * 100)}%"></i></i>`).join("")}</div>
     <div class="hud-lives" aria-label="Lives">×${p.lives}</div>
     <div class="hud-score" aria-label="Score">${p.score}</div>
@@ -92,6 +96,7 @@ export function openHud({ root = document.body, settings = {} } = {}) {
   document.body.classList.add("in-hud"); // moves the touch Start button clear of the HUD on phones
   const players = settings.players ?? settings.heroes?.length ?? 1;
   el.classList.toggle("of3", players > 2);
+  el.classList.toggle("duel", settings.mode === "duel"); // no pots row; narrower bars on phones
   const slots = Array.from({ length: players }, (_, i) => {
     const s = document.createElement("div");
     s.className = `hud-player p${i + 1}`;

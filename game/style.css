@@ -129,6 +129,8 @@ button:hover { border-color: var(--accent); }
 .hud-player.out .hud-lives { display: none; }
 .hud-out { grid-area: lives; color: #e0875f; font-weight: 700; text-shadow: 0 2px 0 #000; }
 @keyframes hud-low { 50% { opacity: .35; } }
+.hud.duel .hud-player { grid-template-areas: "who score" "health lives"; }
+.hud.duel .hud-player.p2 { grid-template-areas: "score who" "lives health"; }
 .hud.of3 .hud-player.p3 { order: 1; } .hud.of3 .hud-player.p2 { order: 2; }
 @media (prefers-reduced-motion: reduce) { .hud-player.low .bar > i, .hud-player.blink .hud-who { animation: none; } }
 @media (max-width: 560px) {
@@ -149,6 +151,9 @@ button:hover { border-color: var(--accent); }
   .hud.of3 .hud-health .bar { width: 16px; height: 9px; border-width: 1.5px; }
   .hud.of3 .hud-health { gap: 1px; }
   .hud.of3 .hud-lives { font-size: .8rem; }
+  .hud.duel .hud-player { flex: 1 1 0; }
+  .hud.duel .hud-health { gap: 1px; }
+  .hud.duel .hud-health .bar { width: 13px; height: 11px; border-width: 1.5px; }
 }
 
 /* Pause, continue and game over (game/screens/overlays.js). They borrow the menus' look. */
