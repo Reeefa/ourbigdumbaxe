@@ -1,5 +1,5 @@
 # art: handover
-Status: duel arena done; owner switched stage backgrounds to one long 48:9 Midjourney picture per stage (tools/art/long-stage.py); stages 4-6 wait for their places.
-- Arena: tools/art/arena.py -> game/art/stages/arena.png.
-- Stage 3: game/art/stages/stage3-1..3.png (1821 px). Map stop 1 moved above the note box.
-- Owner (2026-12-04): stage 3 ferry crossing; overlord's place an abandoned funfair; arena inside the pizza restaurant; backgrounds one long 48:9 picture each from stage 4.
+Status: enemy dash/leap/hop frames fixed, stages 1-3 frame audit clean, owner's joins rule recorded; stage 3 seams need new pictures (offered).
+- Owner (2026-12-05): design joins on very similar or plain scenery, never half a shop (docs/SESSIONS.md, docs/ART.md).
+- Stage 3 seams can't be blended; redo stage3-2 (and 3-3's left edge) if the owner says yes.
+- Research's stages 1-3 gap list: nothing received yet.
