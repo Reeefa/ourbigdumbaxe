@@ -166,8 +166,10 @@ chases one of the fleeing villagers (actors `52–58`, scenery that can't be hit
   in. The game waits until **every enemy on screen is beaten** (`00B2F0`), then sends the lock's first wave; each next
   wave comes when the last is beaten. When the list ends, a "go" arrow shows for **55 frames** and the screen moves
   on (`00AD96`, `00AE58`). The last lock ends the stage instead (60 frames after, if no one is mid-death).
-- **How many at once**: there are **5 enemy slots**, so at most 5 enemies at once; a whole wave comes together, except
-  entries marked "waits for a free slot", which come when one of the last two slots is empty (bosses use this).
+- **How many at once**: **4 regular enemy slots** (2–5) plus **2 more slots** (6–7) for bosses, thieves and scenery
+  actors (see "Spawning as the screen scrolls"); a whole wave comes together as regular slots allow, except entries
+  marked "waits for a free slot", which take one of the two extra slots when one is empty (bosses, the stage 3
+  giants and the fleeing villagers use this). (Corrected 2026-12-05: this line said 5 slots.)
 - Variants (v0–v5) set speed, timing, ranges and health (`enemies.md`). Kinds that share a variant: soldiers A/B and
   hulk; tall soldier and giant; pot carrier alone; knight (and thief, Overlord).
 - "Gate opens" = list commands 37–40 open a door or gate in the scenery (actors at `FF1F20` / `FF1F60`), sometimes
