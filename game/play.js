@@ -182,6 +182,8 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
       stageId: 1, walkIn: true, difficulty: settings.difficulty, life: settings.bars, seed,
     });
+  // Play testing: "Start at stage" in the options skips straight to that stage (walk-in and title card as usual).
+  if (!duel && settings.start > 1 && STAGES[settings.start]) { w.stageId = settings.start - 1; w.walkIn = null; nextStage(w); showStage(w.stageId); }
   w.magicSpendAll = settings.magic === "spendAll";
   input.setPlayers(settings.players);
   input.setLayout(settings.layout ?? 0);
@@ -277,9 +279,9 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     if (w.stageId <= 5 && STAGES[w.stageId + 1]) { mapT = 0; mapFrom = w.stageId; mapSkip = false; continues.close(); return; }
     go();
   }
-  // Until fight has the next stage, the score screen.
+  // Past the last stage that's laid out (stages still to come): the score screen, as the end of the play test.
   function go() {
-    if (!nextStage(w)) return gameOver();
+    if (!nextStage(w)) return gameOver("More stages coming");
     showStage(w.stageId); titleT = 0; prevSnap = null; music = null;
   }
 

@@ -2,6 +2,13 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-05: Stage 3
+Live: not yet
+- Stage 3: fight across the river on the ferry and into a fishing village.
+- After the last stage so far, the game says more stages are coming instead of game over.
+- Options: start the story at any stage, for testing.
+- In the duel, both fighters' health now fits on phones, and the magic pots are hidden.
+
 ## 2026-12-04: The duel
 Live: not yet
 - Duel: fight 15 rounds against the computer with one life, or take on a friend. It's a brawl in the old pizza restaurant.

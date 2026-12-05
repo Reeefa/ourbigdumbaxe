@@ -30,7 +30,20 @@ const stamp = () => new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const stdin = () => { try { return fs.readFileSync(0, "utf8").trim(); } catch { return ""; } };
 const need = (who) => { if (!WHO.includes(who)) { console.error(`Who? One of: ${WHO.join(", ")}`); process.exit(1); } return who; };
 
+// Session clones are shallow and single-branch: they only track origin/main. Then
+// "git push origin fight" leaves origin/fight stale, and the end-of-session check counts
+// commits GitHub already has as unpushed (a false alarm, every session). Track every branch.
+function trackAllBranches() {
+  const all = "+refs/heads/*:refs/remotes/origin/*";
+  const specs = (tryGit(["config", "--get-all", "remote.origin.fetch"], repo) ?? "").split("\n");
+  if (!specs.includes(all)) {
+    git(["config", "--replace-all", "remote.origin.fetch", all], repo);
+    tryGit(["fetch", "-q", "--depth=50", "origin"], repo);
+  }
+}
+
 function sync() {
+  trackAllBranches();
   if (!fs.existsSync(path.join(dir, ".git"))) {
     git(["fetch", "--depth=50", "origin", "board:refs/remotes/origin/board"], repo);
     git(["worktree", "add", "-B", "board", dir, "origin/board"], repo);

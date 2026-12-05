@@ -14,6 +14,7 @@ import tuning from "../tuning.js";
 import { LAYOUTS, maxPlayers } from "../input.js";
 import { NAME } from "../data/name.js";
 import { HEROES, heroById, magicPots } from "./roster.js";
+import { STAGES } from "../data/stages.js";
 import { play, unlock, applyVolumes, playMusic } from "../sound.js";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -30,6 +31,8 @@ export const OPTIONS = [
     text: (v) => cap(LAYOUTS[v].join(", ")) },
   { key: "touch", label: "Touch buttons", values: ["auto", "on", "off"], default: "auto",
     text: (v) => ({ auto: "When you touch the screen", on: "Always", off: "Never" })[v] },
+  // For play testing: start the story at any stage that's laid out (the lead, owner 2026-12-05).
+  { key: "start", label: "Start at stage", values: Object.keys(STAGES).map(Number).sort((a, b) => a - b), default: 1, text: String },
   // Volumes 0-10; they stop at the ends rather than wrapping round.
   { key: "sound", label: "Sound volume", values: VOLUMES, default: 7, text: volumeText, clamp: true },
   { key: "music", label: "Music volume", values: VOLUMES, default: 6, text: volumeText, clamp: true },

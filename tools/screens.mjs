@@ -297,6 +297,24 @@ export const SCENES = [
   { name: "stage3-ferry", about: "stage 3 on the ferry deck, two players, the first soldiers coming", run: onStage(3, 120, 200) },
   { name: "stage3-docks", about: "stage 3 on the docks' plank ramp, the pot carriers", run: onStage(3, 560, 200) },
   { name: "stage3-tree", about: "stage 3's end fight under the big tree: the tall soldiers", run: onStage(3, 1501, 160) },
+  {
+    name: "play-start3",
+    about: "play testing: 'Start at stage' 3 in the options, one player, past the title card",
+    run: async (page) => {
+      await page.evaluate(async () => {
+        const { startPlay } = await import("./play.js");
+        const ax = globalThis.__axe;
+        ax.menus.close();
+        const run = startPlay({ input: ax.input, prefs: null, root: document.querySelector("#app"),
+          settings: { mode: "story", players: 1, heroes: [{ id: "joe", role: "amazon" }], difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto", start: 3 } });
+        globalThis.__screensRun = run;
+      });
+      await page.waitForSelector(".play-screen canvas");
+      await sleep(3500);
+      const id = await page.evaluate(() => globalThis.__screensRun.world.stageId);
+      if (id !== 3) throw new Error(`started on stage ${id}, not 3`);
+    },
+  },
   { name: "play-3p", about: "stage 1, three players, further up the street", run: playing(3, 520) },
   {
     name: "play-camp",

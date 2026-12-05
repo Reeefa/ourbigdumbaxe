@@ -6,14 +6,14 @@ import { HEROES, magicPots } from "../game/screens/roster.js";
 import tuning from "../game/tuning.js";
 
 test("options start at the original's defaults (from tuning)", () => {
-  assert.deepEqual(defaultOptions(), { difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto", sound: 7, music: 6 });
+  assert.deepEqual(defaultOptions(), { difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto", start: 1, sound: 7, music: 6 });
   assert.equal(OPTIONS.find((o) => o.key === "bars").values.join(), tuning.score.lifeOption.choices.join());
 });
 
 test("a broken or old save falls back option by option", () => {
   assert.deepEqual(cleanOptions(null), defaultOptions());
   assert.deepEqual(cleanOptions({ difficulty: "hard", bars: 9, magic: "nope", layout: 4, extra: 1 }),
-    { difficulty: "hard", bars: 3, magic: "choose", layout: 4, touch: "auto", sound: 7, music: 6 });
+    { difficulty: "hard", bars: 3, magic: "choose", layout: 4, touch: "auto", start: 1, sound: 7, music: 6 });
 });
 
 test("options step both ways and wrap", () => {
@@ -87,4 +87,11 @@ test("volumes go 0-10, stop at the ends, and set sound.js's levels", async () =>
   applyVolumes({ sound: 5, music: 3 });
   assert.deepEqual(volumes(), { sound: 0.5, music: 0.3 });
   assert.equal(cleanOptions({ sound: 11 }).sound, 7); // out of range: default
+});
+
+test("play testing: start at any stage that's laid out; a stage that's gone falls back to 1", () => {
+  const o = OPTIONS.find((x) => x.key === "start");
+  assert.deepEqual(o.values.slice(0, 3), [1, 2, 3]);
+  assert.equal(cleanOptions({ start: 3 }).start, 3);
+  assert.equal(cleanOptions({ start: 99 }).start, 1);
 });
