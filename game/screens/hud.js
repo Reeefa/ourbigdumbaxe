@@ -97,6 +97,7 @@ export function openHud({ root = document.body, settings = {} } = {}) {
   const players = settings.players ?? settings.heroes?.length ?? 1;
   el.classList.toggle("of3", players > 2);
   el.classList.toggle("duel", settings.mode === "duel"); // no pots row; narrower bars on phones
+  document.body.classList.toggle("in-duel", settings.mode === "duel"); // hides the touch Magic button: no magic in the duel
   const slots = Array.from({ length: players }, (_, i) => {
     const s = document.createElement("div");
     s.className = `hud-player p${i + 1}`;
@@ -120,6 +121,6 @@ export function openHud({ root = document.body, settings = {} } = {}) {
         slot.el.innerHTML = playerHtml(p);
       });
     },
-    close() { el.remove(); document.body.classList.remove("in-hud"); },
+    close() { el.remove(); document.body.classList.remove("in-hud", "in-duel"); },
   };
 }

@@ -291,6 +291,13 @@ export const SCENES = [
       Object.assign(w.actors[0], { score: 96, deaths: 1, life: 3 }); Object.assign(w.actors[1], { score: 60, deaths: 4, life: 3 });
       openGameOver({ heroes: w.actors, settings: { heroes: [{ id: "mike" }, { id: "cretched" }] } });`, 2),
   },
+  {
+    name: "more-stages",
+    about: "the end of stage 3 for now: 'More stages coming' and the score, three players",
+    run: overlay(`const w = createWorld({ heroes: [{ role: "fighter" }, { role: "amazon" }, { role: "dwarf" }] });
+      Object.assign(w.actors[0], { score: 412, deaths: 1, life: 3 }); Object.assign(w.actors[1], { score: 1204, deaths: 0, life: 3 }); Object.assign(w.actors[2], { score: 310, deaths: 2, life: 3 });
+      openGameOver({ heroes: w.actors, title: "More stages coming", settings: { heroes: [{ id: "mike" }, { id: "joe" }, { id: "cretched" }] } });`, 3),
+  },
   { name: "title", about: "the first screen the page opens on", run: async (page) => { await page.waitForSelector(".menus .title-screen"); } },
   { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
   { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },

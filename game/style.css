@@ -44,6 +44,7 @@ button:hover { border-color: var(--accent); }
 .touch-buttons { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: 40px 64px; gap: 10px 8px; align-items: end; }
 .touch-buttons [data-act] { width: 64px; height: 64px; padding: 0; border-radius: 50%; font-size: .8rem; font-weight: 600; background: rgb(34 29 24 / .6); border: 2px solid rgb(241 233 220 / .3); grid-row: 2; }
 .touch-buttons [data-act="attack"] { border-color: var(--accent); transform: translateY(-14px); }
+.in-duel .touch-buttons [data-act="magic"] { visibility: hidden; }
 .touch-buttons .touch-both { grid-row: 1; grid-column: 2 / 4; width: auto; height: 40px; border-radius: 20px; font-size: .75rem; font-weight: 500; }
 .touch-start { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 6px 12px; font-size: .8rem; background: rgb(34 29 24 / .6); }
 .touch-pad [data-act].on { background: rgb(210 154 60 / .45); border-color: var(--accent); }

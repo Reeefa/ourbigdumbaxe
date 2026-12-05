@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { goShown, titleCardAt, titleCardText, tallyAt, tallyDone } from "../game/screens/scenes.js";
-import { soundEvents, snapshot } from "../game/sfx.js";
+import { soundEvents, snapshot, sceneSounds } from "../game/sfx.js";
 import { STANDINS } from "../game/sound.js";
 import { createWorld } from "../game/sim/world.js";
 import { damage } from "../game/sim/combat.js";
@@ -219,4 +219,36 @@ test("map: the marker follows art's dotted route; notes fit; box never covers th
   }
   assert.ok(NOTES[2].includes("ferry") && NOTES[2].includes("fishing village"));
   assert.ok(NOTES[5].includes("funfair"));
+});
+
+test("stand-in sound for the rest: thieves, throws, enemy attacks, ridden steps, tally, map, morning", () => {
+  let [w, h, e] = scene("thief");
+  let prev = snapshot(w); damage(e.health, 4);
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["thiefhit"]);
+  [w, h, e] = scene("soldierB");
+  prev = snapshot(w); e.state = "thrown";
+  assert.ok(ids(soundEvents(prev, snapshot(w))).includes("throw"));
+  prev = snapshot(w); e.move = { name: "doubleSwing" };
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["robot"]);
+  [w, h, e] = scene("hulk");
+  prev = snapshot(w); e.move = { name: "longSwing" };
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["alienbite"]);
+  [w, h, e] = scene("knight");
+  prev = snapshot(w); e.move = { name: "doubleCut" };
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["alien"]);
+  // A ridden beast thuds every 20 frames while it moves.
+  w = createWorld({ heroes: [{ role: "fighter" }] });
+  const b = { id: "b1", kind: "beast", type: "whipBeast", state: "ridden", x: 100, y: 0, health: { bars: 1, points: 16, perBar: 16 } };
+  w.actors.push(b); w.frame = 19;
+  prev = snapshot(w); b.x += 2; w.frame = 20;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["stomp"]);
+  // Cards and the map.
+  const counting = Math.ceil((S.tallyDelay + 1) / 4) * 4; // ticks every 4th frame while counting
+  assert.deepEqual(sceneSounds({ clear: counting }), ["tally"]);
+  assert.deepEqual(sceneSounds({ clear: 0 }), []);
+  assert.deepEqual(sceneSounds({ camp: 0 }), ["life"]);
+  assert.deepEqual(sceneSounds({ camp: 5 }), []);
+  const M = S.map, typedAt = M.delay + M.letter; // the first letter appears
+  assert.ok(sceneSounds({ map: typedAt, mapFrom: 1 }).includes("tally"));
+  assert.ok(sceneSounds({ map: M.walk, mapFrom: 1 }).includes("go"));
 });
