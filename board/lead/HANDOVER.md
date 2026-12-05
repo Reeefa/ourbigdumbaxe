@@ -1,4 +1,3 @@
 # lead handover
-Status: merged research, ui, fight (stage 3) to main; stages 1-3 play through; "Start at stage" option and "More stages coming" end added; all sessions now on the stages 1-3 play-test push.
-- Fixed the recurring "unpushed commits" false alarm: tools/board.mjs makes every clone track all branches.
-- Next for lead: merge as notes come in; when all four lists are ticked, tell the owner the play-test build is ready.
+Status: all four branches merged; main is the stages 1-3 play-test build (332 tests, 98 screens clean); everyone waits for the owner's play test.
+- Pushed main; Cloudflare builds it at axe.punatic.org.
