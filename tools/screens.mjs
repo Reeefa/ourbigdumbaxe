@@ -107,6 +107,36 @@ const playing = (players, frames) => async (page) => {
   if (!(x > 0)) throw new Error(`the screen didn't scroll (camera at ${x})`);
 };
 
+// Starts a story game, moves it on to stage `id` (fight's nextStage) and puts the screen at `at`: locks
+// before it count as cleared, spawns before it are skipped, then `frames` frames of play bring in what's there.
+const onStage = (id, at, frames = 120) => async (page) => {
+  await page.evaluate(async ({ id, at, frames }) => {
+    const { startPlay } = await import("./play.js");
+    const { stepWorld, heroesOf } = await import("./sim/world.js");
+    const { nextStage } = await import("./sim/stage.js");
+    const ax = globalThis.__axe;
+    ax.menus.close();
+    const heroes = [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }];
+    const run = startPlay({ input: ax.input, prefs: null, root: document.querySelector("#app"),
+      settings: { mode: "story", players: 2, heroes, difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" } });
+    globalThis.__screensRun = run;
+    const w = run.world;
+    w.stageId = id - 1; w.walkIn = null;
+    nextStage(w); w.walkIn = null;
+    w.camera.x = at;
+    for (const l of w.locks) if (l.at < at + w.camera.width) l.state = "cleared";
+    w.spawnQueue = w.spawnQueue.filter((r) => r.at > at + w.camera.width - 120);
+    heroesOf(w).forEach((h, i) => { h.x = at + 90 + i * 30; });
+    for (let i = 0; i < frames; i++) stepWorld(w, heroes.map(() => ({ right: i < 30, attack: i % 40 === 0 })));
+  }, { id, at, frames });
+  await page.waitForSelector(".play-screen canvas");
+  await sleep(300);
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+  await sleep(2800); // past the stage's title card
+  const got = await page.evaluate(() => globalThis.__screensRun.world.stageId);
+  if (got !== id) throw new Error(`not on stage ${id} (on ${got})`);
+};
+
 // The duel as the menus start it: the arena, then `frames` frames of play after the round card.
 const dueling = (versus, frames) => async (page) => {
   await page.evaluate(async ({ versus, frames }) => {
@@ -264,6 +294,9 @@ export const SCENES = [
   { name: "title", about: "the first screen the page opens on", run: async (page) => { await page.waitForSelector(".menus .title-screen"); } },
   { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
   { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },
+  { name: "stage3-ferry", about: "stage 3 on the ferry deck, two players, the first soldiers coming", run: onStage(3, 120, 200) },
+  { name: "stage3-docks", about: "stage 3 on the docks' plank ramp, the pot carriers", run: onStage(3, 560, 200) },
+  { name: "stage3-tree", about: "stage 3's end fight under the big tree: the tall soldiers", run: onStage(3, 1501, 160) },
   { name: "play-3p", about: "stage 1, three players, further up the street", run: playing(3, 520) },
   {
     name: "play-camp",
