@@ -206,6 +206,8 @@ The owner (2026-12-03): stage 1 starts here for now; it can be recut later.
 ## ComfyUI and Midjourney requests
 The owner makes stage backgrounds in Midjourney from a blurred layout picture and a prompt (as for Rancher).
 
+**Backgrounds on hold (owner, 2026-12-05)**: no more work on stage backgrounds (seams, recuts, new pictures, scenery like the statues) until after play testing; they'll be redesigned then.
+
 **Joins (owner, 2026-12-05)**: design every join between sections on very similar or plain scenery (open sky, water,
 the same wall or fence carried across), never half a shop or a building cut by the join, so the pictures blend.
 Stage 3's joins break this (x 614: open river, then the ferry's cabin starts mid-deck; x 1187: hill and jetty cut
