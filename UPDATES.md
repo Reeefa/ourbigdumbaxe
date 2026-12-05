@@ -8,6 +8,13 @@ Live: not yet
 - After the last stage so far, the game says more stages are coming instead of game over.
 - Options: start the story at any stage, for testing.
 - In the duel, both fighters' health now fits on phones, and the magic pots are hidden.
+- Two and three players share the screen the classic way: it scrolls steadily, and nobody gets left behind.
+- Locals now run for cover in the market and at the ferry landing.
+- Two giants come at once on the beach.
+- Enemies now leap and dive in their attacks instead of gliding in standing up.
+- Enemies no longer get stuck with you at the edge of the screen.
+- Duel rounds now get tougher the way they should.
+- More things make a sound now: kicking thieves, throws, robots and creatures winding up, beasts' heavy steps, the score adding up and the map. The boss music starts when the last fight of a stage begins. No Magic button on touch screens in the duel.
 
 ## 2026-12-04: The duel
 Live: not yet

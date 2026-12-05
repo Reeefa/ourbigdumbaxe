@@ -47,7 +47,8 @@ A box is ticked when it's on `main` and tested.
 ## Play testing (owner, 2026-12-05: finish stages 1-3 and the basics first)
 - [x] Start at any laid-out stage (Options)
 - [x] After the last stage so far: "More stages coming", not game over
-- [ ] Stages 1-3 polished for a play test (see the sessions' NEXT lists)
+- [x] Stages 1-3 polished for a play test (2026-12-05: camera, edge guard, slots, villagers, beast hits, sounds, every frame drawn; 332 tests incl. stages 1-3 at every setting with 1-3 players)
+- [ ] Owner's play test of stages 1-3 (backgrounds and statues redesigned after it, owner 2026-12-05)
 
 ## Rules of the run
 - [x] Lives
