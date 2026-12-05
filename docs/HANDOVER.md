@@ -3,9 +3,10 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-04 (third merge): research, fight, art and ui merged; main has the duel. Story: stages 1-2 with camp and map between; stage 3's picture is in (stage3-1..3.png, street top 147), fight lays it out next. Duel (play.js `stepDuelPage`): round card -> fight -> "Round won" -> ladder -> next round; results at the end ("Try again" restarts through app.js `play`). Versus: one fight, then results. 305 tests, 86 screens clean (new: duel-arena, duel-fight).
-Open: on phones the versus HUD's two 10-bar rows overlap; the HUD shows pots in the duel (no magic there).
-Owner, 2026-12-04: stage backgrounds are one long Midjourney picture per stage from now on (art's docs). Stages 4-6 need their places from the owner.
+2026-12-05 (fourth merge): research (duel variants), ui (duel HUD on phones, no pots) and fight (stage 3) merged; main e0871ac+. Stages 1-3 play end to end: stage 1 > camp > map > stage 2 > camp > map > stage 3 > camp > "More stages coming" (play.js `go`). Options has "Start at stage" for play testing (menus.js OPTIONS `start`; play.js jumps there with `nextStage`). 312 tests, 94 screens clean (new: play-start3).
+Owner, 2026-12-05: finish stages 1-3 and every basic feature for play testing before moving on. All NEXT lists say so; stages 4-7 are parked.
+Git fix (2026-12-05): session clones only tracked origin/main, so a push didn't update origin/<branch> and the end-of-session check reported pushed commits as unpushed. `tools/board.mjs` now sets the fetch rule to every branch on `start` (and every command).
+Owner, 2026-12-04: stage backgrounds are one long Midjourney picture per stage; stage 1's long trial prompt is in docs/ART.md.
 Music rule in play.js (stand-in): "boss" when a giant or overlord is on, or the camera is past 85% of the stage; "duel" in the duel.
 
 ## Heroes (owner, 2026-12-02)
@@ -21,10 +22,10 @@ The heroes and the animatronics (ape, rat, chef dog) come through a portal into 
 - Grade names: the six middle ones are stand-ins for the owner.
 
 ## Sessions
-- fight: stage 3 on art's picture and research's layout.
-- ui: duel HUD on phones and no pots in the duel.
-- art: waiting for the owner's places for stages 4-6.
-- research: stage 3's enemies and beasts checked against fight's layout; then stage 4.
+- fight: duel variants, edge guard and lock stalls, camera rules, research's gaps; bot play-through of stages 1-3.
+- research: stage 3 check; stages 1-3 gap list to everyone.
+- art: stage 3 seam; no stand-in frames in stages 1-3; stage 1 long picture when the owner has it.
+- ui: touch Magic hidden in the duel; stand-in sounds everywhere; full flow at both sizes.
 
 ## Spec points
 - The original has no down-stab on fallen enemies; the owner wants one added (2026-12-03).
