@@ -4153,6 +4153,28 @@
    "source": "ROM 0752B0 groups 0x15-0x23",
    "confidence": "confirmed"
   },
+  "duelVariants": {
+   "value": [
+    0,
+    1,
+    0,
+    1,
+    2,
+    0,
+    3,
+    0,
+    1,
+    0,
+    4,
+    2,
+    2,
+    2,
+    2
+   ],
+   "unit": "colour variant of every enemy in the round, by round 1-15",
+   "source": "ROM 0752B0 groups 0x15-0x23 replayed (tools/duelrounds.py); cross-check: 13 of 15 rounds' duel bars equal that kind's normal bars at this variant (rounds 7 and 15 differ: the duel sets its own bars)",
+   "confidence": "confirmed"
+  },
   "sameHero": {
    "value": {
     "story2p": false,
