@@ -1,7 +1,6 @@
 # fight handover
-Status: stage 3 done on branch fight (3fe9ddc); duel colour variants wait for research.
-- Files: game/data/stages.js (stages 1-3), game/sim/stage.js (startStage, nextStage, walk-in), duel.js, boss.js, thief.js; tests/stage3.test.js; tools/screens.mjs onStage(id, at) for stage screens.
-- Stage 3: 8 locks, 18/21/23 enemies, soldiers v1/v3/v5, 2 pot carriers, 2 giants waiting for slots, 3-4 tall soldiers (v2) at the end under the big tree. Statues left out.
-- Open/guesses: duel rounds' colour variants (all 0); "tail/breath beast" read as our breath beast; arena depth 72 (original 128).
-- Research not applied yet (small): beast hit frames.
-- Not built yet: stages 4-7; enemy edge guard (40 frames); two-player camera rules; in-stage runner scenery; overlord sits still until its entrance.
+Status: duel variants, edge guard and the edge stall done on branch fight (098a469); next the 2-3 player camera rules.
+- Files: game/data/stages.js (stages 1-3), game/sim/stage.js, duel.js, ai.js (side with room at the screen edge), combat.js (edge guard), enemy.js keepOnScreen; tests/edges.test.js, stage3.test.js.
+- Owner, 2026-12-05: stages 1-3 and every basic feature ready for play testing; no stage 4 yet.
+- Left on NEXT: 2/3-player camera (1 px/frame scroll, midpoint and 224 px gap rules), beast hit frames, research's stage 1-3 gaps (extra slots 4+2 with the mid-stage giants, statues, fleeing villagers, boss music at the final lock, stage 1 rider as a pot carrier), the 1-3 player x easy/normal/hard bot matrix.
+- Guesses: nearEdge 32 also decides "at the screen edge" for the edge guard; "tail/breath beast" read as our breath beast; arena depth 72.
