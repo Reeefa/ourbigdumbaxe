@@ -5,6 +5,8 @@
 // everyone on it is beaten; `waves` come one after another. The last lock is the stage's final fight.
 // `beast`: a beast (with `kind`: an enemy already riding it; without: a free one at `x`, standing still).
 // `item`: food or a pot lying on the ground at `x`, put there when `at` scrolls into view.
+// `boss` / `extra`: takes one of the two extra slots (tuning stage.bossSlots) instead of a regular one; `boss`
+// also brings the end fight's health bar and music, `extra` doesn't.
 // Stage 1 art: game/art/stages/stage1-1..3.png (1760 px; the street starts 147 px down the picture).
 
 export const STAGES = {
@@ -23,10 +25,10 @@ export const STAGES = {
       { at: 740, kind: "soldierB", side: "right", z: 58 },
       { at: 820, kind: "soldierB", side: "left", z: 20 },
       // Fuel stop.
-      { at: 960, kind: "thrower", side: "right", z: 44 },
+      { at: 960, kind: "thrower", variant: 1, side: "right", z: 44 },
       { at: 1000, kind: "soldierA", side: "right", z: 64 },
       { at: 1060, kind: "soldierA", variant: 1, side: "left", z: 30, flag: 3 },
-      { at: 1150, kind: "soldierA", beast: "breathBeast", side: "right", z: 40 },
+      { at: 1150, kind: "thrower", variant: 1, beast: "breathBeast", side: "right", z: 40 }, // the rider carries pots
       { at: 1200, kind: "soldierB", side: "right", z: 20 },
       { at: 1240, kind: "soldierA", side: "right", z: 50 },
       { at: 1300, kind: "soldierB", variant: 1, side: "left", z: 40, flag: 2 },
@@ -34,7 +36,7 @@ export const STAGES = {
       { at: 1420, beast: "tailBeast", x: 1380, z: 56 },
       { at: 1440, kind: "soldierA", variant: 1, side: "right", z: 30 },
       { at: 1480, kind: "soldierB", side: "right", z: 60 },
-      { at: 1540, kind: "thrower", side: "left", z: 36, flag: 2 },
+      { at: 1540, kind: "soldierB", side: "left", z: 36, flag: 2 },
     ],
     locks: [
       { at: 420 },
@@ -134,9 +136,9 @@ export const STAGES = {
       // Down the plank ramp: pot carriers.
       { at: 800, kind: "thrower", variant: 1, side: "right", z: 40 },
       { at: 860, kind: "thrower", variant: 1, side: "right", z: 24 },
-      // On the sand: two giants, each waiting for room.
-      { at: 990, kind: "giant", side: "right", z: 30 },
-      { at: 1000, kind: "giant", side: "right", z: 58 },
+      // On the sand: two giants, in the extra slots alongside whoever is about.
+      { at: 990, kind: "giant", side: "right", z: 30, extra: true },
+      { at: 1000, kind: "giant", side: "right", z: 58, extra: true },
       { at: 1090, kind: "soldierA", variant: 5, side: "right", z: 28 },
       { at: 1100, kind: "soldierA", variant: 5, side: "left", z: 54 },
       // Into the village.

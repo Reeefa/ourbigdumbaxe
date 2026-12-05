@@ -72,7 +72,9 @@ export function walkInInputs(w, inputs) {
   return inputs.map(() => ({}));
 }
 
-const regulars = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.boss && !a.calm && !beaten(a));
+const regulars = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.boss && !a.extra && !a.calm && !beaten(a));
+// Bosses and `extra` spawns (the mid-stage giants) take the extra slots (research: stages.md "How many at once").
+const extras = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && (a.boss || a.extra) && !a.calm && !beaten(a));
 const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.calm && !beaten(a));
 
 function spawn(w, r, addEnemy) {
@@ -86,6 +88,7 @@ function spawn(w, r, addEnemy) {
   }
   const e = addEnemy(w, { kind: r.kind, variant: r.variant ?? 0, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: r.group ?? null });
   if (r.boss) e.boss = true;
+  if (r.extra) e.extra = true;
   if (beast) { e.riding = beast.id; beast.riderId = e.id; beast.state = "ridden"; }
   if (!r.group && !w.robotsHere) robotsArrive(w);
   return e;
@@ -101,7 +104,8 @@ function robotsArrive(w) {
   }
 }
 
-const slotFree = (w, r) => r.boss || r.item || (r.beast && !r.kind) || regulars(w).length < ST().maxRegularEnemies;
+const slotFree = (w, r) => r.item || (r.beast && !r.kind)
+  || (r.boss || r.extra ? extras(w).length < ST().bossSlots : regulars(w).length < ST().maxRegularEnemies);
 
 // One frame of the stage, after everyone has moved.
 export function stepStage(w, addEnemy) {
