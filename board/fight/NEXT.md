@@ -1,4 +1,9 @@
 # fight: NEXT
-- [x] Merge origin/main first (b4fedaa: the duel is wired into play.js; arena in).
-- [x] Stage 3 on art's picture (game/art/stages/stage3-1..3.png, 1821 px, street top 147, depth 72) and research's stage 3 layout lock by lock. Player wording: "Stage 3: fight across the river on the ferry and into a fishing village."
-- [ ] Duel round colour variants once research has them (TUNING.md says all variant 0 for now).
+Owner, 2026-12-05: finish stages 1-3 and every basic feature for play testing before anything further. No stage 4 yet.
+- [ ] Merge origin/main first (e0871ac: stage 3 merged; Options "Start at stage" for testing; "More stages coming" after the last stage).
+- [ ] Duel round colour variants: research's numbers.json mode.duelVariants into tuning.js duelLineups.
+- [ ] Enemy edge guard (40 frames, original's spec), and the stage 2 lock 2 stall you saw (pot carrier at the screen's right edge): make sure no player can get stuck at any lock in stages 1-3.
+- [ ] Two-player (and three-player) camera rules from research's spec.
+- [ ] Research's beast hit frames; the overlord sitting still until its entrance if it shows in stages 1-3.
+- [ ] Anything research lists as missing from stages 1-3 (in-stage runner scenery, statues, events): build it or say why not.
+- [ ] Bot play-through of stages 1-3 at easy, normal and hard with 1, 2 and 3 players (tests); fix anything that stalls or breaks.
