@@ -23,7 +23,7 @@ import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
 import { startCamp } from "./sim/thief.js";
 import { FIRE, FLAME } from "./art/camp.js";
-import { playEvents } from "./sfx.js";
+import { playEvents, sceneSounds } from "./sfx.js";
 import { play as sound, unlock, applyVolumes, playMusic, stopMusic } from "./sound.js";
 
 const W = tuning.stage.screenWidth, H = 224, STEP = 1000 / 60;
@@ -171,7 +171,6 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   }
   showStage(1);
   const LAST = Math.max(...Object.keys(STAGES).map(Number));
-  const BOSS_MUSIC_AT = 0.85; // of the stage's length: the end fight's music (stand-in rule)
   const campBg = new Image(); campBg.src = "art/stages/camp.png";
   const mapImg = new Image(); mapImg.src = "art/stages/map.png"; // art's map between stages
   const heroIds = settings.heroes.map((h) => h.id);
@@ -232,8 +231,8 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       clearT = 0; music = null; playMusic("clear"); return;
     }
     if (!w.camp && !w.walkIn) {
-      const near = (w.camera?.x ?? 0) + W >= (w.camera?.length ?? Infinity) * BOSS_MUSIC_AT;
-      tune(w.actors.some((a) => a.type === "overlord" || a.type === "giant") || near ? "boss" : "stage");
+      const finalFight = w.lock != null && !!w.locks?.[w.lock]?.final; // the original starts boss music when the final lock engages
+      tune(w.actors.some((a) => a.type === "overlord" || a.type === "giant") || finalFight ? "boss" : "stage");
     }
     heroes.forEach((h, i) => { if (h.state === "out" && h.continues > 0) continues.ask(h, i); });
   }
@@ -297,6 +296,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   function draw() {
     const cx = Math.round(w.camera?.x ?? 0), top = S.street.top;
     g.fillStyle = "#16130f"; g.fillRect(0, 0, W, H);
+    if (!paused) for (const id of sceneSounds({ clear: clearT, map: mapT, mapFrom, camp: campT })) sound(id);
     if (mapT !== null) { // the map covers the screen, drawn on its own
       const pic = mapImg.complete && mapImg.naturalWidth ? mapImg : null;
       if ((drawMap(g, w, mapT++, { from: mapFrom, to: mapFrom + 1, picture: pic }) || mapSkip) && !paused) { mapT = null; go(); }

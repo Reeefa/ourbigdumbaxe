@@ -8,6 +8,7 @@
 // Ids are game/sound.js's (docs/SOUND-LIST.md); stand-ins until the real sounds come from the PC.
 
 import { play } from "./sound.js";
+import { tallyAt, mapAt } from "./screens/scenes.js";
 
 // Which enemy types are robots (they clank) and which are big (deep hits). By the art each type uses
 // (play.js ENEMY_ART): ape, rat, dog are animatronics; gulper, stalker, skitter, spore are aliens.
@@ -23,7 +24,7 @@ export function snapshot(w) {
     actors[a.id] = {
       kind: a.kind, type: a.type, group: a.group ?? null, state: a.state, boss: !!a.boss,
       hp: hpOf(a.health), lives: a.lives, pots: a.pots, magicLevel: a.magicLevel ?? null,
-      y: a.y ?? 0, move: a.move?.name ?? null, riding: a.riding ?? null, calm: !!a.calm, gone: !!a.gone,
+      x: Math.round(a.x ?? 0), y: a.y ?? 0, move: a.move?.name ?? null, riding: a.riding ?? null, calm: !!a.calm, gone: !!a.gone,
     };
   }
   const sp = w.spell;
@@ -36,7 +37,7 @@ export function snapshot(w) {
 }
 
 const robot = (a) => a.kind === "enemy" && a.group !== "local" && ROBOTS.has(a.type);
-const alien = (a) => a.kind === "enemy" && a.group !== "local" && !ROBOTS.has(a.type);
+const alien = (a) => a.kind === "enemy" && a.group !== "local" && a.type !== "thief" && !ROBOTS.has(a.type);
 const KNOCKED = new Set(["knocked", "fly", "thrown"]);
 export const SWINGS = { slash: "swing", jab: "swing2", comboHit: "swing", finisher: "finisher", heavySwing: "heavy", jumpAttack: "jumpatk", dashJumpThrust: "jumpatk", dashAttack: "jumpatk", backAttack: "swing2", downStab: "swing" };
 
@@ -55,6 +56,7 @@ export function soundEvents(prev, now) {
     // Hits: health went down.
     if (a.hp < b.hp) {
       if (a.kind === "hero") add("ouch");
+      else if (a.type === "thief") add("thiefhit"); // kicked: drops a pot or food
       else if (BIG.has(a.type) || a.boss) add("hitbig");
       else if (robot(a)) add("hitmetal");
       else add("hit");
@@ -67,6 +69,12 @@ export function soundEvents(prev, now) {
     if (a.state === "dead" && b.state !== "dead") add(robot(a) ? "robotdown" : "thud");
     if (a.state === "leave" && b.state !== "leave" && a.group === "local") add("dazed");
     if (a.state === "cheer" && b.state !== "cheer") add("friendly");
+    if (a.state === "thrown" && b.state !== "thrown") add("throw");
+    // Enemies starting an attack: animatronics whir, aliens snarl.
+    if (a.kind === "enemy" && a.move && a.move !== b.move) {
+      if (robot(a)) add("robot");
+      else if (alien(a)) add(a.type === "hulk" ? "alienbite" : "alien") // the gulper bites;
+    }
 
     if (a.kind === "hero") {
       if (a.move && a.move !== b.move && SWINGS[a.move]) add(SWINGS[a.move]);
@@ -84,6 +92,7 @@ export function soundEvents(prev, now) {
     if (a.kind === "beast") {
       if (a.state === "attack" && b.state !== "attack") add(a.type === "breathBeast" ? "breath" : "whip");
       if (a.hp < b.hp) add("beastcry");
+      if (a.state === "ridden" && a.x !== b.x && now.frame % 20 === 0) add("stomp"); // heavy steps while ridden
     }
   }
   // Spells: the cast, then the hit when damage lands.
@@ -95,6 +104,20 @@ export function soundEvents(prev, now) {
   if (now.go > 0 && prev.go === 0) add("go");
   if (now.bossOut && !prev.bossOut) add("bossin");
   if (now.stageDone && !prev.stageDone) add("clear");
+  return out;
+}
+
+// Sounds on the cards and the map (play.js passes its frame counters, null when not showing):
+// the stage-clear tally ticks while it counts, the map's note types, the marker arrives, morning breaks.
+export function sceneSounds({ clear = null, map = null, mapFrom = 1, camp = null } = {}) {
+  const out = [];
+  if (clear !== null && tallyAt([1], clear).counting && clear % 4 === 0) out.push("tally");
+  if (map !== null && map > 0) {
+    const a = mapAt(map, mapFrom), b = mapAt(map - 1, mapFrom);
+    if (a.typed > b.typed && a.shown.at(-1) !== " ") out.push("tally");
+    if (a.walk >= 1 && b.walk < 1) out.push("go");
+  }
+  if (camp === 0) out.push("life");
   return out;
 }
 
