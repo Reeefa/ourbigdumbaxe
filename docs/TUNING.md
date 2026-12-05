@@ -170,6 +170,7 @@ Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (
 | scrollFrom | `160` | px from the screen's left edge the heroes' midpoint (leftmost and rightmost hero) must pass for the screen to scroll | Research: modes.md "Screen locks and the camera", ROM 00D6A6-00D942 | confirmed |
 | scrollGapUnder | `224` | px: with two or more heroes the screen scrolls only while the leftmost and rightmost are under this far apart | Research: modes.md (three players: ours, leftmost and rightmost) | confirmed |
 | scrollSpeed | `1` | px/frame the screen scrolls, forward only | Research: modes.md | confirmed |
+| riddenBeastScreen | `[48, 272]` | px from the screen's left edge a hero's ridden beast is held between | Research: modes.md (ROM 004BE0-004C46) | confirmed |
 | spawnOffscreen | `40` | px outside the screen edge where a wave enemy appears | Fight: our own layouts (rule 2) | guess |
 | local | `{"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25}` | frames, px/frame | Owner's story (locals are never killed): fight's numbers | owner's addition |
 

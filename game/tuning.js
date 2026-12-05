@@ -156,6 +156,7 @@ export const tuning = {
     scrollFrom: 160,
     scrollGapUnder: 224,
     scrollSpeed: 1,
+    riddenBeastScreen: [48,272],
     spawnOffscreen: 40,
     local: {"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25},
     // Fleeing villagers (research: stages.md gap list, actors 52-58): scenery that can't be hit, running across the

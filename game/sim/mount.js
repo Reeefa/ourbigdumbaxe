@@ -111,6 +111,8 @@ function tryMount(world, b) {
   for (const a of world.actors) {
     if ((a.kind !== "hero" && a.kind !== "enemy") || a.gone || !canMount(a)) continue;
     if (a.kind === "enemy" && a.goingFor !== b.id) continue;
+    const cam = world.camera;
+    if (a.kind === "hero" && cam && (b.x < cam.x + 8 || b.x > cam.x + cam.width - 8)) continue; // only a beast on the screen
     if (a.y !== b.y || !overlaps(bodyBox(a), bodyBox(b))) continue;
     b.state = "mounting"; b.t = 0; b.riderId = a.id;
     a.state = "mount"; a.t = 0; a.vx = a.vz = 0; a.goingFor = null; a.move = null;

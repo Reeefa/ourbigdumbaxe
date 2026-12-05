@@ -157,8 +157,15 @@ export function stepStage(w, addEnemy) {
   }
   if (w.endIn > 0 && --w.endIn === 0) w.stageDone = true;
 
-  // Keep heroes on the screen.
+  // Keep heroes on the screen (research: modes.md, heroes held between the screen's edges; a ridden beast between
+  // 48 and 272), whatever they're doing: riding, getting on, held by a giant.
   w.bounds.xMin = C.x + 8; w.bounds.xMax = C.x + C.width - 8;
+  for (const h of heroes) {
+    const ride = h.riding && w.actors.find((b) => b.id === h.riding);
+    const [lo, hi] = ride ? [C.x + T.riddenBeastScreen[0], C.x + T.riddenBeastScreen[1]] : h.state === "held" ? [C.x, C.x + C.width] : [w.bounds.xMin, w.bounds.xMax];
+    const x = Math.min(Math.max(h.x, lo), hi);
+    if (x !== h.x) { h.x = x; if (ride) ride.x = x; }
+  }
 }
 
 // Is this actor on the screen (for anything that leaves it)?
