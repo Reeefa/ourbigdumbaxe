@@ -6,4 +6,4 @@ Owner, 2026-12-05: finish stages 1-3 and every basic feature for play testing be
 - [x] Two-player (and three-player) camera rules from research's spec.
 - [x] Research's beast hit frames; the overlord sitting still until its entrance if it shows in stages 1-3.
 - [x] Anything research lists as missing from stages 1-3 (in-stage runner scenery, statues, events): build it or say why not.
-- [ ] Bot play-through of stages 1-3 at easy, normal and hard with 1, 2 and 3 players (tests); fix anything that stalls or breaks.
+- [x] Bot play-through of stages 1-3 at easy, normal and hard with 1, 2 and 3 players (tests); fix anything that stalls or breaks.
