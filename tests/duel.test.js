@@ -45,12 +45,14 @@ test("every round's line-up and bars, as research's table", () => {
   const want = ["soldierA", "soldierB", "tallSoldier", "soldierB,soldierB", "soldierA,soldierA", "knight,knight", "soldierA,soldierA", "hulk",
     "tallSoldier,tallSoldier", "giant,giant", "soldierA,soldierA,soldierB", "tallSoldier,tallSoldier", "giant,giant", "knight,knight,knight", "hulk,hulk"];
   const riders = [0, 1, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0];
+  const variants = [0, 1, 0, 1, 2, 0, 3, 0, 1, 0, 4, 2, 2, 2, 2]; // research: mode.duelVariants
   const w = createDuel({ heroes: [{ role: "fighter" }] });
   for (let r = 1; r <= 15; r++) {
     assert.equal(w.duel.round, r);
     assert.equal(foes(w).map((e) => e.type).join(","), want[r - 1], `round ${r}`);
     assert.ok(foes(w).every((e) => e.health.bars === MD.duelEnemyBars[r - 1]), `round ${r} bars`);
     assert.equal(foes(w).filter((e) => e.riding).length, riders[r - 1], `round ${r} riders`);
+    assert.ok(foes(w).every((e) => e.variant === variants[r - 1]), `round ${r} colour variant`);
     winRound(w);
     nextRound(w);
   }

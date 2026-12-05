@@ -21,7 +21,7 @@ function play(w, frames = 60 * 60 * 10) {
   const seen = new Set();
   for (let i = 0; i < frames && !w.stageDone; i++) {
     stepWorld(w, heroesOf(w).map((h) => bot(w, h, i)));
-    log.max = Math.max(log.max, enemies(w).filter((e) => !e.boss && !e.calm && !beaten(e) && !e.gone).length);
+    log.max = Math.max(log.max, enemies(w).filter((e) => !e.boss && !e.extra && !e.calm && !beaten(e) && !e.gone).length);
     for (const a of w.actors) {
       if (seen.has(a.id)) continue;
       seen.add(a.id);
@@ -41,7 +41,7 @@ test("stage 3's pacing: 18 / 21 / 23 enemies, 8 locks, waves only at the last, 3
   assert.ok(last.final && last.at === S.length);
   assert.deepEqual(last.waves[0].map((r) => r.kind), Array(4).fill("tallSoldier"));
   assert.deepEqual(["easy", "normal"].map((d) => last.waves[0].filter((r) => OK[d].includes(r.flag ?? 0)).length), [3, 4]);
-  assert.equal(S.spawns.filter((r) => r.kind === "giant" && !r.boss).length, 2);
+  assert.equal(S.spawns.filter((r) => r.kind === "giant" && !r.boss && r.extra).length, 2);
   assert.equal(S.spawns.filter((r) => r.kind === "thrower").length, 2);
   assert.ok(all().every((r) => !r.group), "no locals on the ferry");
   // Soldiers get tougher on the way: variants 1, then 3, then 5.

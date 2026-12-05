@@ -85,7 +85,8 @@ export const tuning = {
     body: {"tailBeast":[0,24,24,16],"breathBeast":[0,24,24,16],"sweepBeast":[0,24,24,24]},
     enemyClaim: {"onScreenFrom":16,"onScreenTo":304,"onePerBeast":true,"walkSpeed":1.25,"pick":"nearest eligible enemy (sideways + depth gap)"},
     enemyRider: {"near":48,"attackUnder":80,"far":115,"lineUp":8,"walk":[1,1]},
-    attackHits: {"tailBeast":[[6,5]],"breathBeast":[[6,6,0],[12,6,1],[18,12,2]],"sweepBeast":[[4,5],[17,5]]},
+    // Research: mounts.md "Beast hit frames" (scripts 00681A, 006824, 006846): [first frame, frames(, breath reach step)].
+    attackHits: {"tailBeast":[[6,5]],"breathBeast":[[0,3,0],[3,3,1],[6,2,2],[8,1,1],[9,1,2],[10,1,1],[11,1,2],[12,1,1],[13,1,2],[14,1,1],[15,1,2],[16,1,1],[17,2,2],[19,3,1],[22,3,0]],"sweepBeast":[[2,2],[9,2],[15,2],[22,2]]},
     sweepTurnAt: 13,
   },
 
@@ -109,6 +110,12 @@ export const tuning = {
     knight: {"attackUnder":55,"alternatesLowThrust":true,"randomOf8":{"doubleCut":4,"tripleCut":2,"hopAttack":2},"leapChance":0.5,"leapRunsPast":56,"leapUp":7.5,"leapSidewaysFactor":0.25,"hopCrouch":10,"hopUp":4},
     braces: ["hulk","overlord"],
     nearEdge: 32,
+    // An enemy that gets up at the screen edge (off it, or within nearEdge of it) can't be hit for this many
+    // frames more (research: enemies.md "Getting hit", ROM 005C30-005C5A).
+    edgeGuardFrames: 40,
+    // Ours: px inside the screen's edges an enemy that has come on stays within while it fights (enemy.js
+    // keepOnScreen); a hero backed against an edge is attacked from the side with room (ai.js).
+    keepOnScreen: 8,
     pauseAfterFlinch: 20,
     giantHoldOffset: 24,
     farFramesBeforeDash: 12,
@@ -147,9 +154,14 @@ export const tuning = {
     screenWidth: 320,
     goMarkerFrames: 55,
     scrollFrom: 160,
-    keepBehindOnScreen: 16,
+    scrollGapUnder: 224,
+    scrollSpeed: 1,
+    riddenBeastScreen: [48,272],
     spawnOffscreen: 40,
     local: {"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25},
+    // Fleeing villagers (research: stages.md gap list, actors 52-58): scenery that can't be hit, running across the
+    // screen; speed by setting (easy, normal, hard: a guess at which of the three goes with what).
+    fleeSpeeds: [1.25,1.375,1.5],
   },
 
   // score: Rules of the run: lives, health, continues, scoring, difficulty.
@@ -181,24 +193,24 @@ export const tuning = {
     duelRounds: 15,
     duelEnemyBars: [2,2,4,2,3,2,4,7,5,5,3,5,7,5,8],
     duelHeroBars: 10,
-    // fight: the duel in full (research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups).
+    // fight: the duel in full (research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mode.duelVariants).
     duel: {"lives":1,"pots":0,"continues":0,"scoreAddsBarsLeft":true},
     duelLineups: [
-      [{"kind":"soldierA"}],
-      [{"kind":"soldierB","beast":"tailBeast"}],
-      [{"kind":"tallSoldier"}],
-      [{"kind":"soldierB"},{"kind":"soldierB"}],
-      [{"kind":"soldierA","beast":"breathBeast"},{"kind":"soldierA","beast":"breathBeast"}],
-      [{"kind":"knight"},{"kind":"knight"}],
-      [{"kind":"soldierA","beast":"tailBeast"},{"kind":"soldierA","beast":"breathBeast"}],
-      [{"kind":"hulk"}],
-      [{"kind":"tallSoldier"},{"kind":"tallSoldier"}],
-      [{"kind":"giant"},{"kind":"giant"}],
-      [{"kind":"soldierA"},{"kind":"soldierA"},{"kind":"soldierB"}],
-      [{"kind":"tallSoldier"},{"kind":"tallSoldier"}],
-      [{"kind":"giant"},{"kind":"giant"}],
-      [{"kind":"knight"},{"kind":"knight"},{"kind":"knight"}],
-      [{"kind":"hulk"},{"kind":"hulk"}]
+      [{"variant":0,"kind":"soldierA"}],
+      [{"variant":1,"kind":"soldierB","beast":"tailBeast"}],
+      [{"variant":0,"kind":"tallSoldier"}],
+      [{"variant":1,"kind":"soldierB"},{"variant":1,"kind":"soldierB"}],
+      [{"variant":2,"kind":"soldierA","beast":"breathBeast"},{"variant":2,"kind":"soldierA","beast":"breathBeast"}],
+      [{"variant":0,"kind":"knight"},{"variant":0,"kind":"knight"}],
+      [{"variant":3,"kind":"soldierA","beast":"tailBeast"},{"variant":3,"kind":"soldierA","beast":"breathBeast"}],
+      [{"variant":0,"kind":"hulk"}],
+      [{"variant":1,"kind":"tallSoldier"},{"variant":1,"kind":"tallSoldier"}],
+      [{"variant":0,"kind":"giant"},{"variant":0,"kind":"giant"}],
+      [{"variant":4,"kind":"soldierA"},{"variant":4,"kind":"soldierA"},{"variant":4,"kind":"soldierB"}],
+      [{"variant":2,"kind":"tallSoldier"},{"variant":2,"kind":"tallSoldier"}],
+      [{"variant":2,"kind":"giant"},{"variant":2,"kind":"giant"}],
+      [{"variant":2,"kind":"knight"},{"variant":2,"kind":"knight"},{"variant":2,"kind":"knight"}],
+      [{"variant":2,"kind":"hulk"},{"variant":2,"kind":"hulk"}]
     ],
     // The arena is ours: one 320 px screen with the stages' floor depth; the original's start spots are 96 px in
     // from its left edge and 96 px in from its right (x 800 and 944 of 704-1024).

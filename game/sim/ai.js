@@ -107,9 +107,15 @@ export function think(world, e) {
   // The tall soldier spins to hit a hero behind it (twice, turning, if there's one in front too).
   if (e.type === "tallSoldier" && !e.riding) { const spin = spinPick(world, e); if (spin) return spin; }
 
-  const side = e.mode === "right" ? 1 : e.mode === "left" ? -1 : Math.sign(e.x - h.x) || 1;
+  let side = e.mode === "right" ? 1 : e.mode === "left" ? -1 : Math.sign(e.x - h.x) || 1;
   const dx = e.x - h.x, adx = Math.abs(dx), dz = h.z - e.z, adz = Math.abs(dz);
   const sp = spacingOf(e, world), v = speedOf(e);
+  // Ours: a hero backed against the screen's edge is attacked from the side with room.
+  if (world.camera && e.entered && !e.riding) {
+    const C = world.camera, k = E().keepOnScreen;
+    const room = (s) => { const t = h.x + s * sp.near; return t >= C.x + k && t <= C.x + C.width - k; };
+    if (!room(side) && room(-side)) side = -side;
+  }
   e.facing = Math.sign(-dx) || e.facing;
 
   if (Math.sign(dx || side) !== side) return wrongSide(world, e, h, side, v);

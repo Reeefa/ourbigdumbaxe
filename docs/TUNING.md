@@ -102,8 +102,8 @@ The three beasts and riding them.
 | body | (see tuning.js) | beast body boxes | Research: frame tables 0597A2, 05B24A | confirmed |
 | enemyClaim | (see tuning.js) | which enemy goes for a free beast, and how fast | Research: 00965C-00974A | confirmed |
 | enemyRider | `{"near":48,"attackUnder":80,"far":115,"lineUp":8,"walk":[1,1]}` | px, px/frame | Research: mounts.md enemy riders (also in enemy.spacing.riding) | confirmed |
-| attackHits | (see tuning.js) | per beast: [first frame, frames(, breath reach step)] the hit is out | Fight: placed in each attack's frames from mounts.md poses | guess (asked research) |
-| sweepTurnAt | `13` | frame the sweep beast turns between its two halves | Research: two halves of 13 | likely |
+| attackHits | (see tuning.js) | per beast: [first frame, frames(, breath reach step)] the hit is out; tail 6-10; breath out 0-24, reach 76/92/108 by frame; sweep 2-3, 9-10, then 15-16, 22-23 on the other side | Research: mounts.md "Beast hit frames", scripts 00681A, 006824, 006846 | confirmed |
+| sweepTurnAt | `13` | frame the sweep beast turns between its two halves | Research: mounts.md "Beast hit frames" | confirmed |
 
 ## enemy
 
@@ -141,7 +141,9 @@ Enemy kinds, health by variant, ranges.
 | tallSpin | `{"behindUnder":56,"bothSidesUnder":58}` | px | Research: enemies.md attack table | confirmed |
 | knight | see "Knight, corrected" below | | Research | confirmed |
 | braces | `["hulk","overlord"]` | kinds that back away from a running or dash-attacking hero | Research: 0062D8 | confirmed |
-| nearEdge | `32` | px from the screen edge where lineUpAtEdge applies | Guess: research has "near the screen edge", not how near | guess |
+| nearEdge | `32` | px from the screen edge where lineUpAtEdge applies, and where getting up counts as "at the screen edge" for edgeGuardFrames | Guess: research has "near the screen edge", not how near | guess |
+| edgeGuardFrames | `40` | frames more an enemy can't be hit after getting up at the screen edge | Research: enemies.md "Getting hit", ROM 005C30-005C5A | confirmed |
+| keepOnScreen | `8` | px inside the screen's edges an enemy stays within while it fights; a hero backed against an edge is attacked from the side with room | Ours: so no lock can stall (stage 2, lock 2: hero and soldier pinned together at the right edge) | ours |
 | overlordCastEvery | `180` | frames | Research: ROM 005450 | confirmed |
 | scoreStageMultiplier | `[1,1,2,2,3,3,3,3]` | by stage 1-7 | Research: ROM 001EF8 | confirmed |
 | flinchFrames | `15` | frames (hittable again when it ends) | Research: 005B76 | confirmed |
@@ -165,8 +167,10 @@ Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (
 | pickupPopUp | `7` | px/frame | Research: ROM 002842 | confirmed |
 | screenWidth | `320` | px | Research: stages.md (the screen is 320 wide) | confirmed |
 | goMarkerFrames | `55` | frames after a lock clears before scrolling resumes | Research: stages.md | likely |
-| scrollFrom | `160` | px from the screen's left edge where a hero starts pushing the screen on | Fight: screen middle | guess |
-| keepBehindOnScreen | `16` | px: the screen never scrolls so far that a hero behind drops off it | Fight | guess |
+| scrollFrom | `160` | px from the screen's left edge the heroes' midpoint (leftmost and rightmost hero) must pass for the screen to scroll | Research: modes.md "Screen locks and the camera", ROM 00D6A6-00D942 | confirmed |
+| scrollGapUnder | `224` | px: with two or more heroes the screen scrolls only while the leftmost and rightmost are under this far apart | Research: modes.md (three players: ours, leftmost and rightmost) | confirmed |
+| scrollSpeed | `1` | px/frame the screen scrolls, forward only | Research: modes.md | confirmed |
+| riddenBeastScreen | `[48, 272]` | px from the screen's left edge a hero's ridden beast is held between | Research: modes.md (ROM 004BE0-004C46) | confirmed |
 | spawnOffscreen | `40` | px outside the screen edge where a wave enemy appears | Fight: our own layouts (rule 2) | guess |
 | local | `{"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25}` | frames, px/frame | Owner's story (locals are never killed): fight's numbers | owner's addition |
 
@@ -292,7 +296,6 @@ Research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mo
 | Key | Value | Unit | From | Confidence |
 | --- | --- | --- | --- | --- |
 | duel | lives 1, pots 0, continues 0, bars left added to points after round 15 | | Research: ROM 00A0A2-00A3F8 | confirmed |
-| duelLineups | 15 rounds of kinds (and beasts) | | Research: ROM 0752B0 groups 0x15-0x23 | confirmed; "tail/breath beast" read as our breath beast, "sweep beast" as our tail beast (likely) |
+| duelLineups | 15 rounds of kinds (and beasts); colour variant by round 0, 1, 0, 1, 2, 0, 3, 0, 1, 0, 4, 2, 2, 2, 2 (same for every enemy in the round) | | Research: ROM 0752B0 groups 0x15-0x23; variants numbers.json mode.duelVariants | confirmed; "tail/breath beast" read as our breath beast, "sweep beast" as our tail beast (likely) |
 | duelArena | 320 wide, floor 72 deep, start x 96 and 224 at depth 36, enemies enter 24 px off the sides at depths 30/50/16 | px | Ours: the original's arena is 128 px deep with starts 96 px from each side; we keep the stages' floor depth for the art | ours |
 
-Not set by research: the colour variant of each duel round (all variant 0 for now: guess).

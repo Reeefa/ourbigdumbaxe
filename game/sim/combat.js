@@ -146,6 +146,12 @@ const lieFrames = (a) => (a.state === "down" && a.fromThrow && !isHero(a) ? tuni
   : isHero(a) ? tuning.score.lieFrames : tuning.enemy.lieFrames);
 const getUpFrames = (a) => (isHero(a) ? tuning.score.getUpFrames : tuning.enemy.getUpFrames);
 
+// Off the screen or within nearEdge of its edge (for the enemy's edge guard).
+const atScreenEdge = (world, a) => {
+  const C = world.camera;
+  return !!C && (a.x - C.x < tuning.enemy.nearEdge || C.x + C.width - a.x < tuning.enemy.nearEdge);
+};
+
 // One frame of a hit reaction. Returns true while the actor is busy reacting (no control).
 export function stepReaction(world, a) {
   const S = tuning.score, H = tuning.hero;
@@ -182,6 +188,7 @@ export function stepReaction(world, a) {
         if (beaten(a) && a.group === "local") { react(a, "leave"); a.calm = true; }
         else react(a, "stand");
         if (isHero(a)) a.guard = S.guardAfterGetUp;
+        else if (atScreenEdge(world, a)) a.guard = tuning.enemy.edgeGuardFrames;
       }
       return true;
     case "dazed":

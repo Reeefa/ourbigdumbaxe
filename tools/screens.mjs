@@ -301,6 +301,7 @@ export const SCENES = [
   { name: "title", about: "the first screen the page opens on", run: async (page) => { await page.waitForSelector(".menus .title-screen"); } },
   { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
   { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },
+  { name: "stage1-runners", about: "stage 1 by the minibus: two locals run for it as the robots come", run: onStage(1, 384, 40) },
   { name: "stage3-ferry", about: "stage 3 on the ferry deck, two players, the first soldiers coming", run: onStage(3, 120, 200) },
   { name: "stage3-docks", about: "stage 3 on the docks' plank ramp, the pot carriers", run: onStage(3, 560, 200) },
   { name: "stage3-tree", about: "stage 3's end fight under the big tree: the tall soldiers", run: onStage(3, 1501, 160) },

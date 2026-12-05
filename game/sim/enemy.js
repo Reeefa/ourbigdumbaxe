@@ -154,6 +154,7 @@ export function stepEnemy(world, e) {
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
   if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
   if (e.state === "leave") { stepLeave(world, e); return e; }
+  if (e.state === "flee") { stepFlee(world, e); return e; }
   if (e.state === "attack") { if (BOSS_MOVES.has(e.move?.name)) stepBossMove(world, e); else stepEnemyAttack(world, e); }
   else if (e.state === "dash") stepDash(world, e);
   else if (e.state === "rush") stepRush(world, e);
@@ -193,6 +194,14 @@ export function stepShot(world, s) {
   if (Math.abs(s.x - s.x0) > S.range || s.x < world.bounds.xMin || s.x > world.bounds.xMax) s.gone = true;
 }
 
+// A fleeing villager: straight across at its speed, gone once well past the far edge.
+function stepFlee(world, e) {
+  e.x += e.facing * e.fleeSpeed;
+  e.t++;
+  const C = world.camera;
+  if (C ? (e.facing > 0 ? e.x > C.x + C.width + 64 : e.x < C.x - 64) : e.t > 600) e.gone = true;
+}
+
 // A local walking off: away from the screen's nearer edge, gone once well off it.
 function stepLeave(world, e) {
   const C = world.camera;
@@ -207,7 +216,7 @@ function stepLeave(world, e) {
 function keepOnScreen(world, e) {
   const C = world.camera;
   if (!C || e.state === "leave" || e.calm) return;
-  const lo = C.x + 8, hi = C.x + C.width - 8;
+  const k = tuning.enemy.keepOnScreen, lo = C.x + k, hi = C.x + C.width - k;
   if (!e.entered) { if (e.x >= lo && e.x <= hi) e.entered = true; else return; }
   if (["stand", "walk", "attack", "rush"].includes(e.state)) {
     const x = Math.min(Math.max(e.x, lo), hi);

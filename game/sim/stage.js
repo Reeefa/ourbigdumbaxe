@@ -72,13 +72,16 @@ export function walkInInputs(w, inputs) {
   return inputs.map(() => ({}));
 }
 
-const regulars = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.boss && !a.calm && !beaten(a));
+const regulars = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.boss && !a.extra && !a.calm && !beaten(a));
+// Bosses and `extra` spawns (the mid-stage giants) take the extra slots (research: stages.md "How many at once").
+const extras = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && (a.boss || a.extra) && !a.calm && !beaten(a));
 const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.gone && !a.calm && !beaten(a));
 
 function spawn(w, r, addEnemy) {
   const C = w.camera, off = ST().spawnOffscreen;
   const x = r.x ?? (r.side === "left" ? C.x - off : C.x + C.width + off);
   if (r.item) { const p = dropPickup(w, { x: r.x, z: r.z ?? 40, y: 0, facing: 1 }, r.item); p.vx = 0; return p; }
+  if (r.runner) return fleeing(w, r, x, addEnemy);
   let beast = null;
   if (r.beast) {
     beast = createBeast(w, { type: r.beast, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1 });
@@ -86,8 +89,17 @@ function spawn(w, r, addEnemy) {
   }
   const e = addEnemy(w, { kind: r.kind, variant: r.variant ?? 0, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: r.group ?? null });
   if (r.boss) e.boss = true;
+  if (r.extra) e.extra = true;
   if (beast) { e.riding = beast.id; beast.riderId = e.id; beast.state = "ridden"; }
   if (!r.group && !w.robotsHere) robotsArrive(w);
+  return e;
+}
+
+// A fleeing villager: a local running across the screen, away from the trouble; can't be hit, never fights.
+function fleeing(w, r, x, addEnemy) {
+  const e = addEnemy(w, { kind: r.kind ?? "soldierA", x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: "local" });
+  const i = ["easy", "normal", "hard"].indexOf(w.difficulty);
+  Object.assign(e, { calm: true, runner: true, state: "flee", t: 0, fleeSpeed: ST().fleeSpeeds[Math.max(0, i)] });
   return e;
 }
 
@@ -101,7 +113,8 @@ function robotsArrive(w) {
   }
 }
 
-const slotFree = (w, r) => r.boss || r.item || (r.beast && !r.kind) || regulars(w).length < ST().maxRegularEnemies;
+const slotFree = (w, r) => r.item || r.runner || (r.beast && !r.kind)
+  || (r.boss || r.extra ? extras(w).length < ST().bossSlots : regulars(w).length < ST().maxRegularEnemies);
 
 // One frame of the stage, after everyone has moved.
 export function stepStage(w, addEnemy) {
@@ -109,15 +122,16 @@ export function stepStage(w, addEnemy) {
   const C = w.camera, T = ST();
   const heroes = w.actors.filter((a) => a.kind === "hero" && a.state !== "out");
 
-  // Scroll: the front hero pushes the screen on past scrollFrom, but never so far that a hero behind drops
-  // off the left edge, never past the next lock that hasn't been cleared, never past the stage's end.
+  // Scroll (research: modes.md "Screen locks and the camera"): forward only, scrollSpeed px a frame, while the
+  // heroes' midpoint (leftmost and rightmost hero) is right of scrollFrom on the screen and they are under
+  // scrollGapUnder apart; so a hero behind holds the screen back. Never past the next lock not yet cleared,
+  // never past the stage's end.
   if (heroes.length && w.lock === null && w.go === 0) {
     const front = Math.max(...heroes.map((h) => h.x)), back = Math.min(...heroes.map((h) => h.x));
     const next = w.locks.find((l) => l.state === "ahead");
-    let want = Math.min(front - T.scrollFrom, back - T.keepBehindOnScreen);
-    if (next) want = Math.min(want, next.at - C.width);
-    want = Math.min(want, C.length - C.width);
-    if (want > C.x) C.x = want;
+    let stop = C.length - C.width;
+    if (next) stop = Math.min(stop, next.at - C.width);
+    if ((front + back) / 2 - C.x > T.scrollFrom && front - back < T.scrollGapUnder) C.x = Math.min(C.x + T.scrollSpeed, Math.max(stop, C.x));
     // Engage a lock when the screen's right edge reaches it.
     if (next && C.x + C.width >= next.at) { w.lock = w.locks.indexOf(next); next.state = "on"; }
   }
@@ -143,8 +157,15 @@ export function stepStage(w, addEnemy) {
   }
   if (w.endIn > 0 && --w.endIn === 0) w.stageDone = true;
 
-  // Keep heroes on the screen.
+  // Keep heroes on the screen (research: modes.md, heroes held between the screen's edges; a ridden beast between
+  // 48 and 272), whatever they're doing: riding, getting on, held by a giant.
   w.bounds.xMin = C.x + 8; w.bounds.xMax = C.x + C.width - 8;
+  for (const h of heroes) {
+    const ride = h.riding && w.actors.find((b) => b.id === h.riding);
+    const [lo, hi] = ride ? [C.x + T.riddenBeastScreen[0], C.x + T.riddenBeastScreen[1]] : h.state === "held" ? [C.x, C.x + C.width] : [w.bounds.xMin, w.bounds.xMax];
+    const x = Math.min(Math.max(h.x, lo), hi);
+    if (x !== h.x) { h.x = x; if (ride) ride.x = x; }
+  }
 }
 
 // Is this actor on the screen (for anything that leaves it)?
