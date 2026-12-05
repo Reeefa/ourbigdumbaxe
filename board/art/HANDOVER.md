@@ -1,5 +1,5 @@
 # art: handover
-Status: enemy dash/leap/hop frames fixed, stages 1-3 frame audit clean, owner's joins rule recorded; stage 3 seams need new pictures (offered).
-- Owner (2026-12-05): design joins on very similar or plain scenery, never half a shop (docs/SESSIONS.md, docs/ART.md).
-- Stage 3 seams can't be blended; redo stage3-2 (and 3-3's left edge) if the owner says yes.
-- Research's stages 1-3 gap list: nothing received yet.
+Status: NEXT done; stage backgrounds on hold until after play testing (owner); waiting for a new NEXT list.
+- Owner (2026-12-05): no background work until after play testing; then redesign, with joins on similar or plain scenery.
+- Research's gap list: statues wait with the backgrounds; fleeing villagers only if fight and the owner take them up.
+- Ready to merge: art 87490eb (enemy dash/leap/hop frames) plus the docs note.
