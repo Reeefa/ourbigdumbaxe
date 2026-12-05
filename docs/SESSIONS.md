@@ -55,9 +55,12 @@ Our own pictures, drawn in code first. Owns `game/art/`, `tools/art/`, `docs/ART
 - Poses for every move fight needs (it sends the list). ComfyUI and Midjourney requests go in
   `docs/ART.md`.
 - Show every new picture to the owner in the chat.
-- Stage backgrounds: one long Midjourney picture per stage, not three (owner, 2026-12-04); ratio to match
-  the game (length:224, about 17:2), 48:9 if that fails.
-  Layout on `tools/art/long-stage.py guide`, cut with `tools/art/long-stage.py cut`.
+- Stage backgrounds: Midjourney pictures in sections, joins blended (`tools/art/blend-joins.py`); the one long
+  picture trial (2026-12-04) lost too much detail.
+- No work on stage backgrounds until after play testing; they'll be redesigned then (owner, 2026-12-05).
+- Design the joins between sections (owner, 2026-12-05): keep the scenery either side of a join very similar, or
+  plain (open sky, water, the same wall or fence), never half a shop or a building cut by the join, so the next
+  Midjourney pictures blend well.
 
 ## 5. UI (`ui`)
 What the player touches and hears. Owns `game/style.css`, `game/screens/`, `game/input.js`,

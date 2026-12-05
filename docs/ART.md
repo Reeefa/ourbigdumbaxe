@@ -206,6 +206,14 @@ The owner (2026-12-03): stage 1 starts here for now; it can be recut later.
 ## ComfyUI and Midjourney requests
 The owner makes stage backgrounds in Midjourney from a blurred layout picture and a prompt (as for Rancher).
 
+**Backgrounds on hold (owner, 2026-12-05)**: no more work on stage backgrounds (seams, recuts, new pictures, scenery like the statues) until after play testing; they'll be redesigned then.
+
+**Joins (owner, 2026-12-05)**: design every join between sections on very similar or plain scenery (open sky, water,
+the same wall or fence carried across), never half a shop or a building cut by the join, so the pictures blend.
+Stage 3's joins break this (x 614: open river, then the ferry's cabin starts mid-deck; x 1187: hill and jetty cut
+off), and blending can't hide that: `blend-joins.py stage3 3` changes nothing there. Fixing them needs new
+stage3-2 / stage3-3 pictures designed this way.
+
 **One long picture per stage (owner, 2026-12-04)**, not three 20:7 pieces, so there are no joins. The ratio that matches
 the game is the stage's length : 224 (stage 1, 1904 px: `--ar 17:2`; stage 2, 1952 px: `--ar 61:7`). Midjourney calls
 anything past 2:1 experimental (our 20:7 worked), so if 17:2 comes out stretched or repeating, 48:9 also works: the top
