@@ -1,5 +1,4 @@
 # research handover
-Status: duel round variants done (branch research d280006); stage 3 check waits for fight's layout on branch fight.
-- numbers.json mode.duelVariants = [0,1,0,1,2,0,3,0,1,0,4,2,2,2,2]; note sent to fight to put them in tuning.js duelLineups.
-- Branch research is now main b4fedaa + one commit (old research history was already merged).
-- Next: compare fight's stage 3 layout with docs/research/stages.md once it lands on branch fight.
+Status: stage 3 checked and stages 1-3 gap list sent to fight, art, ui and lead (branch research 6719d0d).
+- stages.md: slot count corrected to 4 regular + 2 extra slots.
+- Open: what the statues do (stages 2, 3), where boss music (cmd 23) and screen tint (cmds 18-20) sit in stages 1-3; needs the ROM from Drive.
