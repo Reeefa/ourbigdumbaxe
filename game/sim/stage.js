@@ -109,15 +109,16 @@ export function stepStage(w, addEnemy) {
   const C = w.camera, T = ST();
   const heroes = w.actors.filter((a) => a.kind === "hero" && a.state !== "out");
 
-  // Scroll: the front hero pushes the screen on past scrollFrom, but never so far that a hero behind drops
-  // off the left edge, never past the next lock that hasn't been cleared, never past the stage's end.
+  // Scroll (research: modes.md "Screen locks and the camera"): forward only, scrollSpeed px a frame, while the
+  // heroes' midpoint (leftmost and rightmost hero) is right of scrollFrom on the screen and they are under
+  // scrollGapUnder apart; so a hero behind holds the screen back. Never past the next lock not yet cleared,
+  // never past the stage's end.
   if (heroes.length && w.lock === null && w.go === 0) {
     const front = Math.max(...heroes.map((h) => h.x)), back = Math.min(...heroes.map((h) => h.x));
     const next = w.locks.find((l) => l.state === "ahead");
-    let want = Math.min(front - T.scrollFrom, back - T.keepBehindOnScreen);
-    if (next) want = Math.min(want, next.at - C.width);
-    want = Math.min(want, C.length - C.width);
-    if (want > C.x) C.x = want;
+    let stop = C.length - C.width;
+    if (next) stop = Math.min(stop, next.at - C.width);
+    if ((front + back) / 2 - C.x > T.scrollFrom && front - back < T.scrollGapUnder) C.x = Math.min(C.x + T.scrollSpeed, Math.max(stop, C.x));
     // Engage a lock when the screen's right edge reaches it.
     if (next && C.x + C.width >= next.at) { w.lock = w.locks.indexOf(next); next.state = "on"; }
   }

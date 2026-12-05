@@ -167,8 +167,9 @@ Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (
 | pickupPopUp | `7` | px/frame | Research: ROM 002842 | confirmed |
 | screenWidth | `320` | px | Research: stages.md (the screen is 320 wide) | confirmed |
 | goMarkerFrames | `55` | frames after a lock clears before scrolling resumes | Research: stages.md | likely |
-| scrollFrom | `160` | px from the screen's left edge where a hero starts pushing the screen on | Fight: screen middle | guess |
-| keepBehindOnScreen | `16` | px: the screen never scrolls so far that a hero behind drops off it | Fight | guess |
+| scrollFrom | `160` | px from the screen's left edge the heroes' midpoint (leftmost and rightmost hero) must pass for the screen to scroll | Research: modes.md "Screen locks and the camera", ROM 00D6A6-00D942 | confirmed |
+| scrollGapUnder | `224` | px: with two or more heroes the screen scrolls only while the leftmost and rightmost are under this far apart | Research: modes.md (three players: ours, leftmost and rightmost) | confirmed |
+| scrollSpeed | `1` | px/frame the screen scrolls, forward only | Research: modes.md | confirmed |
 | spawnOffscreen | `40` | px outside the screen edge where a wave enemy appears | Fight: our own layouts (rule 2) | guess |
 | local | `{"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25}` | frames, px/frame | Owner's story (locals are never killed): fight's numbers | owner's addition |
 
