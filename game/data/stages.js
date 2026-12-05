@@ -111,4 +111,57 @@ export const STAGES = {
       ]] },
     ],
   },
+  3: {
+    // Across the river on the ferry, over the docks and into a fishing village. Pacing from research
+    // (stages.md, stage 3): 8 locks with no waves until the last, 18 / 21 / 23 enemies on easy / normal / hard,
+    // soldiers getting tougher (variants 1, 3, 5), 2 pot carriers, two giants mid-stage that wait for a free
+    // slot, and 3-4 tall soldiers together at the end (no hulk, no giant).
+    // Art (art, 2026-12-04): 0-613 ferry deck, 614-1186 docks (plank ramp down to sand about 900-1000),
+    // 1187-1820 the village on sand; the end fight under the big tree (about 1500-1650).
+    length: 1821,
+    street: { top: 147, depth: 72 },
+    art: ["stage3-1.png", "stage3-2.png", "stage3-3.png"],
+    spawns: [
+      // On the ferry: they were already aboard, some come up from the stern.
+      { at: 380, kind: "soldierA", variant: 1, side: "right", z: 24, flag: 2 },
+      { at: 420, kind: "soldierA", variant: 1, side: "right", z: 52 },
+      { at: 460, kind: "soldierA", variant: 1, side: "left", z: 36 },
+      { at: 500, kind: "soldierB", variant: 1, side: "right", z: 60, flag: 2 },
+      // Off the boat onto the docks.
+      { at: 620, kind: "soldierA", variant: 3, side: "right", z: 30 },
+      { at: 660, kind: "soldierB", variant: 3, side: "right", z: 56 },
+      { at: 680, kind: "soldierB", variant: 3, side: "left", z: 44, flag: 3 },
+      // Down the plank ramp: pot carriers.
+      { at: 800, kind: "thrower", variant: 1, side: "right", z: 40 },
+      { at: 860, kind: "thrower", variant: 1, side: "right", z: 24 },
+      // On the sand: two giants, each waiting for room.
+      { at: 990, kind: "giant", side: "right", z: 30 },
+      { at: 1000, kind: "giant", side: "right", z: 58 },
+      { at: 1090, kind: "soldierA", variant: 5, side: "right", z: 28 },
+      { at: 1100, kind: "soldierA", variant: 5, side: "left", z: 54 },
+      // Into the village.
+      { at: 1200, kind: "soldierA", variant: 5, side: "right", z: 40 },
+      { at: 1240, kind: "soldierB", variant: 5, side: "right", z: 20 },
+      { at: 1250, kind: "soldierB", variant: 5, side: "left", z: 60, flag: 3 },
+      { at: 1380, kind: "soldierA", variant: 5, side: "right", z: 32 },
+      { at: 1460, kind: "soldierB", variant: 5, side: "right", z: 56 },
+      { at: 1520, kind: "soldierB", variant: 5, side: "left", z: 24 },
+    ],
+    locks: [
+      { at: 560 },
+      { at: 700 },
+      { at: 900 },
+      { at: 1040 },
+      { at: 1120 },
+      { at: 1280 },
+      { at: 1560 },
+      // Under the big tree: the tall ones, all together.
+      { at: 1821, final: true, waves: [[
+        { kind: "tallSoldier", variant: 2, side: "right", z: 24, flag: 2 },
+        { kind: "tallSoldier", variant: 2, side: "right", z: 56 },
+        { kind: "tallSoldier", variant: 2, side: "left", z: 36 },
+        { kind: "tallSoldier", variant: 2, side: "left", z: 64 },
+      ]] },
+    ],
+  },
 };
