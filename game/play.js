@@ -99,6 +99,13 @@ function enemyFrame(e) {
       const n = e.move?.name, anim = A[n] ?? MORE_ANIM[n] ?? A.swing1;
       f = pick(anim, t, null, false); break;
     }
+    case "dash": { // the charge (run in, then the hop), the spore knight's leap and hop attack
+      const mv = e.move ?? {}, up = e.vy > 0;
+      if (mv.name === "leap") f = mv.phase === "run" ? pick(MORE_ANIM.leapRun, e.t, null, true) : up ? "jump0" : "dive0";
+      else if (mv.name === "hopAttack") f = mv.phase === "crouch" ? "hopCrouch0" : up ? "jump0" : "fallCut0";
+      else f = mv.leaping ? "dash0" : pick(A.walk, e.t * 2, null, true);
+      break;
+    }
     case "hurt": f = "hurt0"; break;
     case "knocked": case "down": case "dead": f = knockedFrame(e); break;
     case "thrown": f = e.y > 0 ? "thrown0" : "lie0"; break;
