@@ -78,3 +78,10 @@ test("three players get three HUDs, in the settings' order", () => {
   const v = hudView(w, { mode: "story", players: 3, heroes: [{ id: "cretched" }, { id: "mike" }, { id: "joe" }], bars: 3 });
   assert.deepEqual(v.map((p) => [p.slot, p.name]), [[1, "Cretched"], [2, "Mike"], [3, "Joe"]]);
 });
+
+test("duel HUD: no pots (no magic in the duel), versus bars", () => {
+  const w = createWorld({ heroes: [{ role: "fighter" }, { role: "dwarf" }] });
+  const v = hudView(w, { mode: "duel", versus: true, players: 2, heroes: [{ id: "mike" }, { id: "cretched" }] });
+  assert.deepEqual(v.map((p) => p.pots), [[], []]);
+  assert.equal(v[0].health.length, tuning.mode.duelHeroBars);
+});
