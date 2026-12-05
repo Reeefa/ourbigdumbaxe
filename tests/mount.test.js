@@ -190,3 +190,14 @@ test("beasts are plain JSON and replay the same", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(a)), a);
   assert.deepEqual(play(), a);
 });
+
+test("beast hit frames, as research's scripts: tail 6-10; breath out 0-24 with reach by frame; sweep 2-3, 9-10, 15-16, 22-23", () => {
+  const H = tuning.mount.attackHits;
+  const out = (list) => { const f = new Map(); for (const [s, n, step = 0] of list) for (let i = s; i < s + n; i++) f.set(i, step); return f; };
+  assert.deepEqual([...out(H.tailBeast).keys()], [6, 7, 8, 9, 10]);
+  const breath = out(H.breathBeast), R = tuning.mount.breathBeast.reach;
+  assert.deepEqual([...breath.keys()].sort((a, b) => a - b), Array.from({ length: 25 }, (_, i) => i));
+  const reachAt = (f) => R[breath.get(f)];
+  assert.deepEqual([0, 2, 3, 6, 7, 8, 9, 18, 19, 22, 24].map(reachAt), [76, 76, 92, 108, 108, 92, 108, 108, 92, 76, 76]);
+  assert.deepEqual([...out(H.sweepBeast).keys()], [2, 3, 9, 10, 15, 16, 22, 23]);
+});

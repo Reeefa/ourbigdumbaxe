@@ -102,8 +102,8 @@ The three beasts and riding them.
 | body | (see tuning.js) | beast body boxes | Research: frame tables 0597A2, 05B24A | confirmed |
 | enemyClaim | (see tuning.js) | which enemy goes for a free beast, and how fast | Research: 00965C-00974A | confirmed |
 | enemyRider | `{"near":48,"attackUnder":80,"far":115,"lineUp":8,"walk":[1,1]}` | px, px/frame | Research: mounts.md enemy riders (also in enemy.spacing.riding) | confirmed |
-| attackHits | (see tuning.js) | per beast: [first frame, frames(, breath reach step)] the hit is out | Fight: placed in each attack's frames from mounts.md poses | guess (asked research) |
-| sweepTurnAt | `13` | frame the sweep beast turns between its two halves | Research: two halves of 13 | likely |
+| attackHits | (see tuning.js) | per beast: [first frame, frames(, breath reach step)] the hit is out; tail 6-10; breath out 0-24, reach 76/92/108 by frame; sweep 2-3, 9-10, then 15-16, 22-23 on the other side | Research: mounts.md "Beast hit frames", scripts 00681A, 006824, 006846 | confirmed |
+| sweepTurnAt | `13` | frame the sweep beast turns between its two halves | Research: mounts.md "Beast hit frames" | confirmed |
 
 ## enemy
 

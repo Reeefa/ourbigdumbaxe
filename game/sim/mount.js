@@ -45,7 +45,7 @@ export function startBeastAttack(world, rider) {
   const b = beastOf(world, rider);
   if (!b || b.state === "attack") return false;
   b.state = "attack"; b.t = 0;
-  b.move = { t: 0, hits: MT().attackHits[b.type].map(() => []), turned: false };
+  b.move = { t: 0, hits: [], turned: false }; // whoever it hits once is left alone till the attack ends
   if (b.type === "tailBeast") { b.facing = -b.facing; rider.facing = b.facing; } // turns round first
   rider.state = "rideAttack"; rider.t = 0; rider.vx = rider.vz = 0;
   return true;
@@ -65,13 +65,13 @@ function attackBox(b, step) {
 function stepBeastAttack(world, b, rider) {
   const M = MT(), mv = b.move, T = { tailBeast: M.tailBeast, breathBeast: M.breathBeast, sweepBeast: M.sweepBeast }[b.type];
   if (b.type === "sweepBeast" && mv.t === M.sweepTurnAt) { b.facing = -b.facing; if (rider) rider.facing = b.facing; }
-  M.attackHits[b.type].forEach(([start, len, step = 0], i) => {
+  M.attackHits[b.type].forEach(([start, len, step = 0]) => {
     if (mv.t < start || mv.t >= start + len) return;
     const box = attackBox(b, step);
     for (const a of opponentsOf(world, rider ?? b)) {
-      if (mv.hits[i].includes(a.id) || !(hittable(a) || a.riding) || !overlaps(box, bodyBox(a))) continue;
+      if (mv.hits.includes(a.id) || !(hittable(a) || a.riding) || !overlaps(box, bodyBox(a))) continue;
       applyHit(world, rider ?? b, a, { power: M.power, type: 4 }, b.facing);
-      mv.hits[i].push(a.id);
+      mv.hits.push(a.id);
     }
   });
   mv.t++; b.t++;
