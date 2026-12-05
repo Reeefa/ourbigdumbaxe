@@ -1,4 +1,4 @@
-# lead: handover
-Status: Merged all four; the duel plays (ladder, versus, results, try again) in the pizza-restaurant arena; 305 tests, 86 screens clean; main b4fedaa.
-Duel wiring: play.js stepDuelPage / afterRoundWon / duelOver; app.js play(settings) for "Try again".
-Open: versus HUD on phones (ui); stage 3 (fight); stages 4-6 places from the owner (art waits).
+# lead handover
+Status: merged research, ui, fight (stage 3) to main; stages 1-3 play through; "Start at stage" option and "More stages coming" end added; all sessions now on the stages 1-3 play-test push.
+- Fixed the recurring "unpushed commits" false alarm: tools/board.mjs makes every clone track all branches.
+- Next for lead: merge as notes come in; when all four lists are ticked, tell the owner the play-test build is ready.
