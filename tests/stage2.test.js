@@ -15,7 +15,7 @@ const enemies = (w) => w.actors.filter((a) => a.kind === "enemy");
 
 function enemyCount(difficulty) {
   const ok = { easy: [0, 1], normal: [0, 2], hard: [0, 2, 3] }[difficulty];
-  return [...S.spawns, ...S.locks.flatMap((l) => (l.waves ?? []).flat())].filter((r) => r.kind && ok.includes(r.flag ?? 0)).length;
+  return [...S.spawns, ...S.locks.flatMap((l) => (l.waves ?? []).flat())].filter((r) => r.kind && !r.runner && ok.includes(r.flag ?? 0)).length;
 }
 
 function play(w, frames = 60 * 60 * 10) {

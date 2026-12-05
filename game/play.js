@@ -93,7 +93,7 @@ function enemyFrame(e) {
   const has = (f) => !!art.frames[f];
   let f;
   switch (e.state) {
-    case "walk": case "leave": f = pick(A.walk, e.t, null, true); break;
+    case "walk": case "leave": case "flee": f = pick(A.walk, e.t, null, true); break;
     case "rush": f = has("dash0") ? "dash0" : pick(A.walk, e.t, null, true); break;
     case "attack": {
       const n = e.move?.name, anim = A[n] ?? MORE_ANIM[n] ?? A.swing1;

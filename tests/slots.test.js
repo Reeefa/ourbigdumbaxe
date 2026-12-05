@@ -42,3 +42,20 @@ test("stage 1: two pot carriers on every setting, one riding the breath beast", 
     assert.equal(c.filter((r) => r.beast === "breathBeast").length, 1, d);
   }
 });
+
+test("fleeing villagers: run across the screen, can't be hit, don't hold a lock or take a slot", async () => {
+  const { hittable } = await import("../game/sim/combat.js");
+  assert.equal(STAGES[1].spawns.filter((r) => r.runner).length, 5);
+  assert.equal(STAGES[2].spawns.filter((r) => r.runner).length, 3);
+  const w = world();
+  for (let i = 0; i < 4; i++) w.waiting.push({ kind: "soldierA", side: "right", z: 20 + i * 10 });
+  w.waiting.push({ runner: true, kind: "soldierB", side: "right", z: 12 });
+  stepWorld(w, [{}]);
+  const v = w.actors.find((a) => a.runner);
+  assert.ok(v && v.state === "flee" && !hittable(v));
+  const x0 = v.x;
+  for (let i = 0; i < 60; i++) stepWorld(w, [{}]);
+  assert.ok(Math.abs(x0 - v.x - 60 * T.fleeSpeeds[1]) < 1, "runs left at normal's speed");
+  for (let i = 0; i < 600 && !v.gone; i++) stepWorld(w, [{}]);
+  assert.ok(v.gone, "gone once past the far edge");
+});

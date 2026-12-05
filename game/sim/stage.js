@@ -81,6 +81,7 @@ function spawn(w, r, addEnemy) {
   const C = w.camera, off = ST().spawnOffscreen;
   const x = r.x ?? (r.side === "left" ? C.x - off : C.x + C.width + off);
   if (r.item) { const p = dropPickup(w, { x: r.x, z: r.z ?? 40, y: 0, facing: 1 }, r.item); p.vx = 0; return p; }
+  if (r.runner) return fleeing(w, r, x, addEnemy);
   let beast = null;
   if (r.beast) {
     beast = createBeast(w, { type: r.beast, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1 });
@@ -94,6 +95,14 @@ function spawn(w, r, addEnemy) {
   return e;
 }
 
+// A fleeing villager: a local running across the screen, away from the trouble; can't be hit, never fights.
+function fleeing(w, r, x, addEnemy) {
+  const e = addEnemy(w, { kind: r.kind ?? "soldierA", x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: "local" });
+  const i = ["easy", "normal", "hard"].indexOf(w.difficulty);
+  Object.assign(e, { calm: true, runner: true, state: "flee", t: 0, fleeSpeed: ST().fleeSpeeds[Math.max(0, i)] });
+  return e;
+}
+
 // The robots show up: every local still standing stops fighting, cheers, then walks off.
 function robotsArrive(w) {
   w.robotsHere = true;
@@ -104,7 +113,7 @@ function robotsArrive(w) {
   }
 }
 
-const slotFree = (w, r) => r.item || (r.beast && !r.kind)
+const slotFree = (w, r) => r.item || r.runner || (r.beast && !r.kind)
   || (r.boss || r.extra ? extras(w).length < ST().bossSlots : regulars(w).length < ST().maxRegularEnemies);
 
 // One frame of the stage, after everyone has moved.
