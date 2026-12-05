@@ -207,7 +207,7 @@ function stepLeave(world, e) {
 function keepOnScreen(world, e) {
   const C = world.camera;
   if (!C || e.state === "leave" || e.calm) return;
-  const lo = C.x + 8, hi = C.x + C.width - 8;
+  const k = tuning.enemy.keepOnScreen, lo = C.x + k, hi = C.x + C.width - k;
   if (!e.entered) { if (e.x >= lo && e.x <= hi) e.entered = true; else return; }
   if (["stand", "walk", "attack", "rush"].includes(e.state)) {
     const x = Math.min(Math.max(e.x, lo), hi);

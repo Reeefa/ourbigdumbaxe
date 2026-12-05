@@ -141,7 +141,9 @@ Enemy kinds, health by variant, ranges.
 | tallSpin | `{"behindUnder":56,"bothSidesUnder":58}` | px | Research: enemies.md attack table | confirmed |
 | knight | see "Knight, corrected" below | | Research | confirmed |
 | braces | `["hulk","overlord"]` | kinds that back away from a running or dash-attacking hero | Research: 0062D8 | confirmed |
-| nearEdge | `32` | px from the screen edge where lineUpAtEdge applies | Guess: research has "near the screen edge", not how near | guess |
+| nearEdge | `32` | px from the screen edge where lineUpAtEdge applies, and where getting up counts as "at the screen edge" for edgeGuardFrames | Guess: research has "near the screen edge", not how near | guess |
+| edgeGuardFrames | `40` | frames more an enemy can't be hit after getting up at the screen edge | Research: enemies.md "Getting hit", ROM 005C30-005C5A | confirmed |
+| keepOnScreen | `8` | px inside the screen's edges an enemy stays within while it fights; a hero backed against an edge is attacked from the side with room | Ours: so no lock can stall (stage 2, lock 2: hero and soldier pinned together at the right edge) | ours |
 | overlordCastEvery | `180` | frames | Research: ROM 005450 | confirmed |
 | scoreStageMultiplier | `[1,1,2,2,3,3,3,3]` | by stage 1-7 | Research: ROM 001EF8 | confirmed |
 | flinchFrames | `15` | frames (hittable again when it ends) | Research: 005B76 | confirmed |
@@ -292,7 +294,6 @@ Research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mo
 | Key | Value | Unit | From | Confidence |
 | --- | --- | --- | --- | --- |
 | duel | lives 1, pots 0, continues 0, bars left added to points after round 15 | | Research: ROM 00A0A2-00A3F8 | confirmed |
-| duelLineups | 15 rounds of kinds (and beasts) | | Research: ROM 0752B0 groups 0x15-0x23 | confirmed; "tail/breath beast" read as our breath beast, "sweep beast" as our tail beast (likely) |
+| duelLineups | 15 rounds of kinds (and beasts); colour variant by round 0, 1, 0, 1, 2, 0, 3, 0, 1, 0, 4, 2, 2, 2, 2 (same for every enemy in the round) | | Research: ROM 0752B0 groups 0x15-0x23; variants numbers.json mode.duelVariants | confirmed; "tail/breath beast" read as our breath beast, "sweep beast" as our tail beast (likely) |
 | duelArena | 320 wide, floor 72 deep, start x 96 and 224 at depth 36, enemies enter 24 px off the sides at depths 30/50/16 | px | Ours: the original's arena is 128 px deep with starts 96 px from each side; we keep the stages' floor depth for the art | ours |
 
-Not set by research: the colour variant of each duel round (all variant 0 for now: guess).
