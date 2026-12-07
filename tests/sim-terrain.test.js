@@ -185,3 +185,20 @@ test("a chaser jumps up at a hero on high ground, open to hits in the air; from 
   assert.ok(jumped, "jumped");
   assert.ok(onTop, `up on the high ground, x ${e.x} gy ${e.gy}`);
 });
+
+test("the terrain test stage: every piece is there and a bot plays it through without getting stuck", async () => {
+  const { STAGES, TEST_STAGE } = await import("../game/data/stages.js");
+  const { bot } = await import("./bot.js");
+  const S = STAGES[TEST_STAGE];
+  assert.equal(S.title, "Terrain test");
+  const T = S.terrain;
+  assert.ok(T.platforms.some((p) => p.h > 0 && p.h <= tuning.terrain.stepUp), "a step");
+  assert.ok(T.platforms.some((p) => p.h > tuning.terrain.stepUp), "high ground");
+  assert.ok(T.platforms.some((p) => p.h === 0) && T.holes.some((p) => p.kind === "water"), "a bridge over water");
+  assert.equal(T.holes.filter((p) => p.kind === "pit").length, 2, "two pits");
+  const w = createWorld({ heroes: [{ role: "fighter", x: 60, z: 40 }], stageId: TEST_STAGE });
+  assert.ok(w.terrain);
+  hero(w).continues = 99;
+  for (let i = 0; i < 60 * 60 * 10 && !w.stageDone; i++) stepWorld(w, [bot(w, hero(w), i)]);
+  assert.equal(w.stageDone, true, `camera at ${w.camera.x}, lock ${w.lock}`);
+});

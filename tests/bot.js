@@ -1,11 +1,39 @@
 // The plain bot the stage play-throughs use (not a test file itself).
 import { continueHero } from "../game/sim/run.js";
 import { beaten } from "../game/sim/combat.js";
+import { groundAt, feet } from "../game/sim/terrain.js";
+import { tuning } from "../game/tuning.js";
 
 const fighting = (w) => w.actors.filter((a) => a.kind === "enemy" && !a.calm && !beaten(a) && !a.gone);
 
 // A plain bot: pick the nearest enemy still fighting, line up in depth, stand about 30 px off it, swing.
 export function bot(w, h, i) {
+  return w.terrain ? onTerrain(w, h, plain(w, h, i), i) : plain(w, h, i);
+}
+
+// Terrain sense for the bot: steer round pits and water to a lane with ground ahead (a bridge), and jump
+// up onto high ground it walks into.
+function onTerrain(w, h, inp, i) {
+  const dir = inp.right ? 1 : inp.left ? -1 : 0;
+  if (!dir || h.y > 0) return inp;
+  const ahead = (z, d = 28) => groundAt(w.terrain, h.x + dir * d, z);
+  const g = ahead(h.z);
+  if (g.hole) {
+    let best = null;
+    for (let z = w.bounds.zMin + 2; z <= w.bounds.zMax - 2; z += 2) {
+      if (ahead(z).hole || ahead(z, 60).hole) continue;
+      if (best === null || Math.abs(z - h.z) < Math.abs(best - h.z)) best = z;
+    }
+    const out = { ...inp, up: false, down: false };
+    if (best !== null) { out.up = best < h.z; out.down = best > h.z; if (Math.abs(best - h.z) > 2) { out.right = out.left = false; } }
+    return out;
+  }
+  if (g.wall) return { ...inp, up: h.z > w.bounds.zMin + 30 ? false : true, down: h.z > w.bounds.zMin + 30 };
+  if (g.h > feet(h) + tuning.terrain.stepUp && i % 2 === 0) return { ...inp, jump: true };
+  return inp;
+}
+
+function plain(w, h, i) {
   if (h.state === "out") { continueHero(w, h); return {}; }
   const list = fighting(w).filter((e) => !["knocked", "thrown", "down", "dazed", "getup"].includes(e.state));
   if (!list.length) return { right: true };

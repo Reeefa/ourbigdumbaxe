@@ -10,6 +10,53 @@
 // also brings the end fight's health bar and music, `extra` doesn't.
 // Stage 1 art: game/art/stages/stage1-1..3.png (1760 px; the street starts 147 px down the picture).
 
+// `terrain` (game/sim/terrain.js): floor-space pieces, x from-to and depth z from-to (0 = far edge), `skew` px
+// sideways per px of depth. platforms have height `h` (0 = a bridge over a hole); holes are "pit" or "water";
+// walls block. Drawn as plain blocks until a stage has art for them.
+//
+// Stage 0, "Terrain test" (play testing only, from Options "Start at stage"): a step, high ground, a bridge
+// over water and a two-pit arena, in plain blocks. After it comes stage 1. Kept out of Object.keys(STAGES)
+// (not a real stage: no map stop, not in the stage list); STAGES[0] still finds it.
+export const TEST_STAGE = 0;
+
+const TEST = {
+  title: "Terrain test",
+  test: true,
+  length: 1760,
+  street: { top: 147, depth: 72 },
+  terrain: {
+    platforms: [
+      { x: [360, 520], z: [0, 72], h: 8 },              // a low step: walk straight up and down
+      { x: [640, 840], z: [0, 40], h: 32 },             // high ground at the back: jump up, fight from it
+      { x: [940, 1160], z: [26, 50], h: 0 },            // the bridge over the water
+    ],
+    holes: [
+      { x: [960, 1140], z: [0, 72], kind: "water" },    // the river under the bridge
+      { x: [1320, 1380], z: [52, 72], kind: "pit" },    // the two-pit arena: front corners
+      { x: [1640, 1700], z: [52, 72], kind: "pit" },
+    ],
+    walls: [
+      { x: [560, 600], z: [0, 18] },                    // a back-wall block making an alcove
+    ],
+  },
+  spawns: [
+    { at: 420, kind: "soldierA", side: "right", z: 30 },         // meets you on the step
+    { at: 700, kind: "soldierA", side: "right", z: 60 },         // chases you up the high ground
+    { at: 700, kind: "soldierB", side: "right", z: 20 },
+    { at: 900, kind: "knight", side: "right", z: 38 },           // edge-aware: won't walk into the water
+    { at: 1000, kind: "soldierA", side: "right", z: 38 },        // on the bridge: knock it in
+  ],
+  locks: [
+    { at: 860 },
+    // The two-pit arena: soldiers walk straight in if you hang low.
+    { at: 1760, final: true, waves: [[
+      { kind: "soldierA", side: "right", z: 64 },
+      { kind: "soldierB", side: "left", z: 60 },
+      { kind: "soldierA", variant: 1, side: "right", z: 24 },
+    ]] },
+  ],
+};
+
 export const STAGES = {
   1: {
     length: 1760,
@@ -176,3 +223,5 @@ export const STAGES = {
     ],
   },
 };
+
+Object.defineProperty(STAGES, TEST_STAGE, { value: TEST, enumerable: false });
