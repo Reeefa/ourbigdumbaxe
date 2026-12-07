@@ -331,3 +331,11 @@ Inside the pizza restaurant, all the furniture messily pushed aside to make a ma
 > side-scrolling 16-bit beat 'em up arena background, pixel art, side view, inside a run-down family pizza restaurant at night turned into a makeshift street-brawl arena, all the tables and chairs messily shoved aside and piled against the walls, a table tipped on its side, a small animatronic show stage with closed red curtains at the back, faded posters on a red painted wall, two old arcade cabinets at the left, the counter and a glowing pizza oven at the right, warm overhead lights, a black and white checkered tile floor filling the bottom 35% of the image, flat and clear for characters to fight on, no people, no animatronics, no text, crisp pixels, limited palette, Sega Mega Drive era --ar 10:7 --iw 1.5 --style raw
 Cut with `tools/art/cut-stage.py <picture> <floor y> game/art/stages/arena.png` (then trim to 320 wide).
 Done (2026-12-04): the owner liked the back of their picture (`docs/art/requests/mj/arena-midjourney.png`) but not its flat checker floor, so `tools/art/arena.py` redraws the whole floor as one checkerboard in perspective (from the foot of the back wall, under the pushed-aside furniture, darker to the back and sides, warm pools under the lamps, grime), then cuts to `game/art/stages/arena.png` (320x224, fight floor from y 147). Preview `docs/art/arena.png`.
+
+## Flash-out (owner's story, 2026-12-06)
+Locals are never killed and no longer sit up dazed: beaten, or knocked into a pit or water, they flash away.
+`tools/art/flashout.mjs` → `game/art/flashout.js`: the local's last picture blinks solid white (`WHITE_TICKS`),
+then a low wide burst over where they lie, squeezed to a column of light that shoots up, then rising sparks
+(`ANIM.out`, 28 ticks). From `HIDE_AT` the local isn't drawn. Gold-white with the portal's lilac and pink sparks.
+In a pit, `FOOT` goes on the pit's lip. Previews: `docs/art/flashout.png`, `docs/art/flashout.gif`.
+The locals' dazed pictures stay in `enemies.js` until fight and the renderer stop using them, then art drops them.

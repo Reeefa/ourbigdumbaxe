@@ -159,3 +159,16 @@ test("spell scenes: every hero level has a scene, and its effects exist", () => 
   const most = { joe: 8, mike: 5, cretched: 4 };
   for (const [id, n] of Object.entries(most)) for (let l = 1; l <= n; l++) assert.ok(SCENE_OF[id][l], `${id} ${l}`);
 });
+
+import { SIZE as FO_SIZE, FOOT as FO_FOOT, PALETTE as FO_PAL, ANIM as FO_ANIM, FRAMES as FO_FRAMES, WHITE_TICKS, HIDE_AT } from "../game/art/flashout.js";
+test("flash-out: every frame exists, fits the frame and uses its palette", () => {
+  assert.ok(FO_PAL.length <= 15 && WHITE_TICKS > 0 && HIDE_AT >= 0);
+  assert.equal(FO_ANIM.out.frames.length, FO_ANIM.out.times.length);
+  assert.ok(HIDE_AT < FO_ANIM.out.frames.length);
+  for (const f of FO_ANIM.out.frames) assert.ok(FO_FRAMES[f], f);
+  for (const [f, fr] of Object.entries(FO_FRAMES)) {
+    assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= FO_SIZE.w && fr.y + fr.rows.length <= FO_SIZE.h, `${f}: out of the frame`);
+    for (const r of fr.rows) { const px = unpack(r); assert.equal(px.length, fr.w); for (const n of px) assert.ok(n <= FO_PAL.length); }
+  }
+  assert.ok(FO_FOOT.x > 0 && FO_FOOT.y < FO_SIZE.h);
+});
