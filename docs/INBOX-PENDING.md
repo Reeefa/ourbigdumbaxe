@@ -6,3 +6,5 @@ One line each (what, where, one sentence). The lead passes them to `Games\_libra
 - Pixel painter: `tools/art/pix.mjs` (art). Shading, outline, rotate and shift, PNG writer, no packages.
 - Body rig: `tools/art/rig.mjs` (art). Draws side-view brawler bodies in poses; any side-on game.
 - Brawler enemy planner: `game/sim/ai.js` (fight). Two attackers per hero, one each side, the rest hover; spacing per kind; any number of heroes; plain JSON, seeded.
+- Axe: vanish in a column of light (game/art/flashout.js, tools/art/flashout.mjs)
+- Axe: pixel flame, lightning bolt, summoning circle, shock ring, stone spike helpers (top of game/art/spells.js)
