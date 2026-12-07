@@ -172,7 +172,6 @@ Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (
 | scrollSpeed | `1` | px/frame the screen scrolls, forward only | Research: modes.md | confirmed |
 | riddenBeastScreen | `[48, 272]` | px from the screen's left edge a hero's ridden beast is held between | Research: modes.md (ROM 004BE0-004C46) | confirmed |
 | spawnOffscreen | `40` | px outside the screen edge where a wave enemy appears | Fight: our own layouts (rule 2) | guess |
-| local | `{"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25}` | frames, px/frame | Owner's story (locals are never killed): fight's numbers | owner's addition |
 
 - `lockPositions`: The original's lock positions are reference only: our stages have our own layout (rule 2).
 

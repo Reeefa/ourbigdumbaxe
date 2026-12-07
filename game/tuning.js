@@ -158,7 +158,6 @@ export const tuning = {
     scrollSpeed: 1,
     riddenBeastScreen: [48,272],
     spawnOffscreen: 40,
-    local: {"dazedFrames":90,"cheerFrames":120,"leaveSpeed":1.25},
     // Fleeing villagers (research: stages.md gap list, actors 52-58): scenery that can't be hit, running across the
     // screen; speed by setting (easy, normal, hard: a guess at which of the three goes with what).
     fleeSpeeds: [1.25,1.375,1.5],

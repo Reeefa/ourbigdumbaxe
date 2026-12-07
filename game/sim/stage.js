@@ -1,6 +1,6 @@
 // A stage in play: the screen (camera) scrolling with the heroes, spawns as spots scroll into view,
 // screen locks with their waves, the final fight and the stage's end. Locals (owner's story) fight by
-// mistake, are never killed, and turn friendly when the robots arrive.
+// mistake and are never killed: beaten, or knocked into a pit or water, they flash away.
 // Layouts are ours (game/data/stages.js, rule 2); numbers from tuning.stage (research: stages.md).
 //
 //   const w = createWorld({ heroes, stageId: 1 });   // createWorld calls startStage
@@ -30,7 +30,6 @@ export function startStage(w, stageId) {
   w.locks = S.locks.map((l) => ({ at: l.at, final: !!l.final, waves: (l.waves ?? []).map((g) => g.filter(ok)), wave: -1, state: "ahead" }));
   w.lock = null;                        // index of the lock holding the screen
   w.go = 0;                             // frames left of the "go on" marker
-  w.robotsHere = false;
   w.stageDone = false; w.endIn = -1;
   for (const h of w.actors) if (h.kind === "hero") {
     h.z = Math.min(h.z, S.street.depth);
@@ -92,7 +91,6 @@ function spawn(w, r, addEnemy) {
   if (r.boss) e.boss = true;
   if (r.extra) e.extra = true;
   if (beast) { e.riding = beast.id; beast.riderId = e.id; beast.state = "ridden"; }
-  if (!r.group && !w.robotsHere) robotsArrive(w);
   return e;
 }
 
@@ -102,16 +100,6 @@ function fleeing(w, r, x, addEnemy) {
   const i = ["easy", "normal", "hard"].indexOf(w.difficulty);
   Object.assign(e, { calm: true, runner: true, state: "flee", t: 0, fleeSpeed: ST().fleeSpeeds[Math.max(0, i)] });
   return e;
-}
-
-// The robots show up: every local still standing stops fighting, cheers, then walks off.
-function robotsArrive(w) {
-  w.robotsHere = true;
-  for (const a of w.actors) {
-    if (a.kind !== "enemy" || a.group !== "local" || a.gone || beaten(a)) continue;
-    a.calm = true;
-    if (["stand", "walk", "attack", "dash", "rush"].includes(a.state)) { a.state = "cheer"; a.t = 0; a.move = null; }
-  }
 }
 
 const slotFree = (w, r) => r.item || r.runner || (r.beast && !r.kind)

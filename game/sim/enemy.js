@@ -4,7 +4,6 @@
 import { tuning } from "../tuning.js";
 import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, touches, throwActor } from "./combat.js";
 import { think } from "./ai.js";
-import { onScreen } from "./stage.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
 import { BOSS_MOVES, overlordChoice, startBossMove, stepBossMove } from "./boss.js";
@@ -147,13 +146,11 @@ export function stepEnemy(world, e) {
   if (before === "hurt" && e.state !== "hurt") e.pause = tuning.enemy.pauseAfterFlinch;
   if (busy) return e;
   if (e.health.bars <= 0 && ["stand", "walk", "attack", "dash", "rush"].includes(e.state)) { // beaten but on its feet (shouldn't happen): finish it the usual way
-    if (e.group === "local") { e.state = "leave"; e.t = 0; e.calm = true; } else { e.state = "dead"; e.t = 0; }
+    e.state = "dead"; e.t = 0; // locals too: they flash away
     return e;
   }
   if (e.type === "thief") { stepThief(world, e); return e; }
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
-  if (e.state === "cheer") { if (++e.t >= tuning.stage.local.cheerFrames) { e.state = "leave"; e.t = 0; } return e; }
-  if (e.state === "leave") { stepLeave(world, e); return e; }
   if (e.state === "flee") { stepFlee(world, e); return e; }
   if (e.state === "attack") { if (BOSS_MOVES.has(e.move?.name)) stepBossMove(world, e); else stepEnemyAttack(world, e); }
   else if (e.state === "dash") stepDash(world, e);
@@ -202,20 +199,10 @@ function stepFlee(world, e) {
   if (C ? (e.facing > 0 ? e.x > C.x + C.width + 64 : e.x < C.x - 64) : e.t > 600) e.gone = true;
 }
 
-// A local walking off: away from the screen's nearer edge, gone once well off it.
-function stepLeave(world, e) {
-  const C = world.camera;
-  const dir = C ? (e.x < C.x + C.width / 2 ? -1 : 1) : (e.facing || 1);
-  e.facing = dir;
-  e.x += dir * tuning.stage.local.leaveSpeed;
-  e.t++;
-  if (C ? !onScreen(world, e, 64) : e.t > 300) e.gone = true;
-}
-
 // Once an enemy has walked onto the screen it stays on it while it fights (it can't swing from off-screen).
 function keepOnScreen(world, e) {
   const C = world.camera;
-  if (!C || e.state === "leave" || e.calm) return;
+  if (!C || e.calm) return;
   const k = tuning.enemy.keepOnScreen, lo = C.x + k, hi = C.x + C.width - k;
   if (!e.entered) { if (e.x >= lo && e.x <= hi) e.entered = true; else return; }
   if (["stand", "walk", "attack", "rush"].includes(e.state)) {

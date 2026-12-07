@@ -14,14 +14,12 @@ import { bot } from "./bot.js";
 
 function playStage({ heroes = [{ role: "fighter", x: 60, z: 36 }], difficulty = "normal", frames = 60 * 60 * 8 } = {}) {
   const w = createWorld({ heroes, stageId: 1, difficulty });
-  const log = { maxOnScreen: 0, locksHeld: 0, localsDazed: 0, cheered: 0, giant: false };
+  const log = { maxOnScreen: 0, locksHeld: 0, giant: false };
   for (let i = 0; i < frames && !w.stageDone; i++) {
     stepWorld(w, heroesOf(w).map((h) => bot(w, h, i)));
     log.maxOnScreen = Math.max(log.maxOnScreen, enemies(w).filter((e) => !e.boss && !e.calm && !beaten(e)).length);
     if (w.lock !== null) log.locksHeld++;
     for (const e of enemies(w)) {
-      if (e.state === "dazed" && e.t === 1) log.localsDazed++;
-      if (e.state === "cheer" && e.t === 0) log.cheered++;
       if (e.type === "giant") log.giant = true;
     }
   }
@@ -76,7 +74,6 @@ test("a lock clears when its enemies are beaten; the screen goes on after the go
 test("spawns wait for a free slot: never more than 4 regular enemies at once", () => {
   const w = createWorld({ heroes: [{ role: "fighter", x: 60, z: 36 }], stageId: 1 });
   w.spawnQueue.forEach((r) => (r.at = 0)); // everything triggers at once
-  w.robotsHere = true; // keep the locals fighting so they hold their slots
   stepWorld(w, [{}]);
   const regular = () => enemies(w).filter((e) => !e.gone && !e.calm && !e.boss).length;
   assert.equal(regular(), 4);
@@ -94,34 +91,43 @@ test("easy: spawns marked normal-and-hard never come; hard gets the hard-only on
   assert.equal(count("hard"), all.filter((r) => [0, 2, 3].includes(r.flag ?? 0)).length);
 });
 
-test("locals are never killed: knocked out, dazed, get up and walk off; no points", () => {
+test("locals are never killed: beaten, they flash away; no points", () => {
   const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 36 }], enemies: [{ kind: "soldierA", group: "local", x: 140, z: 36 }] });
   const l = enemies(w)[0], h = heroesOf(w)[0];
   l.health.bars = 1; l.health.points = 2;
   knockDown(w, l, 1); l.health.bars = 0; l.health.points = 0;
   for (let i = 0; i < 80 && l.state === "knocked"; i++) stepWorld(w, [{}]);
-  assert.equal(l.state, "dazed");
-  runFrames(w, tuning.stage.local.dazedFrames + tuning.enemy.getUpFrames, [{}]);
-  assert.equal(l.state, "leave");
-  assert.equal(l.calm, true);
+  assert.equal(l.state, "dead", "flashing, not sitting up dazed");
+  runFrames(w, tuning.score.deathBlinkFrames + 1, [{}]);
+  assert.equal(enemies(w).length, 0, "flashed away");
   assert.equal(h.score, 0);
-  runFrames(w, 400, [{}]);
-  assert.equal(enemies(w).length, 0, "walked off");
 });
 
-test("when the robots arrive, locals still standing cheer, stop fighting and can't be hit", () => {
+test("locals knocked into a pit or water flash away on the spot; no points", () => {
+  const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 36 }], enemies: [{ kind: "soldierA", group: "local", x: 140, z: 36 }] });
+  w.terrain = { holes: [{ x: [150, 300], z: [0, 80], kind: "water" }] };
+  const l = enemies(w)[0], h = heroesOf(w)[0];
+  l.lastHitBy = h.id;
+  knockDown(w, l, 1);
+  for (let i = 0; i < 120 && l.state !== "dead"; i++) stepWorld(w, [{}]);
+  assert.equal(l.state, "dead");
+  runFrames(w, tuning.score.deathBlinkFrames + 1, [{}]);
+  assert.equal(enemies(w).length, 0);
+  assert.equal(h.score, 0);
+});
+
+test("locals keep fighting when the robots arrive (no friendly turn)", () => {
   const w = createWorld({ heroes: [{ role: "fighter", x: 60, z: 36 }], stageId: 1 });
-  let cheered = null;
-  for (let i = 0; i < 3000 && !cheered; i++) {
+  let robots = false;
+  for (let i = 0; i < 3000; i++) {
     stepWorld(w, [bot(w, heroesOf(w)[0], i)]);
-    cheered = enemies(w).find((e) => e.state === "cheer");
-    if (w.robotsHere && !cheered) break;
+    for (const e of enemies(w)) {
+      assert.notEqual(e.state, "cheer");
+      if (e.group === "local" && !e.runner) assert.equal(!!e.calm, false, "locals never calm down");
+    }
+    robots ||= enemies(w).some((e) => !e.group);
   }
-  assert.ok(w.robotsHere);
-  if (cheered) { // only if a local was still standing when the robots came
-    assert.equal(cheered.calm, true);
-    assert.equal(cheered.mode === "wait" || !["right", "left", "lone"].includes(cheered.mode) || cheered.calm, true);
-  }
+  assert.ok(robots, "the robots came");
 });
 
 test("the giant grabs a hero close by, holds it and throws it", () => {

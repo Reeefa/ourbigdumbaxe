@@ -80,7 +80,7 @@ export function settle(w, before) {
   for (const a of w.actors) {
     if (!BODIES.has(a.kind) || a.gone || !before.has(a.id)) continue;
     if (a.kind === "beast" && a.riderId) continue;          // follows its rider (below)
-    if (a.state === "held" || a.state === "pit" || a.state === "mount" || a.state === "out") continue;
+    if (["held", "pit", "mount", "out", "dead"].includes(a.state)) continue;
     settleOne(w, a, before.get(a.id));
   }
   for (const b of w.actors) {
@@ -123,6 +123,8 @@ function drop(a) {
 
 // Into a pit or the water: out of control, sinks out of sight, then whatever falling in means for it.
 export function startPit(w, a, kind = "pit") {
+  // Locals are never killed: they flash away on the spot instead (owner, 2026-12-06).
+  if (a.kind === "enemy" && a.group === "local") { a.state = "dead"; a.t = 0; a.move = null; a.heldBy = null; a.vx = a.vz = a.vy = 0; a.y = 0; return; }
   if (a.riding) {
     const b = w.actors.find((x) => x.id === a.riding);
     a.riding = null;

@@ -92,7 +92,7 @@ export function applyHit(world, attacker, target, { power, type, magic = false }
   if (target.state === "down") {
     // The down-stab (owner's addition): it stays down; with no health left an enemy dies there.
     target.stabbed = true;
-    if (beaten(target) && target.kind !== "hero" && target.group !== "local") react(target, "dead");
+    if (beaten(target) && target.kind !== "hero") react(target, "dead"); // a local flashes away the same way
     return target;
   }
   if (type === HIT.grab) {
@@ -171,13 +171,13 @@ export function stepReaction(world, a) {
         a.y = 0; a.vx = a.vy = 0;
         if (thrown && tuning.move.throwPower) damage(a.health, tuning.move.throwPower);
         // An enemy with no health left dies on landing; a hero lies down first, then dies.
-        react(a, beaten(a) && !isHero(a) ? (a.group === "local" ? "dazed" : "dead") : "down");
+        react(a, beaten(a) && !isHero(a) ? "dead" : "down"); // locals too: they flash away (owner, 2026-12-06)
         a.fromThrow = thrown;
       } else a.t++;
       return true;
     case "down":
       if (++a.t >= lieFrames(a)) {
-        if (beaten(a)) react(a, a.group === "local" ? "dazed" : "dead");
+        if (beaten(a)) react(a, "dead");
         else react(a, "getup");
         a.stabbed = false;
         a.fromThrow = false;
@@ -185,15 +185,10 @@ export function stepReaction(world, a) {
       return true;
     case "getup":
       if (++a.t >= getUpFrames(a)) {
-        // A local who was beaten gets up and walks off (owner's story); everyone else fights on.
-        if (beaten(a) && a.group === "local") { react(a, "leave"); a.calm = true; }
-        else react(a, "stand");
+        react(a, "stand");
         if (isHero(a)) a.guard = S.guardAfterGetUp;
         else if (atScreenEdge(world, a)) a.guard = tuning.enemy.edgeGuardFrames;
       }
-      return true;
-    case "dazed":
-      if (++a.t >= tuning.stage.local.dazedFrames) react(a, "getup");
       return true;
     case "held": {
       // The holder moves it. If the holder lost its grip (hit, beaten, gone), it drops free.
