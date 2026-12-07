@@ -1,2 +1,2 @@
 # art: NEXT
-- [ ] Wait: the owner is play testing stages 1-3 (main, 2026-12-05). The lead writes new items from the owner's notes. Stage backgrounds and statues stay on hold.
+- [ ] Waiting: the owner is choosing a new setting for every level (2026-12-06). Then stages get redesigned with height; backgrounds come after the new layouts. Optional meanwhile: the second hurt picture and knock-down bounce (needs fight to hook in play.js; send them a note).
