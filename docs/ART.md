@@ -301,15 +301,15 @@ Replaces the meerkats. A man in a dark brown hoodie, hood up over a black beanie
 ## Camp (art, 2026-12-03)
 `tools/art/camp.mjs` -> `game/art/stages/camp.png` (320x224, night on the savanna: stars, crescent moon, flat-topped hill, acacias, firelit red dirt, a bedroll at each sleep spot from tuning.camp.sleepSpots) and `game/art/camp.js` (4 flame frames on the fire at x 160, depth 22). Heroes have `sleep0-1` (on the back, knees up, weapon along the body; Joe's eyes shut) and play.js draws little z's over them. Previews: `docs/art/camp.png`, `docs/art/camp-in-play.png`.
 
-## Spell scenes (art, 2026-12-03)
-`game/art/spells.js` draws each scene frame by frame from world.spell (t, sceneStart, damageAt, end), using magic.js effects: dim in 4 steps, the caster's hands glow, the scene builds to the damage frame, a flash and a shake as it lands, then it holds through the brighten.
-- Joe 1-6 Fire pillars: embers at every enemy's feet rise into pillars; from level 4, extra pillars along the street (2 more per level); bursts on the hit.
-- Joe 7 Fire bird: swoops across from the caster's side; pillars rise where it passes.
-- Joe 8 Falling sun: the sky reddens, a sun sinks onto the street and bursts across the whole screen.
-- Mike 1-2 Sparks: sparks off his sword and over every enemy, more to the hit; short bolts on the hit.
-- Mike 3-4 Lightning: a cloud rolls in from his side, rain, a bolt on every enemy.
-- Mike 5 Thunderstorm: cloud over the whole sky, heavy rain, stray bolts, then every enemy struck twice.
-- Cretched 1-4 Quake: the ground trembles harder, cracks and dust round every enemy, rocks fall (3 per level + 3), stone spikes burst up on the hit.
+## Spell scenes (art, 2026-12-03; big pass 2026-12-06)
+`game/art/spells.js` draws each scene frame by frame from world.spell (t, sceneStart, damageAt, end): dim in 4 steps, then the scene, a flash and a shake as it lands, held through the brighten. Owner (2026-12-06): make the magic extravagant. Every scene now: a summoning circle with turning runes forms under the caster, the sky turns, the power reaches the enemies (each gets its own circle), climbs to a peak, and the hit is a flash, shock rings, rays and a spray of pieces. Drawn in whole pixels in code (flames, lightning, spikes, molten cracks), plus magic.js sprites. Timings unchanged (fight's).
+- Joe 1-6 Fire pillars: fireballs arc from Joe to every enemy and light a fire circle; flames build, then erupt into pillars taller than the screen; level 4+ more pillars along the street; level 6 a wall of fire along the front.
+- Joe 7 Fire bird: a column of fire climbs out of Joe's circle and the bird bursts out of it, wheels across the sky trailing a ribbon of flame, then dives along the street leaving a wall of fire; every enemy goes up.
+- Joe 8 Falling sun: blood-red dusk, the street glows; a burning sun with turning rays and flares swells as it comes down; white-out, a shock ring and fire everywhere.
+- Mike 1-2 Sparks: his sword crackles, arcs leap to every enemy and cage them, then chain enemy to enemy; bolts from the sky on the hit.
+- Mike 3-4 Lightning: night, dark clouds and rain, sheet lightning and distant strikes; his sword's beam feeds a turning vortex in the clouds; forked bolts on every enemy, scorched rings.
+- Mike 5 Thunderstorm: black sky at once, vortex, lightning everywhere, two great bolts on every enemy.
+- Cretched 1-4 Quake: the street trembles, molten cracks tear out to every enemy, stones lift and hang, rocks rain; a wave of stone spikes rips along each crack, huge spikes and lava under every enemy, the stones slam down.
 Previews: `docs/art/spells.png` (just before and on the hit), `docs/art/spell-<scene>.gif` (tools/art/spells-preview.mjs).
 
 ## Enemy move poses (art, 2026-12-04)
@@ -332,10 +332,12 @@ Inside the pizza restaurant, all the furniture messily pushed aside to make a ma
 Cut with `tools/art/cut-stage.py <picture> <floor y> game/art/stages/arena.png` (then trim to 320 wide).
 Done (2026-12-04): the owner liked the back of their picture (`docs/art/requests/mj/arena-midjourney.png`) but not its flat checker floor, so `tools/art/arena.py` redraws the whole floor as one checkerboard in perspective (from the foot of the back wall, under the pushed-aside furniture, darker to the back and sides, warm pools under the lamps, grime), then cuts to `game/art/stages/arena.png` (320x224, fight floor from y 147). Preview `docs/art/arena.png`.
 
-## Flash-out (owner's story, 2026-12-06)
-Locals are never killed and no longer sit up dazed: beaten, or knocked into a pit or water, they flash away.
-`tools/art/flashout.mjs` → `game/art/flashout.js`: the local's last picture blinks solid white (`WHITE_TICKS`),
-then a low wide burst over where they lie, squeezed to a column of light that shoots up, then rising sparks
-(`ANIM.out`, 28 ticks). From `HIDE_AT` the local isn't drawn. Gold-white with the portal's lilac and pink sparks.
-In a pit, `FOOT` goes on the pit's lip. Previews: `docs/art/flashout.png`, `docs/art/flashout.gif`.
-The locals' dazed pictures stay in `enemies.js` until fight and the renderer stop using them, then art drops them.
+## Beaten locals fade out (owner, 2026-12-06)
+Owner: like the original, beaten enemies lie still on the floor, then disappear. Ours: a local lies motionless for
+10 seconds, then a simple fade to invisible (no flash, no dazed sitting up). Fight and the renderer do the fade;
+no picture needed. The locals' dazed pictures stay in `enemies.js` until nothing uses them, then art drops them.
+
+## Light column (art, 2026-12-06): inspiration for the portals between levels
+`tools/art/flashout.mjs` → `game/art/flashout.js`, previews `docs/art/flashout.png` and `flashout.gif`. Made as a
+flash-out for locals, not used for that (owner chose a fade). Owner: use it as inspiration for the portals between
+levels: a low wide burst, squeezed to a column of light that shoots up, then rising gold, lilac and pink sparks.
