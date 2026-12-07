@@ -8,8 +8,11 @@
 //            get up), and turn friendly once the robots show up (cheer).
 import { Pix, rect, ellipse, limb, poly } from "./pix.mjs";
 import { draw, humanHead, POSES, EXTRA, W, H, FOOT, BIG } from "./rig.mjs";
+import { TWEENS, resolvePose } from "./tween.mjs";
 
 const D = Math.PI / 180;
+// a small number that changes from picture to picture (smoke, glances, wobbles): stable per pose name
+const phase = (name = "", n = 4) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n; };
 const LINE = "#1c1018";
 
 // ---------------- weapons ----------------
@@ -66,7 +69,7 @@ const orbStaff = {
 
 // ---------------- the thrower: a chef dog mascot ----------------
 const dog = {
-  kind: "thrower", colors: {
+  kind: "thrower", robot: true, colors: {
     line: LINE, eye: "#f4ecdc",
     skin: "#d8883c", skinS: "#9a5a24", skinL: "#f0b064",
     jacket: "#f0ece0", jacketS: "#b8b0a0",
@@ -98,15 +101,18 @@ const dog = {
     P(snout, "skin");
     for (let x = 3; x <= 9; x++) S(x, 4, "skinL");
     S(9, 0, "line"); S(10, 0, "line"); S(10, 1, "line"); S(9, 1, "line");  // nose
-    for (let x = 4; x <= 9; x++) S(x, 3, "line");                         // mouth
+    if (pose.name === "hurt0") { for (let x = 3; x <= 9; x++) { S(x, 3, "line"); S(x, 4, "line"); } S(9, 5, "skinS"); }
+    else for (let x = 4; x <= 9; x++) S(x, 3, "line");                    // mouth (drops open when hit)
     S(1, 3, "steel"); S(1, 4, "steelS");                                  // jaw hinge
+    // worn costume: fur rubbed off the cheek to the metal, rivets, a scorch on the hat
+    S(0, 0, "steelS"); S(1, 0, "steel"); S(0, 1, "steel"); S(2, -4, "steelS"); S(6, 1, "skinS"); S(7, 2, "skinS");
     S(3, -2, "eye"); S(4, -2, "line"); S(3, -3, "line"); S(4, -3, "line");
     P(ellipse(hcx - 1, hcy + 1, 2.4, 4.4), "ear"); S(-1, 4, "earS");       // near ear, floppy
     // tall chef hat, a bit squashed (worn out)
     P(rect(hcx - rx, hcy - ry - 1, rx * 2 + 1, 3), "hat");
     const puff = ellipse(hcx - 0.5, hcy - ry - 6, rx + 1, 4.6); ellipse(hcx + 2, hcy - ry - 8, 3, 3, puff);
     P(puff, "hat");
-    S(-2, -ry - 6, "hatS"); S(1, -ry - 5, "hatS");
+    S(-2, -ry - 6, "hatS"); S(1, -ry - 5, "hatS"); S(3, -ry - 8, "hatS"); S(-3, -ry - 3, "earS");
   },
   weapon: pan(),
   extra: ["throw0", "throw1"], anim: ["throw"],
@@ -128,8 +134,13 @@ const gulper = {
   legs: { thigh: "skin", shoe: "foot" },
   top: {
     mat: "skin",
-    pattern: ({ px, idx, U, hipX, hipY, P }) => {
-      P(ellipse(...U(hipX + 7, hipY - 9), 11, 9), "belly");
+    pattern: ({ px, idx, U, hipX, hipY, P, pose }) => {
+      const n = pose.name || "", wob = n === "standM" ? 1 : /m$/.test(n) ? -1 : 0;
+      P(ellipse(...U(hipX + 7, hipY - 9 - wob), 11 + wob, 9 - wob), "belly");
+      // wet shine: a long highlight on the back and spots on the belly
+      for (const [x, y, c] of [[-8, -24, "tooth"], [-7, -25, "tooth"], [-5, -26, "skinL"], [-10, -20, "skinL"], [-11, -17, "skinL"], [6, -15, "tooth"], [7, -16, "tooth"], [11, -12, "bellyS"], [4, -6, "bellyS"], [9, -4, "bellyS"]]) {
+        const [ux, uy] = U(hipX + x, hipY + y); if (px.get(ux, uy)) px.set(ux, uy, idx(c));
+      }
     },
   },
   arms: { skin: "skin" },
@@ -141,7 +152,7 @@ const gulper = {
     px.paint(ellipse(ex, ey, 5.5, 5.5), idx("eye"), idx("eyeS"), idx("eye"));
     const look = pose.dazed ? 0 : 2;
     px.paint(ellipse(ex + look, ey, 2.2, 2.8), idx("pupil"), idx("pupil"), idx("pupil"));
-    dot(ex + look - 1, ey - 1, "tooth");
+    dot(ex + look - 1, ey - 1, "tooth"); dot(ex - 3, ey - 3, "tooth"); dot(ex - 2, ey - 4, "tooth");
     if (pose.name === "hurt0" || pose.name?.startsWith("fly") || pose.name?.startsWith("lie")) for (let x = -5; x <= 5; x++) dot(ex + x, ey, "line");
     // wide mouth on the front, open when attacking
     const open = /swing|close|dash|throw/.test(pose.name || "") ? 3 : 1;
@@ -149,6 +160,8 @@ const gulper = {
     const m = poly([[mx - 6, my - 1], [mx + 6, my - 3], [mx + 7, my + open], [mx - 5, my + open + 1]]);
     px.paint(m, idx("mouth"), idx("mouth"), idx("mouth"));
     for (const [x, y] of [[-4, -1], [-1, -2], [2, -2], [5, -3], [-3, open], [1, open], [4, open - 1]]) dot(mx + x, my + y, "tooth");
+    // drool when it opens wide
+    if (open > 1) { dot(mx + 1, my + open + 2, "bellyS"); dot(mx + 1, my + open + 3, "belly"); }
   },
 };
 
@@ -168,6 +181,7 @@ const stalker = {
     pattern: ({ P, U, hipX, hipY, chestY, T }) => {
       P(poly([U(hipX - 1, chestY + 4), U(hipX + 6, chestY + 4), U(hipX + 4, hipY - 1), U(hipX, hipY - 1)]), "plate");
       for (const y of [chestY + 8, chestY + 12]) for (let x = hipX; x <= hipX + 4; x++) T(x, y, "plateS");
+      T(hipX + 4, chestY + 5, "claw"); T(hipX + 3, chestY + 9, "claw"); T(hipX - 3, chestY + 4, "skinL"); T(hipX - 4, chestY + 8, "skinL");
     },
   },
   arms: { skin: "skin", hand: "claw", handColor: "claw" },
@@ -177,7 +191,8 @@ const stalker = {
     for (const [bx, tx, ty] of [[-2, -5, -13], [2, 4, -14]]) {
       P(limb(hcx + bx, hcy - 4, hcx + tx, hcy + ty + 2, 1.8, 1.4), "skin");
       px.paint(ellipse(hcx + tx, hcy + ty, 2.2, 2.2), idx("eye"), idx("eyeS"), idx("eye"));
-      dot(hcx + tx + (pose.dazed ? 0 : 1), hcy + ty, "line");
+      const g = pose.dazed ? [0, 0] : [[1, 0], [1, -1], [0, 1], [-1, 0]][(phase(pose.name) + (bx > 0 ? 1 : 0)) % 4];
+      dot(hcx + tx + g[0], hcy + ty + g[1], "line"); dot(hcx + tx - 1, hcy + ty - 1, "claw");
     }
     const head = ellipse(hcx, hcy, rx, ry); ellipse(hcx + 2, hcy + 2, rx - 1, ry - 2, head);
     P(head, "skin");
@@ -185,7 +200,7 @@ const stalker = {
     const open = /swing|close|dash/.test(pose.name || "") ? 2.4 : 1.4;
     px.paint(ellipse(hcx + 3, hcy + 2, open, open + 0.6), idx("mouth"), idx("mouth"), idx("mouth"));
     S(2, 1, "claw"); S(4, 1, "claw");
-    S(-2, -2, "skinS"); S(-1, 0, "skinS"); S(1, -3, "skinL");
+    S(-2, -2, "skinS"); S(-1, 0, "skinS"); S(1, -3, "skinL"); S(2, -4, "claw"); S(0, -4, "skinL"); S(-3, 2, "skinS");
   },
 };
 
@@ -214,6 +229,9 @@ const spore = {
     P(cap, "cap");
     for (let x = -11; x <= 13; x++) dot(hcx + x, hcy - 1, "gill");
     for (const [x, y] of [[-6, -7], [-5, -7], [-6, -6], [1, -10], [2, -10], [1, -9], [7, -7], [8, -7], [8, -6], [-9, -4], [4, -5], [11, -3]]) S(x, y, "spot");
+    for (const [x, y] of [[4, -10], [5, -10], [6, -9], [9, -5], [-2, -9]]) S(x, y, "capL");
+    // spores drifting off the cap, a different drift in each picture
+    if (!pose.rot) { const f = phase(pose.name, 5); for (const [x, y] of [[-14, -6], [-12, -10], [-16, -12], [14, -8], [-10, -14]]) { const yy = y - f, xx = x + (f % 2); if (!px.get(hcx + xx, hcy + yy)) S(xx, yy, f % 2 ? "spot" : "glowL"); } }
   },
   weapon: orbStaff,
 };
@@ -235,7 +253,7 @@ function drawSkitter(pose) {
   const P = (m, n) => px.paint(m, idx(n), idx(C[n + "S"] ? n + "S" : n), idx(C[n + "L"] ? n + "L" : n));
   const dot = (x, y, n) => px.set(x, y, idx(n));
   const nm = pose.name;
-  const walk = /^walk(\d)/.exec(nm), step = walk ? +walk[1] : 0;
+  const walk = /^walk(\d)(m?)/.exec(nm), step = walk ? +walk[1] : 0, halfStep = walk && walk[2];
   const attack = /swing|close|dash|throw/.test(nm), hit = /A1|B1|close1|dash/.test(nm);
   const lift = nm === "close0" ? 10 : nm === "close1" ? -4 : nm === "hurt0" ? -6 : 0; // rear up / dip (degrees)
   const reach = hit ? 5 : attack ? -3 : 0;
@@ -245,7 +263,8 @@ function drawSkitter(pose) {
   const free = pose.air || pose.rot;
   const drawLegs = (far) => legs.forEach(([ox, dir], i) => {
     const ph = walk ? ((step + (i % 2 ? 2 : 0) + (far ? 2 : 0)) % 4) : 0;
-    const swing = [-3, 0, 3, 0][ph], up = ph === 1 ? 3 : 0;
+    const SW = [-3, 0, 3, 0];
+    const swing = halfStep ? (SW[ph] + SW[(ph + 1) % 4]) / 2 : SW[ph], up = halfStep ? (ph === 0 || ph === 1 ? 2 : 0) : ph === 1 ? 3 : 0;
     const hx = cx + ox + (far ? -2 : 0), hy = cy + 5;
     const kx = hx + dir * 9 + swing, ky = hy - 2 - (far ? 1 : 0);
     const fx = kx + dir * 4 + swing / 2 + (dir === -0.3 ? 2 : 0), fy = free ? hy + 9 : FOOT.y - up;
@@ -258,7 +277,8 @@ function drawSkitter(pose) {
   const shell = ellipse(cx - 2, cy, 16, 10);
   P(shell, "shell");
   for (let y = cy - 9; y <= cy + 9; y++) dot(cx - 2, y, "shellS");
-  for (const [x, y] of [[-8, -3], [-7, -4], [3, -4], [4, -5], [-3, 3], [-2, 3]]) dot(cx + x, cy + y, "shellL");
+  for (const [x, y] of [[-8, -3], [-7, -4], [3, -4], [4, -5], [-3, 3], [-2, 3], [-9, -5], [-6, -6], [5, -6], [-12, 1], [8, 0]]) dot(cx + x, cy + y, "shellL");
+  for (const [x, y] of [[-14, 4], [-11, 6], [6, 5], [10, 3]]) dot(cx + x, cy + y, "shellS");
   drawLegs(false);
   // head at the front, tusks, a cluster of eyes
   const hx = cx + 14, hy = cy + 2 + (lift > 0 ? -3 : 0);
@@ -310,6 +330,8 @@ const AVGW = { ...AVG, chest: 15, waist: 11, limbW: 4.8, armW: 3.4, head: [4.8, 
 const HEAVYW = { ...HEAVY, chest: 19, waist: 17, belly: 4, head: [5, 5.6] };
 const FISTS = { sw: 26, bend: 70, w: 0 };
 
+// second pass: each local gets their own face (nose shape, jaw line, brow, lips, a few lines) from their name
+function faceFor(id) { const h = phase(id, 48); return { nose: h % 3, jaw: (h >> 1) % 2 === 1, heavyBrow: (h >> 2) % 2 === 1, lips: (h >> 3) % 2 === 0, lined: h % 5 === 0 }; }
 function local(id, o) {
   const heavy = o.build.belly > 0;
   return [id, {
@@ -317,7 +339,7 @@ function local(id, o) {
     colors: { line: LINE, eye: EYE, ...SKIN[o.skin || 0], ...o.colors },
     build: o.build, idle: o.weapon ? { sw: 24, bend: 56, w: 50 } : FISTS, farIdle: { sw: -6, bend: 14 },
     legs: { sole: "shoeS", knee: o.legs.thigh === "pants" ? "pantsS" : undefined, ...o.legs }, top: o.top, arms: { skin: "skin", ...o.arms },
-    head: humanHead({ hair: "hair", ...o.head }),
+    head: humanHead({ hair: "hair", ...faceFor(id), ...o.head }),
     weapon: o.weapon, extra: ["dazed0", "dazed1", "cheer0", "cheer1"], anim: ["dazed", "cheer"],
   }];
 }
@@ -497,6 +519,11 @@ const giant = {
     mat: "skin",
     pattern: ({ T, hipX, chestY, hipY }) => {
       for (const [x, y] of [[2, 9], [3, 9], [8, 9], [9, 9]]) T(hipX + x, chestY + y, "skinS");   // chest
+      // pecs: a curved shadow under each, a lit top; ribs and a lit belly
+      for (let x = -4; x <= 12; x++) { const y = 10 + Math.round(((x - 4) * (x - 4)) / 24); T(hipX + x, chestY + y, "skinS"); if (x > -2 && x < 10) T(hipX + x, chestY + y + 1, "skinS"); }
+      for (const [x, y] of [[2, 5], [3, 5], [4, 5], [3, 6], [8, 5], [9, 5], [-2, 6], [-1, 5]]) T(hipX + x, chestY + y, "skinL");
+      for (const y of [14, 17, 20]) { T(hipX - 6, chestY + y, "skinS"); T(hipX - 5, chestY + y, "skinS"); T(hipX - 7, chestY + y - 1, "skinL"); }
+      for (const [x, y] of [[8, 16], [9, 16], [10, 17], [9, 21], [10, 21]]) T(hipX + x, chestY + y, "skinL");
       for (let y = chestY + 11; y < hipY - 2; y += 2) T(hipX + 5, y, "skinS");                  // belly line
       T(hipX + 5, hipY - 6, "skinS"); T(hipX - 4, chestY + 4, "skinL"); T(hipX + 1, chestY + 3, "skinL");
     },
@@ -555,13 +582,15 @@ const boss = {
   },
   top: {
     mat: "vest",
-    pattern: ({ T, hipX, chestY, hipY, P, U, half, b }) => {
+    pattern: ({ T, hipX, chestY, hipY, P, U, half, b, pose }) => {
       // open waistcoat over a furry belly
       P(ellipse(...U(hipX + 7, hipY - 12), 9, 13), "skin");
       P(limb(...U(hipX + 5, chestY - 1), ...U(hipX + 1, chestY + 6), 4, 3), "skin");
       for (const y of [chestY + 8, chestY + 14, chestY + 20]) T(hipX - 1, y, "gold");
       // watch chain across the belly
-      for (let i = 0; i <= 10; i++) T(hipX + i, chestY + 21 + Math.sin(i / 10 * Math.PI) * 4, "gold");
+      const sag = 4 + phase(pose.name, 3) - 1;
+      for (let i = 0; i <= 10; i++) T(hipX + i, chestY + 21 + Math.sin(i / 10 * Math.PI) * sag, "gold");
+      T(hipX + 5, chestY + 22 + sag, "gold"); T(hipX + 5, chestY + 23 + sag, "steel");
     },
     after: ({ P, dot, hipX, hipY, b }) => {
       const w = b.waist / 2;
@@ -591,8 +620,9 @@ const boss = {
     for (const [x, y] of [[14, 2], [15, 1], [16, 0], [14, 3]]) S(x, y, "skinS");  // whisker dots
     // cigar from the corner of the mouth, glowing tip, a curl of smoke
     P(limb(hcx + 14, hcy + 5, hcx + 23, hcy + 3, 2.4, 2.2), "cigar");
-    S(24, 3, "glow"); S(24, 2, "glow");
-    if (!pose.rot) for (const [x, y] of [[24, 0], [25, -2], [24, -4], [25, -6], [26, -7]]) S(x, y, "smoke");
+    const f = phase(pose.name, 4);
+    S(24, 3, "glow"); S(24, 2, f % 2 ? "gold" : "glow"); S(23, 2, "line"); S(22, 3, "gold");
+    if (!pose.rot) for (const [x, y] of [[24, 0], [25, -2], [24, -4], [25, -6], [26, -7], [27, -9]]) S(x + Math.round(Math.sin((y + f * 2) / 2)), y - f, "smoke");
     // bowler hat: round black crown, curled brim, plum band, a shine
     const crown = ellipse(hcx - 1, hcy - 9, 7.5, 6.5);
     P(new Set([...crown].filter((k) => +k.split(",")[1] <= hcy - 6)), "hat");
@@ -611,8 +641,12 @@ export const PROP_PALETTE = ["#1c1018", "#b8c2ce", "#6a7488", "#f0ece0", "#d43a2
 export function drawCast(id) {
   const spec = CAST[id], frames = {};
   let names;
-  const poses = [...POSES, ...(spec.extra || []).map((n) => ({ name: n, ...EXTRA[n] }))];
-  for (const pose of poses) {
+  const poses = [...POSES, ...TWEENS, ...(spec.extra || []).map((n) => ({ name: n, ...EXTRA[n] }))];
+  const table = Object.fromEntries(poses.map((p) => [p.name, p]));
+  const idle = spec.idle || { sw: 20, bend: 40, w: 40 }, opts = { robot: !!spec.robot, farIdle: spec.farIdle || { sw: -8, bend: 10 } };
+  spec.smearFrom = (n) => resolvePose(table, n, idle, opts);
+  for (const p0 of poses) {
+    const pose = resolvePose(table, p0.name, idle, opts);
     const r = spec.custom ? spec.custom(pose) : draw(spec, pose);
     names = r.names; frames[pose.name] = { px: r.px, ground: !pose.air || pose.place === "ground" };
   }

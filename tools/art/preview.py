@@ -22,11 +22,12 @@ def row(f):
     for i, h in enumerate(H): im.paste(frame(h, f(i)), (i * W, 0))
     for x in range(W * len(H)): im.putpixel((x, F["y"] + 1), GROUND)
     return im.resize((im.width * Z, HH * Z), Image.NEAREST)
-walk = [row(lambda i, t=t: "walk%d" % (t % 4)) for t in range(16)]
-walk[0].save("docs/art/heroes-walk.gif", save_all=True, append_images=walk[1:], duration=200, loop=0)
+WALK8 = ["walk0", "walk0m", "walk1", "walk1m", "walk2", "walk2m", "walk3", "walk3m"]
+walk = [row(lambda i, t=t: WALK8[t % 8]) for t in range(16)]
+walk[0].save("docs/art/heroes-walk.gif", save_all=True, append_images=walk[1:], duration=100, loop=0)
 row(lambda i: "stand0").save("docs/art/heroes-stand.png")
 # a reel of the moves, all three heroes together
-reel = ["stand0", "slash0", "slash1", "slash2", "jab0", "jab1", "combo0", "combo1", "fin0", "fin1", "fin2", "heavy0", "heavy1",
+reel = ["stand0", "standM", "slashA", "slash0", "slash1s", "slash1", "slash2", "jab0", "jab1s", "jab1", "combo0", "combo1s", "combo1", "finA", "fin0", "fin1s", "fin1", "fin2", "heavyA", "heavy0", "heavy1s", "heavy1",
         "jump0", "jump1", "jatk0", "jatk1", "jump2", "land0", "dash0", "thrust0", "back0", "back1", "cast0", "cast0", "cast1",
         "hurt0", "fly0", "lie0", "lie0", "getup0", "getup1", "grab0", "hold0", "throw0", "mount0", "ride0", "win0", "win0"]
 moves = [row(lambda i, f=f: f) for f in reel]
@@ -36,10 +37,10 @@ print("wrote docs/art/heroes-walk.gif, heroes-stand.png and heroes-moves.gif")
 # enemies: docs/art/enemies-walk.gif and enemies-moves.gif (run after tools/art/enemies.mjs)
 E = json.loads(subprocess.check_output(["node", "-e", "import('./game/art/enemies.js').then(m=>console.log(JSON.stringify(m.ENEMIES)))"]))
 H = {k: v for k, v in E.items() if v.get("group") != "local" and v["kind"] in ("soldierA", "soldierB", "thrower")}
-walk = [row(lambda i, t=t: "walk%d" % (t % 4)) for t in range(16)]
-walk[0].save("docs/art/enemies-walk.gif", save_all=True, append_images=walk[1:], duration=200, loop=0)
-reel = ["stand0", "stand1", "swingA0", "swingA1", "swingA1", "swingB0", "swingB1", "swingB1", "close0", "close1", "close1", "dash0", "dash0",
-        "hurt0", "fly0", "lie0", "lie0", "getup0", "getup1", "thrown0", "lie0", "held0", "mount0", "ride0"]
+walk = [row(lambda i, t=t: WALK8[t % 8]) for t in range(16)]
+walk[0].save("docs/art/enemies-walk.gif", save_all=True, append_images=walk[1:], duration=100, loop=0)
+reel = ["stand0", "standM", "stand1", "swingA0", "swingA1s", "swingA1", "swingB0", "swingB1s", "swingB1", "close0", "close1s", "close1", "dash0", "dash0",
+        "hurt0", "hurt0", "fly0", "lie0", "lie0", "getup0", "getupM", "getup1", "getupN", "thrown0", "lie0", "held0", "mount0", "ride0"]
 moves = [row(lambda i, f=f: f) for f in reel]
 moves[0].save("docs/art/enemies-moves.gif", save_all=True, append_images=moves[1:], duration=260, loop=0)
 print("wrote docs/art/enemies-walk.gif and enemies-moves.gif")
@@ -62,7 +63,7 @@ sheet = Image.new("RGB", (max(r.width for r in rows), sum(r.height for r in rows
 y = 0
 for r in rows: sheet.paste(r, (0, y)); y += r.height
 sheet.save("docs/art/enemies-cast.png")
-reel = ["stand0", "swingA0", "swingA1", "hurt0", "fly0", "lie0", "lie0", "dazed0", "dazed1", "dazed0", "dazed1", "getup0", "getup1", "stand0", "cheer0", "cheer1", "cheer0", "cheer1"]
+reel = ["stand0", "swingA0", "swingA1s", "swingA1", "hurt0", "fly0", "lie0", "lie0", "dazed0", "dazed1", "dazed0", "dazed1", "getup0", "getup1", "stand0", "cheer0", "cheer1", "cheer0", "cheer1"]
 fr = [strip(locals_[:6], f, 2) for f in reel]
 fr[0].save("docs/art/enemies-locals.gif", save_all=True, append_images=fr[1:], duration=240, loop=0)
 # the owner's third sheet (2026-12-06): the newest locals, every one through the same reel
@@ -85,7 +86,7 @@ def bframe(b, f):
             if n: px[fr["x"] + i, fr["y"] + j] = tuple(int(pal[n - 1][k:k + 2], 16) for k in (1, 3, 5))
     for x in range(BW): px[x, BF["y"] + 1] = GROUND
     return im
-seq = ["walk%d" % (t % 4) for t in range(12)] + ["atk0", "atk0", "atk1", "atk1", "atk1", "atk2", "stand0", "stand1", "stand2", "look0", "look0", "stand0"]
+seq = [["walk0", "walk0m", "walk1", "walk1m", "walk2", "walk2m", "walk3", "walk3m"][t % 8] for t in range(16)] + ["atk0", "atk0", "atk1", "atk1", "atk1", "atk2", "stand0", "stand1", "stand2", "look0", "look0", "stand0"]
 fr = []
 for f in seq:
     im = Image.new("RGB", (BW * 3, BH), BG)

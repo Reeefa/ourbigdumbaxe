@@ -30,6 +30,26 @@ Every pose: `art/heroes-mike.png`, `art/heroes-joe.png`, `art/heroes-cretched.pn
   hand; change `tools/art/heroes.mjs` and run it, then `python3 tools/art/preview.py` for the
   pictures in `docs/art/`.
 
+## Second pass (owner, 2026-12-06)
+Asked for: more quality and detail on every character, and better animation. What changed:
+- **In-betweens** (`tools/art/tween.mjs`, heroes in `heroes.mjs`): walks and runs 8 pictures (were 4), standing breathes
+  in 4, getting up 4. Built by blending two poses (`mix`). Beasts' walks and runs too (half steps, `cyc` in `beasts.mjs`).
+- **Attacks**: an anticipation picture before big wind-ups (`slashA`, `finA`, `heavyA`) and a **smear** picture at the
+  start of every hit (`*1s`): the weapon's path drawn as a trail behind it, solid near the blade, broken up further back.
+  `times` keep the old 8-frame beat, so each hit picture starts on the same frame as before (the sim is untouched).
+- **Robots** (ape, rat, dog: `robot`) don't blend: they hold a pose and snap, so they move in jerks; their head
+  twitches while standing; when hit their jaw drops open and sparks fly. Worn costumes: torn fur showing metal,
+  bolts, a split seam with wires, a cracked lens, cables at the neck.
+- **Aliens** move smoothly: wet shine on the gulper, whose belly wobbles; the stalker's eyes look about; spores drift
+  off the spore knight's cap; the skitter's legs take half steps.
+- **Heroes**: two-step shade on the torso, pecs and abs with lit tops, calves, thigh light, bicep light, boot laces,
+  a fuller on Joe's blade; Joe's cape is longer and streams back more the faster he moves.
+- **Locals**: each gets their own face from their name (nose shape, jaw line, brow, lips, lines); skirts and dresses
+  swing with the walk.
+- **Giant and overlord**: muscle shading on the giant; the overlord's cigar flickers, its smoke curls differently in
+  each picture and the watch chain swings.
+Previews: `docs/art/second-pass-enemies.gif`, `heroes-moves.gif`, `heroes-walk.gif`, `enemies-moves.gif`, `beasts-walk.gif`.
+
 ## The heroes (owner, 2026-12-02)
 Drawn from the owner's headshots of three real people, in barbarian clothes like the original's.
 

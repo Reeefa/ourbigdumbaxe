@@ -141,29 +141,52 @@ const POSES = [
   { name: "win0", near: { a: 14, bend: 4 }, far: { a: -14, bend: 4 }, arm: { sw: 176, bend: 0 }, w: 0, farArm: { sw: 20, bend: 130 }, farFree: true },
 ];
 
+// In-between poses (second pass, owner 2026-12-06): `mix` blends two poses, so walks, runs, breathing and
+// get-ups have twice the pictures; attacks get an anticipation picture before the wind-up and a smear picture
+// (`smear` = the pose the blade came from: a motion trail is drawn behind it) at the start of the hit.
+const mixOf = (name, a, b, t, more = {}) => ({ name, mix: [a, b, t], ...more });
+POSES.push(
+  mixOf("standM", "stand0", "stand1", 0.5),
+  mixOf("walk0m", "walk0", "walk1", 0.5), mixOf("walk1m", "walk1", "walk2", 0.5),
+  mixOf("walk2m", "walk2", "walk3", 0.5), mixOf("walk3m", "walk3", "walk0", 0.5),
+  mixOf("run0m", "run0", "run1", 0.5), mixOf("run1m", "run1", "run2", 0.5),
+  mixOf("run2m", "run2", "run3", 0.5), mixOf("run3m", "run3", "run0", 0.5),
+  mixOf("slashA", "stand0", "slash0", 0.55, { lean: -4, bob: -1 }), { name: "slash1s", from: "slash1", smear: "slash0" },
+  { name: "jab1s", from: "jab1", smear: "jab0" },
+  { name: "combo1s", from: "combo1", smear: "combo0" },
+  mixOf("finA", "stand0", "fin0", 0.55, { bob: -2 }), { name: "fin1s", from: "fin1", smear: "fin0" },
+  mixOf("heavyA", "stand0", "heavy0", 0.55, { bob: -1 }), { name: "heavy1s", from: "heavy1", smear: "heavy0" },
+  { name: "jatk1s", from: "jatk1", smear: "jatk0" },
+  { name: "back1s", from: "back1", smear: "back0" },
+  { name: "stab1s", from: "stab1", smear: "stab0" },
+  mixOf("getupM", "getup0", "getup1", 0.5), mixOf("getupN", "getup1", "stand0", 0.5),
+  mixOf("landM", "land0", "stand0", 0.5),
+);
+
 // Animations for fight: frame names in order, `hit` = index of the pose that can hit.
 // `each` is frames per pose where the original fixes it; fight sets attack timings from tuning.
+// `times` (attacks) keeps the old 8-frame beat: the hit picture still starts where it always did.
 const ANIM = {
-  stand: { frames: ["stand0", "stand1"], each: 30 },
-  walk: { frames: ["walk0", "walk1", "walk2", "walk3"], each: 12 },
-  run: { frames: ["run0", "run1", "run2", "run3"], each: { amazon: 7, fighter: 8, dwarf: 4 } },
+  stand: { frames: ["stand0", "standM", "stand1", "standM"], each: 15 },
+  walk: { frames: ["walk0", "walk0m", "walk1", "walk1m", "walk2", "walk2m", "walk3", "walk3m"], each: 6 },
+  run: { frames: ["run0", "run0m", "run1", "run1m", "run2", "run2m", "run3", "run3m"], each: { amazon: 3.5, fighter: 4, dwarf: 2 } },
   jump: { frames: ["jump0", "jump1", "jump2"] },
-  land: { frames: ["land0"], each: 6 },
-  slash: { frames: ["slash0", "slash1", "slash2"], hit: 1 },
-  jab: { frames: ["jab0", "jab1"], hit: 1 },
-  combo: { frames: ["combo0", "combo1"], hit: 1 },
-  finisher: { frames: ["fin0", "fin1", "fin2"], hit: 1 },
-  heavy: { frames: ["heavy0", "heavy1"], hit: 1 },
+  land: { frames: ["land0", "landM"], each: 3 },
+  slash: { frames: ["slashA", "slash0", "slash1s", "slash1", "slash2"], times: [3, 5, 3, 5, 8], hit: 2 },
+  jab: { frames: ["jab0", "jab1s", "jab1"], times: [8, 3, 5], hit: 1 },
+  combo: { frames: ["combo0", "combo1s", "combo1"], times: [8, 3, 5], hit: 1 },
+  finisher: { frames: ["finA", "fin0", "fin1s", "fin1", "fin2"], times: [3, 5, 3, 5, 8], hit: 2 },
+  heavy: { frames: ["heavyA", "heavy0", "heavy1s", "heavy1"], times: [3, 5, 3, 5], hit: 2 },
   grab: { frames: ["grab0"] }, hold: { frames: ["hold0"] }, throw: { frames: ["throw0"] },
-  jumpAttack: { frames: ["jatk0", "jatk1"], hit: 1 },
+  jumpAttack: { frames: ["jatk0", "jatk1s", "jatk1"], times: [8, 3, 5], hit: 1 },
   dash: { frames: ["dash0"] },
   thrust: { frames: ["thrust0"] },
-  downStab: { frames: ["stab0", "stab1", "stand0"], hit: 1 },
-  back: { frames: { amazon: ["back1", "back0"], fighter: ["back1", "back0", "back1", "jatk1"], dwarf: ["back0", "back1"] } },
+  downStab: { frames: ["stab0", "stab1s", "stab1", "stand0"], times: [8, 3, 5, 8], hit: 1 },
+  back: { frames: { amazon: ["back1s", "back0"], fighter: ["back1s", "back0", "back1s", "jatk1"], dwarf: ["back0", "back1s"] } },
   cast: { frames: ["cast0", "cast1"] },
   hurt: { frames: ["hurt0"], each: 12 },
   knocked: { frames: ["fly0", "lie0"] },
-  getUp: { frames: ["getup0", "getup1"], each: 10 },
+  getUp: { frames: ["getup0", "getupM", "getup1", "getupN"], each: 5 },
   thrown: { frames: ["thrown0", "lie0"] },
   held: { frames: ["held0"] },
   mount: { frames: ["mount0"] },
@@ -172,6 +195,29 @@ const ANIM = {
   win: { frames: ["win0"] },
   sleep: { frames: ["sleep0", "sleep1"], each: 50 },
 };
+
+// Resolve a pose for one hero: the idle grip becomes real angles, mixes are blended, smears copied.
+const BYNAME = Object.fromEntries(POSES.map((p) => [p.name, p]));
+const lerp = (a, b, t) => a + (b - a) * t;
+function resolve(id, name) {
+  const p = BYNAME[name], h = HEROES[id];
+  if (p.from) return { ...resolve(id, p.from), name: p.name, smear: p.smear };
+  if (p.mix) {
+    const [A, B] = [resolve(id, p.mix[0]), resolve(id, p.mix[1])], t = p.mix[2];
+    const leg = (a, b) => ({ a: lerp(a.a, b.a, t), bend: lerp(a.bend, b.bend, t), lift: a.lift || b.lift });
+    const num = (k) => lerp(A[k] || 0, B[k] || 0, t);
+    const out = { ...(t < 0.5 ? A : B), name: p.name, lean: num("lean"), bob: Math.round(num("bob")), w: num("w"),
+      near: leg(A.near, B.near), far: leg(A.far, B.far),
+      arm: { sw: lerp(A.arm.sw, B.arm.sw, t), bend: lerp(A.arm.bend, B.arm.bend, t) },
+      farArm: { sw: lerp(A.farArm?.sw ?? -10, B.farArm?.sw ?? -10, t), bend: lerp(A.farArm?.bend ?? 10, B.farArm?.bend ?? 10, t) } };
+    // never both feet off the ground in a standing picture: the foot planted in the first pose stays down
+    if (!out.air && out.near.lift && out.far.lift) { if (!A.near.lift) out.near.lift = false; else out.far.lift = false; }
+    for (const k of ["lean", "bob"]) if (p[k] !== undefined) out[k] = (out[k] || 0) + p[k];
+    return out;
+  }
+  if (p.arm === IDLE) return { ...p, arm: { sw: h.idle.sw + (p.armOff || 0), bend: h.idle.bend }, w: h.idle.w + (p.armOff || 0) };
+  return p;
+}
 
 // ---------- drawing ----------
 function draw(id, pose) {
@@ -201,7 +247,16 @@ function draw(id, pose) {
     if (!pose.air) ay = lift ? Math.min(ay, groundY - 3) : groundY;
     const thigh = limb(hipX + ox, hipY, kx, ky, b.limbW, b.limbW - 0.5);
     const shin = limb(kx, ky, ax, ay, b.limbW - 0.5, b.limbW - 1);
-    if (dark) { far(thigh); far(shin); } else { near(thigh); near(shin); }
+    // calf: a bulge on the back of the upper shin
+    const cx = kx + (ax - kx) * 0.35, cy = ky + (ay - ky) * 0.35, sl = Math.hypot(ax - kx, ay - ky) || 1;
+    ellipse(cx - ((ay - ky) / sl) * 1.2, cy + ((ax - kx) / sl) * 0.4, b.limbW / 2 + 0.3, 2.2, shin);
+    if (dark) { far(thigh); far(shin); } else {
+      near(thigh); near(shin);
+      // thigh muscle light down the front, a shade line where the calf meets the shin
+      const tl = Math.hypot(kx - hipX - ox, ky - hipY) || 1, nx2 = (ky - hipY) / tl, ny2 = -(kx - hipX - ox) / tl;
+      for (let t = 0.2; t < 0.8; t += 0.12) px.set(hipX + ox + (kx - hipX - ox) * t + nx2 * 1.2, hipY + (ky - hipY) * t + ny2 * 1.2, idx("skinL"));
+      px.set(cx - ((ay - ky) / sl) * 0.2, cy + 2, idx("skinS"));
+    }
     px.set(kx + 1, ky, idx(dark ? "skin" : "skinL"));
     px.set(kx + 1, ky + 1, idx("skinS"));
     // boot: shaft + foot, toe forward, strap, sole, cuff
@@ -212,6 +267,7 @@ function draw(id, pose) {
     for (let x = x0; x < x0 + sw; x++) px.set(x, by + 1, idx("bootS"));
     for (let x = x0; x < x0 + sw + 3; x++) px.set(x, by + bootH - 2, idx("bootS"));
     px.set(x0 + sw + 1, by + bootH - 4, idx(C.fur ? "fur" : "steel"));
+    if (!dark) { for (let y = by - 1; y < by + bootH - 4; y += 2) px.set(x0 + sw - 2, y, idx("bootS")); px.set(x0 + 1, by + 2, idx("boot")); }
     if (C.fur) P(rect(x0 - 1, by - 3, sw + 1, 2), "fur");
     if (dark && real("bootS") !== "line") shadeAll(boot, idx("bootS"));
   };
@@ -240,7 +296,9 @@ function draw(id, pose) {
     const upper = limb(sh.x, sh.y, A.ex, A.ey, b.armW + 0.5, b.armW);
     ellipse((sh.x + A.ex) / 2 + 0.8, (sh.y + A.ey) / 2, b.armW / 2 + 0.3, b.armW / 2 + 0.6, upper);
     paint(upper);
+    if (!isFar) { px.set((sh.x + A.ex) / 2 + 0.6, (sh.y + A.ey) / 2 - 0.6, idx("skinL")); px.set((sh.x + A.ex) / 2 + 1.2, (sh.y + A.ey) / 2 + 0.4, idx("skinL")); }
     paint(limb(A.ex, A.ey, A.hx, A.hy, b.armW, b.armW - 0.4));
+    if (!isFar) px.set(A.ex + 0.5, A.ey, idx("skinS"));
     paint(ellipse(A.hx, A.hy, 1.8, 1.6));
     px.set(A.hx + 1, A.hy - 1, idx(isFar ? "skin" : "skinL"));
   };
@@ -263,6 +321,8 @@ function draw(id, pose) {
       const blade = limb(gx + dx * 2, gy + dy * 2, gx + dx * len, gy + dy * len, w, Math.max(1, w - 1));
       px.paint(blade, idx("steel"), idx("steelS"), idx("steel"));
       if (h.weapon.shine) for (let t = 5; t < len - 3; t++) px.set(gx + dx * t + 0.4, gy + dy * t - 0.4, idx(h.weapon.shine));
+      else for (let t = 4; t < len - 4; t += 1) px.set(gx + dx * t, gy + dy * t, idx("steelS"));
+      if (pose.smear) { const tx = gx + dx * (len - 2), ty = gy + dy * (len - 2); px.set(tx + nx, ty + ny, idx(h.weapon.shine || "steel")); }
       px.paint(limb(gx + dx * 2 + nx * 3, gy + dy * 2 + ny * 3, gx + dx * 2 - nx * 3, gy + dy * 2 - ny * 3, 1.6), idx("boot"), idx("bootS"), idx("boot"));
       px.set(gx - dx * 2, gy - dy * 2, idx("steel"));
     } else {
@@ -282,27 +342,52 @@ function draw(id, pose) {
   if (weaponBehind) drawWeapon();
   drawArm(farA, farSh, true);
   if (id === "joe") { // cape hangs behind
-    const pts = [[hipX - 5, shoulderY - 2], [hipX + 1, shoulderY - 2], [hipX - 3, hipY + 3], [hipX - 10 - (pose.bob || 0), hipY + 1]].map(([x, y]) => U(x, y));
+    // flow: how far the cape streams back (more when moving, lunging or in the air)
+    const n = pose.name || "";
+    const flow = n.startsWith("run") ? 9 : n.startsWith("walk") ? 3 + (n.length % 2) * 2 : pose.air ? 7 : Math.max(0, (pose.lean || 0) * 0.35) + (pose.smear ? 5 : 1);
+    const wave = (n.charCodeAt(n.length - 1) % 3) - 1;
+    const pts = [[hipX - 5, shoulderY - 2], [hipX + 1, shoulderY - 2], [hipX - 2, hipY + 2], [hipX - 4, hipY + 7 - flow * 0.5],
+      [hipX - 8 - flow * 0.8, hipY + 6 - flow * 0.9 + wave], [hipX - 11 - flow * 1.3, hipY + 3 - flow * 1.2], [hipX - 8 - flow * 0.6, hipY - 4 - flow * 0.5]].map(([x, y]) => U(x, y));
     P(poly(pts), "cape");
-    for (let t = 0.15; t < 0.95; t += 0.06) { const [x, y] = U(hipX - 6 - t * 3, shoulderY + t * (hipY - shoulderY)); px.set(x, y, idx("capeS")); }
+    // folds
+    for (const f of [0, 1]) for (let t = 0.2; t < 0.95; t += 0.05) { const [x, y] = U(hipX - 4 - f * 3 - t * (2 + flow * (0.6 + f * 0.5)), shoulderY + 2 + t * (hipY + 4 - shoulderY - flow * (0.4 + f * 0.4))); px.set(x, y, idx("capeS")); }
   }
   drawLeg("far", -2, true);
   drawLeg("near", 1, false);
 
   const half = b.chest / 2;
-  P(poly([
+  const torsoBand = (m) => px.paintBand(m, { base: idx("skin"), shade: idx("skinS"), light: idx("skinL"), band: 2 });
+  torsoBand(poly([
     [hipX - half - 1, chestY + 1], [hipX - half + 2, chestY - 1], [hipX + half - 2, chestY - 1], [hipX + half + 1, chestY + 2],
     [hipX + half, chestY + 7], [hipX + b.waist / 2, hipY], [hipX - b.waist / 2 - 1, hipY], [hipX - half, chestY + 8],
-  ].map(([x, y]) => U(x, y))), "skin");
+  ].map(([x, y]) => U(x, y))));
   P(ellipse(nearSh.x + 1, nearSh.y + 1, 2.6, 2.6), "skin");
   const T = (x, y, n) => { const [ux, uy] = U(x, y); px.set(ux, uy, idx(n)); };
-  for (let x = hipX - 2; x <= hipX + 1; x++) T(x, chestY + 1, "skinS");
-  T(hipX + 3, chestY + 3, "skinL"); T(hipX + 4, chestY + 3, "skinL"); T(hipX - 2, chestY + 3, "skinL");
-  if (id !== "cretched") T(hipX + 3, hipY - 3, "skinD");
   const pecY = chestY + (id === "cretched" ? 5 : 6);
-  for (let x = hipX - 3; x <= hipX + half - 1; x++) T(x, pecY + (x > hipX + 1 ? 0 : 1), "skinS");
-  if (id !== "cretched") for (let y = pecY + 3; y < hipY - 3; y += 2) { T(hipX + 2, y, "skinS"); T(hipX + 4, y + 1, "skinS"); }
-  for (let y = chestY + 3; y < hipY - 2; y++) T(hipX - half + 1 + Math.round((y - chestY) * 0.15), y, "skinS");
+  // collarbone
+  for (let x = hipX - 1; x <= hipX + 2; x++) T(x, chestY + 1, "skinS");
+  // pecs: lit mass on top, a shadow band under the curve
+  const pc = hipX + half / 2 - 1;
+  for (let x = hipX - 3; x <= hipX + half - 1; x++) {
+    const y = pecY + Math.round(((x - pc) * (x - pc)) / 16);
+    T(x, y, "skinS"); if (x > hipX - 2) T(x, y + 1, "skinS");
+    if (x >= pc - 1 && x <= pc + 2) { T(x, y - 3, "skinL"); if (x > pc - 1 && x < pc + 2) T(x, y - 2, "skinL"); }
+  }
+  if (id !== "cretched") {
+    // abs: a centre groove, three pairs of blocks lit on the front, navel
+    for (let y = pecY + 3; y < hipY - 2; y++) T(hipX + 2, y, "skinS");
+    for (let y = pecY + 4; y < hipY - 3; y += 3) {
+      T(hipX, y, "skinS"); T(hipX + 1, y, "skinS"); T(hipX + 3, y, "skinS"); T(hipX + 4, y, "skinS");
+      T(hipX + 4, y - 1, "skinL"); T(hipX + 5, y - 1, "skinL");
+    }
+    T(hipX + 2, hipY - 3, "skinD");
+  } else {
+    // the dwarf's barrel belly: one round highlight and a shadow under it
+    for (const [dx, dy] of [[3, 0], [4, 0], [3, 1], [4, 1], [5, 1]]) T(hipX + dx, pecY + 4 + dy, "skinL");
+    for (let x = hipX - 2; x <= hipX + 5; x++) T(x, hipY - 3, "skinS");
+  }
+  // obliques: the side of the waist
+  for (let y = pecY + 2; y < hipY - 2; y++) T(hipX - half + 2 + Math.round((y - chestY) * 0.2), y, "skinS");
 
   // pants (they move with the hips, not the lean)
   const pants = id === "cretched"
@@ -392,7 +477,39 @@ function draw(id, pose) {
   // nothing goes below the ground in standing frames (a blade striking the floor stops there)
   if (!pose.air) for (let y = FOOT.y + 1; y < H; y++) for (let x = 0; x < W; x++) px.p[y * W + x] = 0;
   px.outline(idx("line"));
+  if (pose.smear) smear(px, id, pose, idx);
   return { px, names };
+}
+
+// A motion trail behind the blade: the tip's path from the pose it came from, solid near the blade and
+// broken up further back. Only on clear pixels, so it never covers the hero.
+function smear(px, id, pose, idx) {
+  const h = HEROES[id], b = h.build, from = resolve(id, pose.smear);
+  const len = h.weapon.kind === "sword" ? h.weapon.len : 19;
+  const tip = (p) => {
+    const hipX = FOOT.x, hipY = FOOT.y - b.hipH - (p.bob || 0) - (p.air ? 8 : 0), lean = (p.lean || 0) * D;
+    const chestY = hipY - (id === "cretched" ? 16 : 17);
+    const dx0 = 2, dy0 = chestY + 2 - hipY;
+    const sx = hipX + dx0 * Math.cos(lean) - dy0 * Math.sin(lean), sy = hipY + dx0 * Math.sin(lean) + dy0 * Math.cos(lean);
+    const ex = sx + Math.sin(p.arm.sw * D) * b.arm[0], ey = sy + Math.cos(p.arm.sw * D) * b.arm[0];
+    const hx = ex + Math.sin((p.arm.sw + p.arm.bend) * D) * b.arm[1], hy = ey + Math.cos((p.arm.sw + p.arm.bend) * D) * b.arm[1];
+    return { hx, hy, w: p.w };
+  };
+  const A = tip(from), B = tip(pose);
+  let dw = B.w - A.w; if (Math.abs(dw) < 20) dw = dw < 0 ? -40 : 40;
+  const N = 40;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, w = (B.w - dw) + dw * t, hx = lerp(A.hx, B.hx, t), hy = lerp(A.hy, B.hy, t);
+    const dx = Math.sin(w * D), dy = -Math.cos(w * D);
+    const inner = len * (0.55 - 0.15 * t), outer = len + 1;
+    for (let u = inner; u <= outer; u += 0.5) {
+      const x = Math.round(hx + dx * u), y = Math.round(hy + dy * u);
+      if (px.get(x, y) || (!pose.air && y > FOOT.y)) continue;
+      const edge = u > outer - 2;
+      if (t < 0.45 && (x + y) % 2) continue; // broken up at the old end
+      px.set(x, y, idx(edge || t > 0.8 ? "steel" : "steelS"));
+    }
+  }
 }
 
 // ---------- pack: crop to the drawn area, run-length rows ----------
@@ -416,7 +533,8 @@ const out = {}, sheets = [];
 for (const id of Object.keys(HEROES)) {
   const frames = {}, packed = {};
   let names;
-  for (const pose of POSES) {
+  for (const p0 of POSES) {
+    const pose = resolve(id, p0.name);
     const r = draw(id, pose);
     names = r.names;
     frames[pose.name] = r.px;

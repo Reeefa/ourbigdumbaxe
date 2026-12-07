@@ -2,6 +2,7 @@
 // light, outline and packing. A character is a spec (palette, build, clothes, head, weapon) and every
 // pose is a row in POSES. Used by tools/art/cast.mjs (thrower, aliens, locals).
 import { Pix, rect, ellipse, limb, poly } from "./pix.mjs";
+import { ENEMY_ANIM, handAt, drawSmear, lightest } from "./tween.mjs";
 
 export const W = 96, H = 80, FOOT = { x: 48, y: 76 };
 const BASE = { w: W, h: H, foot: FOOT };
@@ -89,22 +90,7 @@ export const EXTRA = {
   fallCut0: { air: true, lean: 20, near: { a: 50, bend: 70 }, far: { a: 10, bend: 80 }, arm: { sw: 76, bend: 0 }, w: 162, farArm: { sw: -30, bend: 30 }, farFree: true, place: "air" },
 };
 
-export const ANIM = {
-  stand: { frames: ["stand0", "stand1"], each: 30 },
-  walk: { frames: ["walk0", "walk1", "walk2", "walk3"], each: 12 },
-  swing1: { frames: ["swingA0", "swingA1"], hit: 1 },
-  swing2: { frames: ["swingB0", "swingB1"], hit: 1 },
-  close: { frames: ["close0", "close1"], hit: 1 },
-  dash: { frames: ["dash0"] },
-  hurt: { frames: ["hurt0"], each: 12 },
-  knocked: { frames: ["fly0", "lie0"] },
-  getUp: { frames: ["getup0", "getup1"], each: 10 },
-  thrown: { frames: ["thrown0", "lie0"] },
-  held: { frames: ["held0"] },
-  mount: { frames: ["mount0"] },
-  ride: { frames: ["ride0"] },
-  rideAttack: { frames: ["ride1"] },
-};
+export const ANIM = ENEMY_ANIM;
 export const EXTRA_ANIM = {
   grab: { frames: ["grab0", "grab1"], hit: 0 },
   cast: { frames: ["cast0", "cast1"], hit: 1 },
@@ -250,7 +236,10 @@ export function draw(spec, pose) {
   // waistband / skirt / robe over the hips
   if (L.skirt) {
     const s = L.skirt, top = hipY - 2, bot = pose.sit ? FOOT.y - 1 : Math.min(hipY + s.len, FOOT.y - (s.toFloor ? 1 : 0));
-    const flare = s.flare ?? 3, w2 = b.waist / 2 + 1;
+    // the hem swings with the walk (second pass): out on the stride, in on the pass
+    const nm = pose.name || "", wk = /^walk(\d)(m?)/.exec(nm);
+    const sway = wk ? [2, 0, -1, 0][+wk[1]] + (wk[2] ? 1 : 0) : nm.startsWith("swing") || nm.startsWith("close") ? 2 : 0;
+    const flare = (s.flare ?? 3) + sway, w2 = b.waist / 2 + 1;
     const sk = poly([[hipX - w2, top], [hipX + w2, top], [hipX + w2 + flare + (pose.sit ? 6 : 0), bot], [hipX - w2 - flare, bot]]);
     P(sk, s.mat);
     if (s.pattern) s.pattern(ctx, sk);
@@ -269,7 +258,8 @@ export function draw(spec, pose) {
   function drawHead() {
     if (!spec.head) return;
     const [rx, ry] = b.head;
-    const [hcx, hcy] = U(hipX + 3 + (b.headX || 0), chestY - ry + 2 + (b.headY || 0)).map(Math.round);
+    const tw = pose.twitch ? 1 : 0;
+    const [hcx, hcy] = U(hipX + 3 + (b.headX || 0) + tw, chestY - ry + 2 + (b.headY || 0) - tw).map(Math.round);
     spec.head({ ...ctx, hcx, hcy, rx, ry, S: (x, y, n) => dot(hcx + x, hcy + y, n) });
   }
 
@@ -277,6 +267,20 @@ export function draw(spec, pose) {
   if (pose.place === "ground") { const bb = px.bounds(); px = px.shift(0, FOOT.y - bb.y1); }
   if (!pose.air || pose.place === "ground") for (let y = FOOT.y + 1; y < H; y++) for (let x = 0; x < W; x++) px.p[y * W + x] = 0;
   px.outline(idx("line"));
+  // second pass: a motion trail on the hit picture, sparks off a hit robot
+  if (pose.smear && spec.smearFrom) {
+    const from = spec.smearFrom(pose.smear);
+    const sh = (p) => { const hy = FOOT.y - b.hipH - (p.bob || 0) - (p.air ? 8 : 0), l = ((p.lean || 0) + (b.hunch || 0)) * D, dx = 3 + (b.shoulderX || 0), dy = -b.torso + 3;
+      return { x: hipX + dx * Math.cos(l) - dy * Math.sin(l), y: hy + dx * Math.sin(l) + dy * Math.cos(l) }; };
+    const light = lightest(C).filter((n) => n !== "eye");
+    const len = spec.weapon ? (spec.weapon.len ?? 16) + (b.band ? 8 : 4) : (b.band ? 5 : 3);
+    drawSmear(px, handAt(from, sh, b.arm), handAt(pose, sh, b.arm), len, [idx(light[1] ?? light[0]), idx(light[0])], pose.air ? Infinity : FOOT.y);
+  }
+  if (pose.name === "hurt0" && spec.robot) {
+    const light = lightest(C), cx = Math.round(hipX - b.chest / 2 - 4), cy = Math.round(hipY - b.torso - 2);
+    for (const [dx, dy, k] of [[0, -4, 0], [0, -5, 1], [-3, -3, 1], [-4, -4, 0], [3, -3, 0], [-4, 0, 1], [-5, 0, 0], [-3, 2, 1], [1, -6, 1], [-6, -2, 1]])
+      if (!px.get(cx + dx, cy + dy)) px.set(cx + dx, cy + dy, idx(light[k]));
+  }
   return { px, names };
 }
 
@@ -297,9 +301,15 @@ export function humanHead(o) {
     const head = ellipse(hcx, hcy, rx, ry);
     ellipse(hcx + 1.5, hcy + 2, rx - 1, ry - 2.5, head);
     P(head, sk);
-    // nose (a small bump), ear
-    S(rx, 0, sk); S(rx + 1, 1, sk); S(rx, 1, sk + "S");
-    S(-1, 0, sk + "S"); S(-1, 1, sk + "S");
+    // nose (second pass: three shapes), ear with an inner shade, cheek and jaw line
+    const nose = o.nose ?? 0;
+    if (nose === 0) { S(rx, 0, sk); S(rx + 1, 1, sk); S(rx, 1, sk + "S"); }
+    else if (nose === 1) { S(rx, -1, sk); S(rx + 1, 0, sk); S(rx + 1, 1, sk); S(rx, 1, sk + "S"); S(rx + 1, 2, sk + "S"); }
+    else { S(rx, 0, sk); S(rx + 1, 0, sk); S(rx + 1, 1, sk); S(rx, 1, sk + "S"); S(rx + 2, 1, sk + "S"); }
+    S(-1, 0, sk + "S"); S(-1, 1, sk + "S"); S(-2, 0, sk); S(-2, 1, sk + "S");
+    S(1, 2, sk + "S");
+    if (o.jaw) { S(0, 3, sk + "S"); S(1, 4, sk + "S"); }
+    S(2, -3, sk + "L"); S(3, 1, sk + "L");
     // hair cap
     if (o.style !== "bald") {
       const cap = new Set();
@@ -313,10 +323,11 @@ export function humanHead(o) {
     if (pose.dazed) { S(eyeX, eyeY, "line"); S(eyeX + 1, eyeY - 1, "line"); S(eyeX + 1, eyeY + 1, "line"); }
     else if (pose.happy) { S(eyeX, eyeY, "line"); S(eyeX + 1, eyeY - 1, "line"); S(eyeX + 2, eyeY, "line"); }
     else { S(eyeX + 1, eyeY, "eye"); S(eyeX + 2, eyeY, "line"); }
-    if (o.brows !== false) { S(eyeX + 1, eyeY - 2, o.hair || "line"); S(eyeX + 2, eyeY - 2, o.hair || "line"); }
+    if (o.brows !== false) { S(eyeX + 1, eyeY - 2, o.hair || "line"); S(eyeX + 2, eyeY - 2, o.hair || "line"); if (o.heavyBrow) S(eyeX, eyeY - 2, o.hair || "line"); }
+    if (o.lined) { S(eyeX - 1, eyeY + 1, sk + "S"); S(eyeX + 3, eyeY + 2, sk + "S"); }
     // mouth
     if (pose.happy) { S(2, 3, "line"); S(3, 4, "line"); S(4, 4, "line"); S(5, 3, "line"); }
-    else S(3, 3, sk + "S"), S(4, 3, sk + "S");
+    else { S(3, 3, sk + "S"); S(4, 3, sk + "S"); if (o.lips) S(4, 4, sk + "L"); }
     if (o.beard) { for (const [x, y] of [[-1, 2], [0, 3], [1, 4], [2, 4], [3, 5], [4, 5], [5, 4], [0, 2], [1, 3], [5, 3]]) S(x, y, o.beard); }
     if (o.glasses) { S(eyeX, eyeY, "line"); S(eyeX + 1, eyeY, "line"); S(eyeX + 2, eyeY, "line"); S(eyeX + 3, eyeY, "line"); S(eyeX + 1, eyeY + 1, "line"); S(eyeX + 3, eyeY + 1, "line"); S(eyeX - 1, eyeY - 1, "line"); S(-1, -1, "line"); }
     if (o.earring) S(-1, 2, o.earring);

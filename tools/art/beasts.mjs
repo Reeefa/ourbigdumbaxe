@@ -58,6 +58,9 @@ const POSES = [
   { name: "stand0" }, { name: "stand1", bob: 1, breathe: true }, { name: "stand2", blink: true }, { name: "look0", look: true },
   { name: "walk0", p: 0 }, { name: "walk1", p: 1, bob: 1 }, { name: "walk2", p: 2 }, { name: "walk3", p: 3, bob: 1 },
   { name: "run0", run: 0 }, { name: "run1", run: 1, bob: 2 }, { name: "run2", run: 2 }, { name: "run3", run: 3, bob: 2 },
+  // second pass (owner, 2026-12-06): half steps between, so walks and runs have twice the pictures
+  { name: "walk0m", p: 0.5 }, { name: "walk1m", p: 1.5, bob: 1 }, { name: "walk2m", p: 2.5 }, { name: "walk3m", p: 3.5, bob: 1 },
+  { name: "run0m", run: 0.5, bob: 1 }, { name: "run1m", run: 1.5, bob: 1 }, { name: "run2m", run: 2.5, bob: 1 }, { name: "run3m", run: 3.5, bob: 1 },
   { name: "atk0", atk: 0 }, { name: "atk1", atk: 1 }, { name: "atk2", atk: 2 },
   { name: "hurt0", hurt: true },
   { name: "jump0", air: true, tuck: true },
@@ -66,8 +69,8 @@ const POSES = [
 const ANIM = {
   stand: { frames: ["stand0", "stand1", "stand0", "stand1", "stand2", "stand1"], each: 20 },
   idle: { frames: ["look0"], each: 40 },          // now and then while waiting for a rider
-  walk: { frames: ["walk0", "walk1", "walk2", "walk3"], each: 10 },
-  run: { frames: ["run0", "run1", "run2", "run3"], each: 5 },     // running off
+  walk: { frames: ["walk0", "walk0m", "walk1", "walk1m", "walk2", "walk2m", "walk3", "walk3m"], each: 5 },
+  run: { frames: ["run0", "run0m", "run1", "run1m", "run2", "run2m", "run3", "run3m"], each: 2.5 },     // running off
   hurt: { frames: ["hurt0"], each: 12 },
   jump: { frames: ["jump0"] },
   mount: { frames: ["mount0"] },                   // the 20 frames a rider climbs on
@@ -113,12 +116,15 @@ function legPts(hx, hy, a, l1, l2, ground, lift, reverse) {
 }
 // walking and running steps for the near leg (far leg is half a cycle behind)
 const WALK = [[22, false], [6, true], [-20, false], [-2, false]];
+// a cycle value at a fractional step: numbers blend, a step's lift holds from the step it left
+const cyc = (arr, v) => { const i = Math.floor(v) % arr.length, j = (i + 1) % arr.length, t = v - Math.floor(v), a = arr[i], b = arr[j];
+  return Array.isArray(a) ? [a[0] + (b[0] - a[0]) * t, a[1]] : a + (b - a) * t; };
 const RUN = [[34, false], [12, true], [-32, false], [-8, false]];
 function legAngle(pose, far) {
   if (pose.tuck) return [far ? 40 : 60, true];
   if (pose.kneel) return [far ? 70 : 80, true];
-  if (pose.run != null) return RUN[(pose.run + (far ? 2 : 0)) % 4];
-  if (pose.p != null) return WALK[(pose.p + (far ? 2 : 0)) % 4];
+  if (pose.run != null) return cyc(RUN, pose.run + (far ? 2 : 0));
+  if (pose.p != null) return cyc(WALK, pose.p + (far ? 2 : 0));
   if (pose.atk === 1) return far ? [-16, false] : [18, false];
   return far ? [-8, false] : [8, false];
 }
@@ -203,7 +209,7 @@ function ostrich(pose) {
   coinPlate(c, ...R(68, 55).map(Math.round));
 
   // ---- neck (S-curve, bobbing with the step), feather collar, head with a big eye and a flat beak ----
-  const nod = pose.p != null ? [2, 0, -2, 0][pose.p] : pose.run != null ? 4 : 0;
+  const nod = pose.p != null ? cyc([2, 0, -2, 0], pose.p) : pose.run != null ? 4 : 0;
   const n0 = R(76, 44);
   let hx, hy;
   if (pose.look) { hx = n0[0] - 6; hy = n0[1] - 26; }
@@ -243,7 +249,7 @@ function dragon(pose) {
   const lean = inhale ? -14 : blow ? 10 : pose.hurt ? -12 : pose.run != null ? 12 : 0;
   const cx = 58, cy0 = 54, cy = cy0 - bob, RR = rot(cx, cy, lean), R = (x, y) => RR(x, y - bob);
   const ground = pose.air ? null : GROUND;
-  const sway = pose.p != null ? [0, 2, 0, -2][pose.p] : pose.run != null ? [0, 3, 0, -3][pose.run] : 0;
+  const sway = pose.p != null ? cyc([0, 2, 0, -2], pose.p) : pose.run != null ? cyc([0, 3, 0, -3], pose.run) : 0;
 
   // ---- tail: thick, tapering along the ground, a row of spines and a spade tip ----
   const lift = pose.air ? 6 : 0;
@@ -264,7 +270,7 @@ function dragon(pose) {
   };
   leg(true);
   // ---- wing (far side shows a little, near side folded with bones) ----
-  const flap = pose.air ? -12 : pose.run != null ? [-4, -8, -4, 0][pose.run] : pose.hurt ? -8 : 0;
+  const flap = pose.air ? -12 : pose.run != null ? cyc([-4, -8, -4, 0], pose.run) : pose.hurt ? -8 : 0;
   // bat wing: arm bone shoulder > elbow > wrist (a little claw), membrane scalloped between the finger bones
   const sh = R(54, 42), el = R(46, 30 + flap), wr = R(36, 26 + flap);
   const fingers = [R(28, 36 + flap / 2), R(34, 40 + flap / 3), R(42, 44)];
@@ -327,7 +333,7 @@ function croc(pose) {
   const bob = (pose.bob || 0) + air - kneel;
   const ground = pose.air ? null : GROUND;
   const by = 65 - bob;
-  const sway = pose.p != null ? [0, 3, 0, -3][pose.p] : pose.run != null ? [0, 4, 0, -4][pose.run] : 0;
+  const sway = pose.p != null ? cyc([0, 3, 0, -3], pose.p) : pose.run != null ? cyc([0, 4, 0, -4], pose.run) : 0;
   // ---- tail: rest curve, coiled up beside it (wind-up), swept long and flat behind (hit) ----
   const tails = {
     rest: [[40, by], [26, by + 6 + sway], [14, by + 16], [4, by + 24 - sway], [0, by + 28]],

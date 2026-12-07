@@ -9,6 +9,7 @@ import { Pix, rect, ellipse, limb, poly, writePNG, hex } from "./pix.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { CAST, drawCast, drawPan, PROP_PALETTE, drawOrb, ORB_PALETTE } from "./cast.mjs";
 import { EXTRA_ANIM } from "./rig.mjs";
+import { TWEENS, ENEMY_ANIM, resolvePose, handAt, drawSmear } from "./tween.mjs";
 
 export const W = 96, H = 80, FOOT = { x: 48, y: 76 };
 const D = Math.PI / 180;
@@ -23,7 +24,7 @@ const ENEMIES = {
       apron: "#f4c632", apronS: "#c48e1c",
       red: "#cc3422", redS: "#8c1e14",
       wood: "#c8925a", woodS: "#86562e",
-      eye: "#f4ecdc", nose: "=line",
+      eye: "#f4ecdc", nose: "=line", metal: "#8a92a2",
     },
     // short legs, long arms, big chest, hunched
     build: { thigh: 8, shin: 7, hipH: 17, chest: 22, waist: 17, torso: 19, arm: [10, 9], limbW: 6.5, armW: 5.6, hunch: 8, head: [7, 6.5] },
@@ -87,22 +88,9 @@ const POSES = [
   { name: "ride1", air: true, lean: 12, near: { a: 84, bend: 86 }, far: { a: 72, bend: 82 }, arm: { sw: 96, bend: 0 }, w: 100, farArm: { sw: -20, bend: 30 } },
 ];
 
-const ANIM = {
-  stand: { frames: ["stand0", "stand1"], each: 30 },
-  walk: { frames: ["walk0", "walk1", "walk2", "walk3"], each: 12 },
-  swing1: { frames: ["swingA0", "swingA1"], hit: 1 },
-  swing2: { frames: ["swingB0", "swingB1"], hit: 1 },
-  close: { frames: ["close0", "close1"], hit: 1 },
-  dash: { frames: ["dash0"] },
-  hurt: { frames: ["hurt0"], each: 12 },
-  knocked: { frames: ["fly0", "lie0"] },
-  getUp: { frames: ["getup0", "getup1"], each: 10 },
-  thrown: { frames: ["thrown0", "lie0"] },
-  held: { frames: ["held0"] },
-  mount: { frames: ["mount0"] },
-  ride: { frames: ["ride0"] },
-  rideAttack: { frames: ["ride1"] },
-};
+const ANIM = ENEMY_ANIM;
+POSES.push(...TWEENS);
+const TABLE = Object.fromEntries(POSES.map((p) => [p.name, p]));
 
 // ---------- drawing ----------
 function draw(id, pose) {
@@ -167,7 +155,12 @@ function draw(id, pose) {
     const hand = ellipse(A.hx, A.hy, ape ? 2.6 : 1.8, ape ? 2.4 : 1.6);
     if (ape) {
       if (isFar) { darkAll(upper, "fur"); darkAll(fore, "fur"); darkAll(hand, "face"); }
-      else { P(upper, "fur", "furS"); P(fore, "fur", "furS"); P(hand, "face", "faceS"); }
+      else {
+        P(upper, "fur", "furS"); P(fore, "fur", "furS"); P(hand, "face", "faceS");
+        // elbow: the costume has worn through to the joint, a bolt and a ring of metal
+        dot(A.ex, A.ey, "metal"); dot(A.ex + 1, A.ey, "metal"); dot(A.ex, A.ey + 1, "line");
+        dot((sh.x + A.ex) / 2 + 1, (sh.y + A.ey) / 2 - 1, "furL");
+      }
       dot(A.hx + 1, A.hy - 1, isFar ? "face" : "faceL");
     } else {
       // short teal sleeve, fur forearm, pink hand
@@ -223,7 +216,10 @@ function draw(id, pose) {
 
   if (ape) {
     P(torso, "fur");
-    for (let y = chestY + 2; y < hipY - 2; y += 3) { T(hipX - half + 2, y, "furS"); T(hipX - half + 4, y + 1, "furL"); }
+    for (let y = chestY + 2; y < hipY - 2; y += 3) { T(hipX - half + 2, y, "furS"); T(hipX - half + 4, y + 1, "furL"); T(hipX - half + 6, y + 2, "furS"); }
+    // a split seam on the back of the costume, wires showing
+    for (let y = chestY + 4; y < chestY + 11; y++) T(hipX - half + 1, y, y % 2 ? "metal" : "line");
+    T(hipX - half, chestY + 7, "red"); T(hipX - half - 1, chestY + 8, "red");
     // apron, seen a little from the front: narrow bib, wide skirt to the knees, red and yellow stripes
     const ax = hipX + 3;
     const apron = poly([
@@ -259,7 +255,8 @@ function draw(id, pose) {
   const [rx, ry] = b.head;
   if (ape) {
     // big round head, wide tan face mask, heavy brow, broad grin (the owner's design)
-    const [hcx, hcy] = U(hipX + 4, chestY - ry + 2).map(Math.round);
+    const tw = pose.twitch ? 1 : 0, hurt = pose.name === "hurt0";
+    const [hcx, hcy] = U(hipX + 4 + tw, chestY - ry + 2 - tw).map(Math.round);
     const S = (x, y, n) => dot(hcx + x, hcy + y, n);
     P(ellipse(hcx - 6, hcy, 2.2, 2.6), "fur"); S(-6, 0, "faceS");
     P(ellipse(hcx, hcy, rx, ry), "fur");
@@ -269,14 +266,25 @@ function draw(id, pose) {
     for (let x = -1; x <= 6; x++) S(x, -3, "furS");
     S(0, -2, "eye"); S(1, -2, "line"); S(4, -2, "eye"); S(5, -2, "line");
     S(3, 0, "nose"); S(4, 0, "nose"); S(3, 1, "faceS"); S(4, 1, "nose");
-    S(0, 3, "line"); for (let x = 1; x <= 6; x++) S(x, 4, "line"); S(7, 3, "line");
-    for (let x = 2; x <= 5; x++) S(x, 5, "faceS");
-    S(-3, -4, "furL"); S(-1, -6, "furL"); S(2, -6, "furL"); S(-4, 2, "furS");
+    if (hurt) { // jaw drops open on its hinge
+      S(0, 3, "line"); for (let x = 1; x <= 6; x++) { S(x, 4, "line"); S(x, 5, "line"); } S(7, 3, "line");
+      for (let x = 1; x <= 6; x++) S(x, 6, "faceS"); S(0, 5, "metal"); S(0, 4, "metal");
+    } else {
+      S(0, 3, "line"); for (let x = 1; x <= 6; x++) S(x, 4, "line"); S(7, 3, "line");
+      for (let x = 2; x <= 5; x++) S(x, 5, "faceS");
+    }
+    // worn costume: fur texture, a torn patch over the temple showing the metal skull and a rivet,
+    // a cracked lens over the far eye, the jaw hinge bolt
+    for (const [x, y] of [[-3, -4], [-1, -6], [2, -6], [-5, -2], [-2, -3]]) S(x, y, "furL");
+    for (const [x, y] of [[-4, 2], [-5, 0], [-3, -1], [0, -5]]) S(x, y, "furS");
+    for (const [x, y] of [[-3, -2], [-2, -2], [-4, -1], [-3, -1]]) S(x, y, "metal"); S(-3, -2, "eye");
+    S(-1, 2, "metal"); S(5, -3, "line"); S(6, -1, "line");
   } else {
     // round cranium, long snout, big round ears (near one torn), glowing eye, steel jaw bolt
-    const [hcx, hcy] = U(hipX + 3, chestY - ry - 1).map(Math.round);
+    const tw = pose.twitch ? 1 : 0, hurt = pose.name === "hurt0";
+    const [hcx, hcy] = U(hipX + 3 + tw, chestY - ry - 1 + tw).map(Math.round);
     const S = (x, y, n) => dot(hcx + x, hcy + y, n);
-    // neck seam (animatronic)
+    // neck seam (animatronic) with cables showing
     P(rect(hcx - 3, hcy + 3, 5, 3), "fur");
     // far ear
     darkAll(ellipse(hcx - 4, hcy - 7, 3.2, 3.4), "fur"); S(-4, -7, "pinkS"); S(-4, -6, "pinkS");
@@ -286,8 +294,9 @@ function draw(id, pose) {
     P(snout, "fur");
     for (let x = 2; x <= 10; x++) S(x, 3, "furL");
     S(11, 1, "pink"); S(12, 1, "pink"); S(12, 2, "pinkS"); S(11, 2, "pinkS");
-    // mouth line and jaw bolt
-    for (let x = 4; x <= 10; x++) S(x, 2, x > 8 ? "furS" : "line");
+    // mouth line and jaw bolt (the jaw drops open when hit)
+    if (hurt) { for (let x = 3; x <= 9; x++) { S(x, 2, "line"); S(x, 3, "line"); } for (let x = 3; x <= 8; x++) S(x, 4, "furS"); S(9, 4, "pinkS"); }
+    else for (let x = 4; x <= 10; x++) S(x, 2, x > 8 ? "furS" : "line");
     S(1, 2, "steel"); S(1, 3, "steelS");
     // eye: dark socket, red glow
     S(3, -2, "line"); S(4, -2, "glow"); S(4, -1, "line"); S(5, -2, "line");
@@ -299,8 +308,10 @@ function draw(id, pose) {
     P(ear, "fur", "furS");
     const inner = ellipse(hcx + 1, hcy - 8, 2, 2.4); px.paint(inner, idx("pink"), idx("pinkS"), idx("pink"));
     S(3, -10, "steelS");
-    // seam line round the neck
+    // seam line round the neck, a cable looping out of it, fur worn thin on the crown
     for (let x = -3; x <= 1; x++) S(x, 5, "furS");
+    S(-3, 6, "steelS"); S(-4, 7, "steelS"); S(-4, 8, "glow");
+    S(-2, -4, "furS"); S(0, -5, "furL"); S(-1, -3, "furS");
   }
 
   if (!raised) front();
@@ -311,7 +322,20 @@ function draw(id, pose) {
   }
   if (!pose.air) for (let y = FOOT.y + 1; y < H; y++) for (let x = 0; x < W; x++) px.p[y * W + x] = 0;
   px.outline(idx("line"));
+  if (pose.smear) {
+    const from = resolvePose(TABLE, pose.smear, e.idle, { robot: true, farIdle: e.farIdle });
+    const sh = (p) => { const hy = FOOT.y - b.hipH - (p.bob || 0) - (p.air ? 8 : 0), l = ((p.lean || 0) + b.hunch) * D, dx = 3, dy = -b.torso + 3;
+      return { x: hipX + dx * Math.cos(l) - dy * Math.sin(l), y: hy + dx * Math.sin(l) + dy * Math.cos(l) }; };
+    drawSmear(px, handAt(from, sh, b.arm), handAt(pose, sh, b.arm), e.weapon.len + 6, [idx(ape ? "faceL" : "collar"), idx(ape ? "eye" : "collar")], pose.air ? Infinity : FOOT.y);
+  }
+  if (pose.name === "hurt0") sparks(px, hipX - 9, hipY - b.torso - 2, idx(ape ? "apron" : "glow"), idx(ape ? "eye" : "collar"));
   return { px, names };
+}
+
+// Sparks from a hit robot: a small starburst on clear pixels round a point.
+export function sparks(px, cx, cy, a, b) {
+  for (const [dx, dy, c] of [[0, -4, b], [0, -5, a], [-3, -3, a], [-4, -4, b], [3, -3, b], [-4, 0, a], [-5, 0, b], [-3, 2, a], [1, -6, a], [-6, -2, a]])
+    if (!px.get(cx + dx, cy + dy)) px.set(cx + dx, cy + dy, c);
 }
 
 // ---------- pack (same as heroes.mjs) ----------
@@ -334,7 +358,8 @@ const out = {}, sheets = [];
 for (const id of Object.keys(ENEMIES)) {
   const frames = {}, packed = {};
   let names;
-  for (const pose of POSES) {
+  for (const p0 of POSES) {
+    const pose = resolvePose(TABLE, p0.name, ENEMIES[id].idle, { robot: true, farIdle: ENEMIES[id].farIdle });
     const r = draw(id, pose);
     names = r.names;
     frames[pose.name] = r.px;
