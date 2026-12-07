@@ -1,5 +1,6 @@
 # fight handover
-Status: stages 1-3 re-laid for Detroit, Eatonville, Harlem with terrain (branch fight 1021ba4); next: stages 4-7.
-- data/stages.js: stages 1-3 sections and terrain in the comments; no art (plain blocks). journey.js and ending.js drafts.
-- terrain.js: climb (enemies jump faces), lift bodies inside raised ground; ai.js: head down to a hero below.
-- Next: NEXT 2 stages 4-7 from docs/LEVELS.md; NEXT 3 running-jump gap test with research's numbers.
+Status: all 7 stages laid out with terrain and place titles (branch fight 0d81044); NEXT 1-3 done; waiting for a new NEXT.
+- data/stages.js: stages 1-7 (sections and joins in each stage's comment), TEST_STAGE 0.
+- Sim since last: edge slide round holes (enemy.js edgeGuard), charges stop at faces (terrain.js climb), hole z end inclusive, safe spots off hole lips.
+- Tests: playthrough 1-7 (4-7 layout check, tough mode), bot.js terrain sense.
+- Open: statues and "gate opens" scenes not built; terrain numbers are guesses until research measures them.
