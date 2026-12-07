@@ -57,7 +57,7 @@ def strip(ids, f, z=3):
 mascots = [k for k, v in E.items() if v.get("group") != "local" and v["kind"] in ("soldierA", "soldierB", "thrower")]
 aliens = [k for k, v in E.items() if v["kind"] in ("hulk", "tallSoldier", "smallFighter", "knight")]
 locals_ = [k for k, v in E.items() if v.get("group") == "local"]
-rows = [strip(mascots + aliens, "stand0"), strip(locals_[:8], "stand0"), strip(locals_[8:], "stand0")]
+rows = [strip(mascots + aliens, "stand0")] + [strip(locals_[i:i + 9], "stand0") for i in range(0, len(locals_), 9)]
 sheet = Image.new("RGB", (max(r.width for r in rows), sum(r.height for r in rows)), BG)
 y = 0
 for r in rows: sheet.paste(r, (0, y)); y += r.height
@@ -65,6 +65,14 @@ sheet.save("docs/art/enemies-cast.png")
 reel = ["stand0", "swingA0", "swingA1", "hurt0", "fly0", "lie0", "lie0", "dazed0", "dazed1", "dazed0", "dazed1", "getup0", "getup1", "stand0", "cheer0", "cheer1", "cheer0", "cheer1"]
 fr = [strip(locals_[:6], f, 2) for f in reel]
 fr[0].save("docs/art/enemies-locals.gif", save_all=True, append_images=fr[1:], duration=240, loop=0)
+# the owner's third sheet (2026-12-06): the newest locals, every one through the same reel
+third = locals_[15:]
+fr = [strip(third[:9], f, 2) for f in reel]
+fr2 = [strip(third[9:], f, 2) for f in reel]
+both_ = []
+for a, b in zip(fr, fr2):
+    im = Image.new("RGB", (max(a.width, b.width), a.height + b.height), BG); im.paste(a, (0, 0)); im.paste(b, (0, a.height)); both_.append(im)
+both_[0].save("docs/art/enemies-locals3.gif", save_all=True, append_images=both_[1:], duration=240, loop=0)
 print("wrote docs/art/enemies-cast.png and enemies-locals.gif")
 
 # beasts: docs/art/beasts-walk.gif (all three walking, then attacking), run after tools/art/beasts.mjs

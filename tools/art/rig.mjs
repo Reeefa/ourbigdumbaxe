@@ -282,6 +282,7 @@ export function draw(spec, pose) {
 
 // ---- a plain human head, side view facing right: our own, kept simple and even-handed ----
 // o: { skin, hair, style: "crop"|"bald"|"bun"|"puff"|"locs", beard, brows, hat, hatColor, glasses, earring }
+// hats: tophat, straw, wrap, cap, kufi, brim, bucket, tallwrap
 export function humanHead(o) {
   return (h) => {
     const { P, S, dark, hcx, hcy, rx, ry, px, idx, pose } = h;
@@ -337,6 +338,25 @@ export function humanHead(o) {
     } else if (o.hat === "cap") {
       P(ellipse(hcx - 0.5, hcy - ry + 1.5, rx + 0.6, 3), hc);
       P(rect(hcx + 1, hcy - ry + 2, rx + 4, 2), hc);
+    } else if (o.hat === "kufi") {
+      // a small round flat-topped cap
+      P(rect(hcx - rx, hcy - ry - 1, rx * 2 + 1, 4), hc);
+      if (o.band) for (let x = Math.round(hcx - rx); x <= hcx + rx; x += 2) px.set(x, hcy - ry + 1, idx(o.band));
+    } else if (o.hat === "brim") {
+      // wide flat brim, low crown
+      P(rect(hcx - rx - 4, hcy - ry + 1, rx * 2 + 10, 2), hc);
+      P(rect(hcx - rx + 1, hcy - ry - 4, rx * 2 - 1, 5), hc);
+      for (let x = Math.round(hcx - rx + 1); x < hcx + rx; x++) px.set(x, hcy - ry, idx(o.band));
+    } else if (o.hat === "bucket") {
+      P(ellipse(hcx, hcy - ry, rx, 3.2), hc);
+      P(poly([[hcx - rx - 3, hcy - ry + 4], [hcx + rx + 4, hcy - ry + 4], [hcx + rx + 1, hcy - ry + 1], [hcx - rx, hcy - ry + 1]]), hc);
+      if (o.band) for (let x = Math.round(hcx - rx); x <= hcx + rx; x++) px.set(x, hcy - ry + 1, idx(o.band));
+    } else if (o.hat === "tallwrap") {
+      // a tall stacked head wrap
+      const w = ellipse(hcx - 0.5, hcy - ry + 1, rx + 1, 3.6);
+      rect(hcx - rx, hcy - ry - 8, rx * 2 + 1, 9, w);
+      P(w, hc);
+      for (let y = Math.round(hcy - ry - 7); y <= hcy - ry + 1; y += 3) for (let x = Math.round(hcx - rx); x <= hcx + rx; x++) px.set(x, y, idx(o.band));
     }
   };
 }

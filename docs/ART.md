@@ -106,7 +106,11 @@ writes them into `game/art/enemies.js` with the ape and rat. Same frame, ground 
 | **Stalker** | tall soldier | Our own alien: tall teal biped, eye stalks, backward knees, long clawed arms, orange chest plates. |
 | **Skitter** | small fighter | Our own alien: low six-legged bug, orange shell, tusks, cluster of green eyes. Drawn on its own, not the rig. |
 | **Spore** | knight | Our own alien: mushroom cap over a shadowed face with glowing eyes, long pale robe, orb staff. |
-| **Locals** (15) | soldier A (heavy builds) or B | The people where the portal opens, from the owner's two sheets (adults only). Everyday clothes; most fight with fists, one with a broom, one with a frying pan. Kept as plain, even-handed people: no exaggerated features. |
+| **Locals** (33) | soldier A (heavy builds) or B | The people where the portal opens, from the owner's three sheets (adults only). Everyday clothes; most fight with fists, one with a broom, one with a frying pan, three swing a shopping bag or case. Kept as plain, even-handed people: no exaggerated features. |
+
+Third sheet (owner, 2026-12-06), 18 more locals: printed dresses and wrap skirts, kaftans and a robe, a plaid jacket, a check shirt, tees and vests; new hats in `humanHead` (`kufi`, `brim`, `bucket`, `tallwrap`) and cloth prints in `cast.mjs` (`dots`, `check`, `skirtDots`, `hem`). The small child on that sheet is left out (adults only). Preview: `docs/art/enemies-locals3.png`, every move: `enemies-locals3.gif`.
+
+![Third sheet locals](art/enemies-locals3.png)
 
 | **Giant** | giant | The owner's design (2026-12-03): huge heavy wrestler, short white hair, grey goatee, black trunks with hanging straps, dark wraps on the upper arms and forearms. Bigger frame (below). |
 | **Boss** | overlord | Walking cane (black, gold knob) for the long sweep, like the original's boss; lobs `PROPS.orb`, a spore pod that becomes a spore knight. |

@@ -43,6 +43,17 @@ const fryingPan = {
     px.paint(ellipse(gx + dx * 11, gy + dy * 11, 5, 5), idx("shoe"), idx("line"), idx("pan"));
   },
 };
+// a shopping bag or small case swung by its handle (owner's third sheet: people carrying their shopping)
+const bag = {
+  drops: true,
+  draw: ({ gx, gy, wd, P, dot }) => {
+    const [dx, dy] = wd, nx = -dy, ny = dx;
+    const Q = (u, v) => [gx + dx * u + nx * v, gy + dy * u + ny * v];
+    P(limb(...Q(-1, -2), ...Q(4, -3), 1.1), "bagS"); P(limb(...Q(-1, 2), ...Q(4, 3), 1.1), "bagS");
+    P(poly([Q(4, -4), Q(4, 4), Q(15, 5), Q(15, -5)]), "bag");
+    for (const v of [-4, -3, -2, -1, 0, 1, 2, 3, 4]) { const [x, y] = Q(5, v); dot(x, y, "bagS"); }
+  },
+};
 const orbStaff = {
   draw: ({ gx, gy, wd, P, px, idx, dot }) => {
     const [dx, dy] = wd;
@@ -284,6 +295,14 @@ const tank = (n) => ({ torso, dot, U, hipX, chestY }) => {
   // straps: skin shows round the arm and neck
   for (const k of torso) { const [x, y] = k.split(",").map(Number); const [, cy] = U(hipX, chestY + 3); if (y < cy - 1 && Math.abs(x - hipX - 1) > 2) dot(x, y, "skin"); }
 };
+// cloth prints: scattered dots, a check, and the same for skirts
+// m: spacing of the dots; b2 a second colour between them
+const spot = (x, y, m) => { const r = ((y % m) + m) % m, c = (((x + 40 + Math.floor(y / m) * Math.ceil(m / 2)) % m) + m) % m; return r === 0 && c === 0 ? 1 : r === Math.floor(m / 2) && c === Math.floor(m / 2) ? 2 : 0; };
+const dots = (a, m = 5, b2) => ({ torso, dot }) => { for (const k of torso) { const [x, y] = k.split(",").map(Number); const n = spot(x, y, m); if (n === 1) dot(x, y, a); else if (b2 && n === 2) dot(x, y, b2); } };
+const check = (a) => ({ torso, dot }) => { for (const k of torso) { const [x, y] = k.split(",").map(Number); if ((x + 40) % 4 === 0 || y % 4 === 0) dot(x, y, a); } };
+const skirtDots = (a, m = 5, b2) => (h, sk) => { for (const k of sk) { const [x, y] = k.split(",").map(Number); const n = spot(x, y, m); if (n === 1) h.dot(x, y, a); else if (b2 && n === 2) h.dot(x, y, b2); } };
+const hem = (a, rows = 2, also) => (h, sk) => { const by = Math.max(...[...sk].map((k) => +k.split(",")[1])); for (const k of sk) { const [x, y] = k.split(",").map(Number); if (y >= by - rows + 1) h.dot(x, y, a); } if (also) also(h, sk); };
+const both = (...fs) => (h) => { for (const f of fs) f(h); };
 const HEAVY = { thigh: 9, shin: 8, hipH: 21, chest: 20, waist: 18, belly: 4, torso: 18, arm: [8, 7], limbW: 6.6, armW: 5, hunch: 2, head: [5.4, 5.8], hand: 2.2, footW: 3.8 };
 const AVG = { thigh: 10, shin: 9, hipH: 23, chest: 16, waist: 12, torso: 18, arm: [8, 8], limbW: 5.2, armW: 3.8, hunch: 1, head: [5, 5.8], hand: 1.9 };
 const SLIM = { thigh: 10, shin: 10, hipH: 24, chest: 13, waist: 10, torso: 18, arm: [8, 8], limbW: 4.4, armW: 3.2, hunch: 0, head: [4.8, 5.6], hand: 1.8 };
@@ -369,6 +388,92 @@ const LOCALS = Object.fromEntries([
     colors: { hair: "#1a100c", shirt: "#2e4a9a", shirtS: "#1e306a", stripe: "#d6322a", stripe2: "#f0c832", pants: "#22324e", pantsS: "#141e32", shoe: "#f0b42a", shoeS: "#b07e18", sock: "=stripe" },
     legs: { thigh: "pants", shin: "sock", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt", pattern: vstripes("stripe", "stripe2") }, arms: { sleeve: "shirt" },
     head: { style: "bald", beard: "hair", glasses: true } }),
+  // from the owner's third sheet (2026-12-06; the small child on the stool left out, adults only)
+  local("khakiTunic", { skin: 1, build: { ...AVG, chest: 18, waist: 15 },
+    colors: { hair: "#1a100c", shirt: "#6e6a3e", shirtS: "#4a4628", shirtL: "#8e8a58", inner: "#e0d6b8", pants: "#aaa2ba", pantsS: "#7c7690", shoe: "#f0ece4", shoeS: "#a8a49c", cap: "#f0ece4" },
+    legs: { thigh: "pants", shoe: "shoe", skirt: { mat: "shirt", len: 9, flare: 1 } },
+    top: { mat: "shirt", pattern: ({ T, hipX, chestY }) => { for (let y = chestY + 1; y <= chestY + 6; y++) T(hipX + 4, y, "inner"); } }, arms: { sleeve: "shirt", sleeveLen: 0.8 },
+    head: { style: "bald", beard: "hair", hat: "kufi", hatColor: "cap" } }),
+  local("redDress", { skin: 2, build: AVGW,
+    colors: { hair: "#1a100c", shirt: "#c8322a", shirtS: "#8c2018", print: "#f0c040", print2: "#2a2a5a", shoe: "#6a2a1e", shoeS: "#46180e" },
+    legs: { thigh: "skin", shoe: "shoe", skirt: { mat: "shirt", len: 24, flare: 2, pattern: skirtDots("print", 5, "print2") } },
+    top: { mat: "shirt", pattern: both(tank(), dots("print", 6)) },
+    head: { style: "bun", earring: "print" } }),
+  local("yellowDress", { skin: 0, build: AVGW,
+    colors: { hair: "#1a100c", shirt: "#e8b02a", shirtS: "#b07e18", print: "#7a4a22", wrap: "#7a3a5a", wrapS: "#52243c", shoe: "#6a3e2a", shoeS: "#46281c", bag: "#d03a2e", bagS: "#8c2018" },
+    legs: { thigh: "skin", shoe: "shoe", skirt: { mat: "shirt", len: 24, flare: 2, pattern: skirtDots("print", 6) } },
+    top: { mat: "shirt", pattern: dots("print", 6) }, arms: { sleeve: "shirt", sleeveLen: 0.3 },
+    head: { style: "crop", hat: "wrap", hatColor: "wrap", band: "print" }, weapon: bag }),
+  local("barechest", { skin: 1, build: { ...AVG, chest: 18, limbW: 5.8, armW: 4.4 },
+    colors: { hair: "#1a100c", shirt: "=skin", pants: "#3a3024", pantsS: "#221a12", pantsL: "#5a4c38", stripe: "#8a7a52", shoe: "#c89a3a", shoeS: "#8a6420" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "stripe" },
+    top: { mat: "skin", pattern: ({ T, hipX, chestY }) => { T(hipX + 1, chestY + 6, "skinS"); T(hipX + 4, chestY + 6, "skinS"); T(hipX + 2, chestY + 10, "skinS"); T(hipX + 2, chestY + 13, "skinS"); T(hipX + 2, chestY + 3, "skinL"); T(hipX + 5, chestY + 3, "skinL"); } },
+    head: { style: "crop", beard: "hair" } }),
+  local("plaidJacket", { skin: 1, build: { ...HEAVY, belly: 2 },
+    colors: { hair: "#1a100c", shirt: "#c8322a", shirtS: "#8c2018", check: "#e8b42a", inner: "#ece6da", pants: "#34442a", pantsS: "#1e2a18", shoe: "#d04a2a", shoeS: "#8c2a18" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "pantsS" },
+    top: { mat: "shirt", pattern: both(check("check"), ({ T, hipX, chestY, hipY }) => { for (let y = chestY + 1; y <= hipY - 2; y++) { T(hipX + 4, y, "inner"); T(hipX + 5, y, "inner"); } }) }, arms: { sleeve: "shirt", sleeveLen: 1.8 },
+    head: { style: "bald", beard: "hair" } }),
+  local("goldDress", { skin: 2, build: AVGW,
+    colors: { hair: "#1a100c", shirt: "#f0b42a", shirtS: "#b8801a", shirtL: "#f8d060", print: "#c8641e", wrap: "#f0c032", wrapS: "#b88a1a", shoe: "#8a5a2a", shoeS: "#5a3a1a" },
+    legs: { thigh: "skin", shoe: "shoe", skirt: { mat: "shirt", len: 26, flare: 3, pattern: skirtDots("print", 7) } },
+    top: { mat: "shirt", pattern: ({ torso, dot, U, hipX, chestY }) => { const [, cy] = U(hipX, chestY + 4); for (const k of torso) { const [x, y] = k.split(",").map(Number); if (y < cy) dot(x, y, "skin"); } } },
+    head: { style: "crop", hat: "tallwrap", hatColor: "wrap", band: "print", earring: "wrap" } }),
+  local("purpleRobe", { skin: 1, build: AVG,
+    colors: { hair: "#1a100c", shirt: "#5e4a9a", shirtS: "#3c2e6a", print: "#c8b8f0", inner: "#f0b42a", pants: "#4a3a7a", pantsS: "=shirtS", shoe: "#ece8e0", shoeS: "#a8a49c", hat: "#7a5a3a", hatS: "#52381e" },
+    legs: { thigh: "pants", shoe: "shoe", skirt: { mat: "shirt", len: 10, flare: 2, pattern: skirtDots("print", 5) } },
+    top: { mat: "shirt", pattern: both(dots("print", 5), ({ T, hipX, chestY, hipY }) => { for (let y = chestY + 1; y <= hipY; y++) { T(hipX + 3, y, "inner"); T(hipX + 4, y, "inner"); } }) }, arms: { sleeve: "shirt", sleeveLen: 1.6 },
+    head: { style: "crop", beard: "hair", hat: "brim", hatColor: "hat", band: "hatS" } }),
+  local("purpleKaftan", { skin: 1, build: { ...HEAVY, belly: 3 },
+    colors: { hair: "#1a100c", shirt: "#6a5aa8", shirtS: "#463a78", print: "#2e2a5a", hemC: "#f0b42a", pants: "#26305a", pantsS: "#161c3a", shoe: "#e8e4dc", shoeS: "#a8a49c" },
+    legs: { thigh: "pants", shoe: "shoe", skirt: { mat: "shirt", len: 13, flare: 2, pattern: hem("hemC", 2, skirtDots("print", 4)) } },
+    top: { mat: "shirt", pattern: dots("print", 4) }, arms: { sleeve: "shirt", sleeveLen: 1.6 },
+    head: { style: "crop", beard: "hair" } }),
+  local("redBlouse", { skin: 0, build: AVGW,
+    colors: { hair: "#1a100c", shirt: "#c83a2e", shirtS: "#8c2418", print: "#2a1a3a", skirt: "#4a3a7a", skirtS: "#2e2450", print2: "#c83a2e", shoe: "#d8a82a", shoeS: "#9a7418" },
+    legs: { thigh: "skin", shoe: "shoe", skirt: { mat: "skirt", len: 20, flare: 2, pattern: skirtDots("print2", 6) } },
+    top: { mat: "shirt", pattern: dots("print", 4) }, arms: { sleeve: "shirt", sleeveLen: 0.35 },
+    head: { style: "puff", earring: "shoe" } }),
+  local("redShirt", { skin: 1, build: SLIM,
+    colors: { hair: "#1a100c", shirt: "#d8382a", shirtS: "#9a2418", shirtL: "#f06048", inner: "=pants", pants: "#e6dac0", pantsS: "#b4a88c", shoe: "#b08a5a", shoeS: "#7a5a34", hat: "#e2d0a6", hatS: "=pantsS", band: "#3a2a20" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "pantsS" },
+    top: { mat: "shirt", pattern: ({ T, hipX, chestY }) => { for (let y = chestY + 1; y <= chestY + 8; y++) T(hipX + 4, y, "inner"); } }, arms: { sleeve: "shirt", sleeveLen: 1.6 },
+    head: { style: "crop", hat: "brim", hatColor: "hat", band: "band" } }),
+  local("purpleDress", { skin: 1, build: HEAVYW,
+    colors: { hair: "#1a100c", shirt: "#7a4a9a", shirtS: "#52306c", shirtL: "#9a6aba", sock: "#5a3a7a", shoe: "#8a5a2a", shoeS: "#5a3a1a", bead: "#e8b42a" },
+    legs: { thigh: "skin", shin: "sock", shoe: "shoe", skirt: { mat: "shirt", len: 17, flare: 2 } },
+    top: { mat: "shirt", pattern: tank() },
+    arms: { bands: [["fore", 0.82, 0.95]], wrap: "bead" },
+    head: { style: "bun", earring: "bead" } }),
+  local("orangeVest", { skin: 2, build: { ...HEAVY, belly: 4 },
+    colors: { hair: "#1a100c", shirt: "#f0962e", shirtS: "#c06a1a", shirtL: "#f8b65a", pants: "#22222a", pantsS: "=line", shoe: "#8a5a2a", shoeS: "#5a3a1a" },
+    legs: { thigh: "pants", shin: "skin", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt", pattern: tank() },
+    head: { style: "crop", beard: "hair" } }),
+  local("yellowTee", { skin: 0, build: AVG,
+    colors: { hair: "#1a100c", shirt: "#f0c232", shirtS: "#c0901a", pants: "#8aa6d8", pantsS: "#5e7aac", shoe: "#f0ece4", shoeS: "#a8a49c", cap: "#2a3a7a", bag: "#8a5a32", bagS: "#5a3a1e" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt" }, arms: { sleeve: "shirt", sleeveLen: 0.5 },
+    head: { style: "crop", beard: "hair", hat: "kufi", hatColor: "cap" }, weapon: bag }),
+  local("bucketHat", { skin: 1, build: { ...SLIM, thigh: 8, shin: 8, hipH: 20, torso: 16, chest: 14, waist: 11 },
+    colors: { hair: "#1a100c", shirt: "#8a8e90", shirtS: "#5e6264", shirtL: "#aeb2b4", pants: "#a8905e", pantsS: "#7a643a", shoe: "#2a2a30", shoeS: "=line", hat: "#6a7ad0", hatS: "#4652a0" },
+    legs: { thigh: "pants", shin: "skin", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt" }, arms: { sleeve: "shirt", sleeveLen: 0.6 },
+    head: { style: "crop", hat: "bucket", hatColor: "hat", band: "hatS" } }),
+  local("orangeSkirt", { skin: 2, build: AVGW,
+    colors: { hair: "#1a100c", shirt: "#ece0c8", shirtS: "#b8aa90", skirt: "#e0782a", skirtS: "#a8521a", print: "#b8281e", print2: "#f0c040", wrap: "#8a2a4a", wrapS: "#5e1a30", shoe: "=print", shoeS: "=skirtS" },
+    legs: { thigh: "skin", shoe: "shoe", skirt: { mat: "skirt", len: 22, flare: 2, pattern: skirtDots("print", 4, "print2") } },
+    top: { mat: "shirt", pattern: ({ torso, dot, U, hipX, chestY }) => { tank()({ torso, dot, U, hipX, chestY }); const [, cy] = U(hipX, chestY + 11); for (const k of torso) { const [x, y] = k.split(",").map(Number); if (y > cy) dot(x, y, "skin"); } } },
+    head: { style: "crop", hat: "wrap", hatColor: "wrap", band: "print2" } }),
+  local("checkShirt", { skin: 2, build: AVG,
+    colors: { hair: "#1a100c", shirt: "#c8322a", shirtS: "#8c2018", check: "#7a1a14", pants: "#2e6a4a", pantsS: "#1c4630", shoe: "#3a5aa0", shoeS: "#24386a", cap: "#6a4228", bag: "#e0582a", bagS: "=check" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt", pattern: check("check") }, arms: { sleeve: "shirt", sleeveLen: 0.6 },
+    head: { style: "crop", beard: "hair", hat: "kufi", hatColor: "cap" }, weapon: bag }),
+  local("creamVest", { skin: 1, build: { ...HEAVY, belly: 4 },
+    colors: { hair: "#1a100c", shirt: "#ecd2a8", shirtS: "#b89c74", pants: "#6a4632", pantsS: "#46281c", pantsL: "#8a6248", shoe: "#3a9a8a", shoeS: "#246458", cap: "#e8922a", capS: "#b0661a" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt", pattern: tank() },
+    head: { style: "crop", beard: "hair", glasses: true, hat: "kufi", hatColor: "cap" } }),
+  local("orangePrint", { skin: 1, build: { ...HEAVY, belly: 2 },
+    colors: { hair: "#1a100c", shirt: "#e0983a", shirtS: "#a86a1e", print: "#7a3a1a", print2: "#f0d070", pants: "#6a6a2e", pantsS: "#46461a", shoe: "#d8902a", shoeS: "=shirtS", wrap: "#e88a2a", wrapS: "=shirtS" },
+    legs: { thigh: "pants", shoe: "shoe", belt: "pantsS" }, top: { mat: "shirt", pattern: dots("print", 4, "print2") }, arms: { sleeve: "shirt", sleeveLen: 0.6 },
+    head: { style: "crop", beard: "hair", hat: "kufi", hatColor: "wrap", band: "print" } }),
 ]);
 
 
