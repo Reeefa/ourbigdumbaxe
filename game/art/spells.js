@@ -95,6 +95,8 @@ function motes(g, x, y, s, colour, n = 6, spread = 14, rise = 30) {
   }
   g.globalAlpha = 1;
 }
+// Storm clouds darkened to fit a night sky.
+function darkClouds(g, v, k) { const gr = g.createLinearGradient(0, 0, 0, 60); gr.addColorStop(0, `rgba(14,18,48,${0.6 * k})`); gr.addColorStop(1, `rgba(14,18,48,0)`); g.fillStyle = gr; g.fillRect(0, 0, v.W, 60); }
 function rain(g, v, s, k, colour = "rgba(168,216,255,.55)") {
   g.strokeStyle = colour; g.lineWidth = 1; g.beginPath();
   const n = Math.round(70 * k);
@@ -116,125 +118,487 @@ function crack(g, x, y, k, seed) {
   g.stroke();
 }
 
+// ---------- the big-magic kit (art, 2026-12-06: "extravagant" pass) ----------
+// Everything below draws in whole pixels so it sits with the sprites. Light is added ("lighter") so it glows.
+const TAU = Math.PI * 2;
+const P = (g, x, y, w = 1, h = 1) => g.fillRect(Math.round(x), Math.round(y), w, h);
+function pline(g, x0, y0, x1, y1, w = 1) {
+  const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+  for (let i = 0; i <= n; i++) { const k = n ? i / n : 0; P(g, x0 + (x1 - x0) * k - (w >> 1), y0 + (y1 - y0) * k - (w >> 1), w, w); }
+}
+function lit(g, fn) { g.save(); g.globalCompositeOperation = "lighter"; fn(); g.restore(); }
+function glowAt(g, x, y, r, rgb, a = 1, squash = 1) {
+  if (r <= 0 || a <= 0) return;
+  g.save(); g.translate(x, y); g.scale(1, squash);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  gr.addColorStop(0, `rgba(${rgb},${Math.min(1, a)})`); gr.addColorStop(0.35, `rgba(${rgb},${Math.min(1, a) * 0.45})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+}
+// The sky turns: a gradient from the top of the screen down to the street.
+function sky(g, v, top, low, k) {
+  if (k <= 0) return;
+  const gr = g.createLinearGradient(0, 0, 0, v.floorTop + 12);
+  gr.addColorStop(0, `rgba(${top},${0.88 * k})`); gr.addColorStop(1, `rgba(${low},${0.3 * k})`);
+  g.fillStyle = gr; g.fillRect(0, 0, v.W, v.floorTop + 12);
+}
+// A summoning circle flat on the street: two rings, a turning six-point star and turning runes.
+const RUNES = [[1, 0, 1, 1, 1, 1], [1, 1, 0, 1, 0, 1], [0, 1, 0, 1, 1, 1], [1, 1, 1, 0, 1, 0], [1, 0, 1, 0, 1, 1], [1, 1, 1, 1, 0, 1]];
+function circle(g, x, y, r, s, k, rgb, seed = 0) {
+  if (k <= 0) return;
+  const rr = r * ease(clamp(k * 1.6)), sq = 0.3, a = clamp(k * 2);
+  lit(g, () => {
+    glowAt(g, x, y, rr * 1.3, rgb, 0.35 * a, sq);
+    g.fillStyle = `rgba(${rgb},${0.95 * a})`;
+    const n = Math.max(20, Math.round(rr * 3.4));
+    for (let i = 0; i < n; i++) { const t = (i / n) * TAU; P(g, x + Math.cos(t) * rr, y + Math.sin(t) * rr * sq, 2, 1); }
+    for (let i = 0; i < n; i += 2) { const t = (i / n) * TAU - s * 0.01; P(g, x + Math.cos(t) * rr * 0.74, y + Math.sin(t) * rr * 0.74 * sq); }
+    const st = [];
+    for (let i = 0; i < 6; i++) { const t = (i / 6) * TAU - s * 0.02 + seed; st.push([x + Math.cos(t) * rr * 0.72, y + Math.sin(t) * rr * 0.72 * sq]); }
+    g.fillStyle = `rgba(${rgb},${0.6 * a})`;
+    for (let i = 0; i < 6; i++) pline(g, st[i][0], st[i][1], st[(i + 2) % 6][0], st[(i + 2) % 6][1]);
+    g.fillStyle = `rgba(255,255,255,${0.7 * a})`;
+    for (let i = 0; i < 10; i++) {
+      const t = (i / 10) * TAU + s * 0.025 + seed, rx = x + Math.cos(t) * rr * 0.87, ry = y + Math.sin(t) * rr * 0.87 * sq;
+      const rune = RUNES[Math.floor(rnd(i, seed + 3) * RUNES.length)];
+      rune.forEach((on, j) => { if (on) P(g, rx - 1 + (j % 3), ry - 1 + Math.floor(j / 3)); });
+    }
+  });
+}
+// A soft upright beam of light from the ground up.
+function column(g, x, yBase, w, h, rgb, a) {
+  if (a <= 0 || h <= 0) return;
+  lit(g, () => {
+    const gr = g.createLinearGradient(x - w, 0, x + w, 0);
+    gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(0.5, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(Math.round(x - w), Math.round(yBase - h), Math.round(w * 2), Math.round(h));
+    g.fillStyle = `rgba(255,255,255,${a * 0.3})`; g.fillRect(Math.round(x - Math.max(1, w * 0.12)), Math.round(yBase - h), Math.max(1, Math.round(w * 0.24)), Math.round(h));
+  });
+}
+// A shock ring spreading flat across the street.
+function ring(g, x, y, r, rgb, a, sq = 0.3) {
+  if (a <= 0 || r <= 0) return;
+  lit(g, () => {
+    g.fillStyle = `rgba(${rgb},${Math.min(1, a)})`;
+    const n = Math.max(16, Math.round(r * 3));
+    for (let i = 0; i < n; i++) { const t = (i / n) * TAU; P(g, x + Math.cos(t) * r, y + Math.sin(t) * r * sq, 2, 2); }
+    g.fillStyle = `rgba(255,255,255,${Math.min(1, a) * 0.8})`;
+    for (let i = 0; i < n; i += 2) { const t = (i / n) * TAU; P(g, x + Math.cos(t) * (r - 2), y + Math.sin(t) * (r - 2) * sq); }
+  });
+}
+// Light rays fanning out of a point, turning slowly.
+function rays(g, x, y, n, len, s, rgb, a, spin = 0.004) {
+  if (a <= 0) return;
+  lit(g, () => {
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * TAU + s * spin, w = 0.05 + 0.05 * rnd(i, 4), l = len * (0.6 + 0.4 * rnd(i, 5));
+      const gr = g.createRadialGradient(x, y, 0, x, y, l);
+      gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + Math.cos(t - w) * l, y + Math.sin(t - w) * l); g.lineTo(x + Math.cos(t + w) * l, y + Math.sin(t + w) * l); g.closePath(); g.fill();
+    }
+  });
+}
+// A column of flame, row by row: white core, yellow, orange, red edge; tongues break off at the top.
+const FLAME = ["#c8321e", "#f07828", "#ffd050", "#fff8dc"];
+function flame(g, x, yBase, w, h, s, seed, pal = FLAME) {
+  if (h < 1 || w < 0.5) return;
+  for (let j = 0; j < h; j++) {
+    const t = j / h, y = yBase - j;
+    if (t > 0.62 && rnd(Math.floor(j / 3) + seed * 17, Math.floor(s / 3)) < (t - 0.62) * 2.2) continue;
+    const hw = w * Math.pow(1 - t, 0.55) * (0.82 + 0.18 * Math.sin(j * 0.31 - s * 0.55 + seed)) + 0.5;
+    const cx = x + Math.sin(j * 0.07 - s * 0.21 + seed) * w * 0.35 * t;
+    for (let b = 0; b < pal.length; b++) {
+      const bw = hw * [1, 0.75, 0.5, 0.26][b];
+      if (bw < 0.5) break;
+      g.fillStyle = pal[b]; g.fillRect(Math.round(cx - bw), y, Math.max(1, Math.round(bw * 2)), 1);
+    }
+  }
+}
+// Rising sparks/embers over an area. k how many (0..1).
+function embers(g, s, n, x0, x1, yBase, rise, cols, k = 1, seed = 0) {
+  for (let i = 0; i < n * k; i++) {
+    const life = 50 + rnd(i, seed + 1) * 60, f = ((s + rnd(i, seed + 2) * life) % life) / life;
+    const x = x0 + rnd(i, seed + 3) * (x1 - x0) + Math.sin(s / 9 + i) * 4 * f, y = yBase - rnd(i, seed + 4) * 20 - f * rise;
+    g.fillStyle = cols[i % cols.length]; g.globalAlpha = 1 - f;
+    P(g, x, y, 1, f < 0.4 ? 2 : 1);
+  }
+  g.globalAlpha = 1;
+}
+// A burst of pieces flying out from a point under gravity: a = frames since it went off.
+function debris(g, x, y, a, n, speed, cols, seed = 0, size = 2, grav = 0.12) {
+  for (let i = 0; i < n; i++) {
+    const t = rnd(i, seed) * TAU, sp = speed * (0.4 + 0.6 * rnd(i, seed + 1));
+    const px = x + Math.cos(t) * sp * a, py = y + Math.sin(t) * sp * a * 0.7 - sp * a * 0.6 + grav * a * a;
+    g.fillStyle = cols[i % cols.length]; P(g, px, py, size, size);
+  }
+}
+// Lightning: a jagged path between two points (seeded, so it can re-crackle every few frames), with forks.
+function boltPath(x0, y0, x1, y1, seed, rough = 0.32, depth = 5) {
+  let pts = [[x0, y0], [x1, y1]];
+  for (let d = 0; d < depth; d++) {
+    const out = [pts[0]];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay) || 1;
+      const o = (rnd(seed + d * 31, i) - 0.5) * len * rough;
+      out.push([(ax + bx) / 2 - ((by - ay) / len) * o, (ay + by) / 2 + ((bx - ax) / len) * o], pts[i + 1]);
+    }
+    pts = out;
+  }
+  return pts;
+}
+function bolt(g, x0, y0, x1, y1, seed, w = 2, rgb = "120,190,255", forks = 3, a = 1) {
+  const pts = boltPath(x0, y0, x1, y1, seed);
+  const all = [pts];
+  for (let f = 0; f < forks; f++) {
+    const i = 4 + Math.floor(rnd(seed, f + 40) * (pts.length - 10)), [fx0, fy0] = pts[i];
+    const len = Math.hypot(x1 - x0, y1 - y0) * (0.15 + 0.25 * rnd(seed, f + 50)), ang = Math.atan2(y1 - y0, x1 - x0) + (rnd(seed, f + 60) - 0.5) * 1.8;
+    all.push(boltPath(fx0, fy0, fx0 + Math.cos(ang) * len, fy0 + Math.sin(ang) * len, seed + f * 7, 0.4, 4));
+  }
+  lit(g, () => {
+    all.forEach((p, n) => {
+      const ww = n ? Math.max(1, w - 1) : w;
+      g.fillStyle = `rgba(${rgb},${0.45 * a})`;
+      for (let i = 0; i + 1 < p.length; i++) pline(g, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], ww + 2);
+      g.fillStyle = `rgba(255,255,255,${a})`;
+      for (let i = 0; i + 1 < p.length; i++) pline(g, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], ww);
+    });
+    glowAt(g, x1, y1, 26 + w * 4, rgb, 0.6 * a);
+  });
+}
+// A stone spike out of the street, row by row: lit face, shaded face, dark edge. k 0..1 how far it's out.
+function stoneSpike(g, x, y, w, h, k, lean = 0) {
+  const hh = Math.round(h * k);
+  for (let j = 0; j < hh; j++) {
+    const t = j / h, hw = Math.max(0.5, w * (1 - t)), cx = x + lean * t * h;
+    const yy = y - j;
+    g.fillStyle = "#2a1c18"; g.fillRect(Math.round(cx - hw - 1), yy, Math.round(hw * 2 + 2), 1);
+    g.fillStyle = "#c4b4a0"; g.fillRect(Math.round(cx - hw), yy, Math.max(1, Math.round(hw)), 1);
+    g.fillStyle = "#7a6a5c"; g.fillRect(Math.round(cx), yy, Math.max(1, Math.round(hw)), 1);
+    if (j % 7 === 3) { g.fillStyle = "#5a4c40"; g.fillRect(Math.round(cx - hw * 0.6), yy, Math.max(1, Math.round(hw * 0.5)), 1); }
+  }
+}
+// A glowing crack of molten rock along a path (points), open by w.
+function fissure(g, pts, w, s, a = 1) {
+  if (w <= 0) return;
+  g.fillStyle = "#1c1018";
+  for (let i = 0; i + 1 < pts.length; i++) pline(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], Math.round(w) + 2);
+  lit(g, () => {
+    g.fillStyle = `rgba(240,90,20,${a})`;
+    for (let i = 0; i + 1 < pts.length; i++) pline(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], Math.max(1, Math.round(w)));
+    g.fillStyle = `rgba(255,220,120,${a * (0.7 + 0.3 * Math.sin(s / 5))})`;
+    for (let i = 0; i + 1 < pts.length; i++) pline(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], Math.max(1, Math.round(w / 3)));
+    for (let i = 0; i < pts.length; i += 4) glowAt(g, pts[i][0], pts[i][1], 6 + w * 3, "255,110,30", 0.25 * a, 0.5);
+  });
+}
+function crackPath(x0, y0, x1, y1, seed) { return boltPath(x0, y0, x1, y1, seed, 0.25, 4); }
+const hands = (v) => ({ x: v.caster.x + 4, y: v.caster.y - 60 });
+
 // ---------- the scenes ----------
 // Each gets s (frames into the scene), D (frames to the damage), A (frames after it), and v.
+// Shape of every scene: a summoning circle forms under the caster and the sky turns; the power gathers and
+// reaches the enemies; it climbs to a peak just before the hit; the hit is a white flash, a shock ring and a
+// spray; the scene burns down through the brighten.
 
 const SCENES = {
-  // Joe, levels 1-6: flames lick up round every enemy, then rise into pillars; from level 4 more pillars
-  // burst along the street between them.
+  // Joe, levels 1-6: a fire circle under Joe; fireballs arc out and land on every enemy, lighting a circle
+  // there; flames lick up and build, then erupt into pillars taller than the screen. From level 4 more pillars
+  // burst along the street; at 6 a wall of fire runs along the front.
   pillars(g, v, s, D) {
-    tint(g, v, "rgba(120,30,10,.12)");
-    casterGlow(g, v, s, "248,192,64");
-    motes(g, v.caster.x, v.caster.y - 60, s, "#f8c040", 5, 6, 20);
-    const rise = ease(clamp((s - D * 0.25) / (D * 0.75)));
-    const spots = v.targets.map((t) => ({ ...t }));
+    const k = clamp(s / D), lv = Math.min(1, v.level / 6), h = hands(v);
+    sky(g, v, "40,6,0", "200,60,10", ease(clamp(s / 70)));
+    circle(g, v.caster.x, v.caster.y + 1, 30, s, clamp(s / 40), "255,150,40");
+    column(g, v.caster.x, v.caster.y, 14, 90 * ease(clamp(s / 60)), "255,140,40", 0.35);
+    lit(g, () => glowAt(g, h.x, h.y, 12 + Math.sin(s / 4) * 3 + 10 * k, "255,200,80", 0.9));
+    embers(g, s, 50, 0, v.W, v.floorBottom, 160, ["#ffd050", "#f07828", "#ff9a40"], 0.2 + 0.8 * k, 2);
+    const spots = v.targets.map((t, i) => ({ ...t, i }));
     if (v.level >= 4) {
       const extra = (v.level - 3) * 2;
-      for (let i = 0; i < extra; i++) spots.push({ x: ((i + 0.5) / extra) * v.W, y: v.floorTop + 8 + rnd(i, v.level) * (v.floorBottom - v.floorTop - 16), late: true });
+      for (let i = 0; i < extra; i++) spots.push({ x: ((i + 0.5) / extra) * v.W, y: v.floorTop + 8 + rnd(i, v.level) * (v.floorBottom - v.floorTop - 16), late: true, i: i + 9 });
     }
     spots.sort((a, b) => a.y - b.y);
-    for (const [i, p] of spots.entries()) {
-      const k = p.late ? clamp((rise - 0.3) / 0.7) : rise;
-      motes(g, p.x, p.y - 2, s + i * 7, "#f07828", 4, 8, 16 + 30 * k);
-      if (k > 0) fx(g, "pillar", pic("pillar", s + i * 3), p.x, p.y + 1, { grow: 0.18 + 0.82 * k * (0.6 + 0.4 * Math.min(1, v.level / 6)) });
+    for (const p of spots) {
+      // the fireball: leaves Joe's hands, arcs over, lands on the spot
+      const t0 = D * (0.18 + 0.05 * (p.i % 5)) + (p.late ? D * 0.12 : 0), fl = 40, f = (s - t0) / fl;
+      if (f > 0 && f < 1) {
+        const bx = h.x + (p.x - h.x) * f, by = h.y + (p.y - 8 - h.y) * f - Math.sin(f * Math.PI) * 50;
+        for (let j = 6; j >= 0; j--) { const ff = Math.max(0, f - j * 0.025); const tx = h.x + (p.x - h.x) * ff, ty = h.y + (p.y - 8 - h.y) * ff - Math.sin(ff * Math.PI) * 50; g.fillStyle = FLAME[Math.min(3, 3 - Math.floor(j / 2))]; P(g, tx - 1, ty - 1, 3 - (j > 3), 3 - (j > 3)); }
+        lit(g, () => glowAt(g, bx, by, 14, "255,170,60", 0.9));
+        g.fillStyle = "#fff8dc"; P(g, bx - 2, by - 2, 4, 4);
+      }
+      const on = s - (t0 + fl);
+      if (on < 0) continue;
+      const ck = clamp(on / 30);
+      circle(g, p.x, p.y + 1, 18 + 4 * lv, s + p.i * 9, ck, "255,120,30", p.i);
+      if (on < 12) ring(g, p.x, p.y, on * 2.5, "255,200,100", 1 - on / 12);
+      // flames build, then erupt on the hit
+      const build = clamp(on / Math.max(1, D - t0 - fl));
+      let fh = 6 + 34 * ease(build), fw = 4 + 4 * build;
+      if (s > D - 16) { const e = ease(clamp((s - (D - 16)) / 16)); fh += e * (v.H + 40 - fh) * (0.7 + 0.3 * lv); fw += e * (6 + 6 * lv); }
+      if (s > D + 30) { const o = clamp((s - D - 30) / 40); fh *= 1 - o; fw *= 1 - o * 0.6; }
+      lit(g, () => glowAt(g, p.x, p.y - fh * 0.4, fw * 3 + fh * 0.2, "255,110,20", 0.45));
+      flame(g, p.x, p.y + 1, fw, fh, s, p.i);
+      embers(g, s + p.i * 13, 10, p.x - fw * 2, p.x + fw * 2, p.y, 30 + fh, ["#ffd050", "#fff8dc", "#f07828"], 1, p.i);
     }
-    if (s >= D) for (const [i, p] of spots.entries()) fx(g, "burst", pic("burst", s - D + i), p.x, p.y + 2, { alpha: 1 - (s - D) / 40 });
-  },
-  // Joe, level 7: a fire bird swoops out of the caster's side and across the screen; pillars rise where it passes.
-  firebird(g, v, s, D) {
-    tint(g, v, "rgba(140,40,10,.16)");
-    casterGlow(g, v, s, "248,192,64");
-    const fromLeft = v.caster.x < v.W / 2;
-    const k = clamp((s - 40) / (D - 60)), bx = fromLeft ? -60 + k * (v.W + 120) : v.W + 60 - k * (v.W + 120);
-    const by = 70 + Math.sin(k * Math.PI * 2) * 22;
-    for (const [i, p] of v.targets.entries()) {
-      const passed = fromLeft ? bx > p.x : bx < p.x;
-      if (!passed) continue;
-      const since = Math.abs(bx - p.x) / ((v.W + 120) / (D - 60));
-      fx(g, "pillar", pic("pillar", s + i * 2), p.x, p.y + 1, { grow: clamp(since / 30) });
+    if (v.level >= 6 && s > D - 10) {
+      const e = ease(clamp((s - (D - 10)) / 20)) * (1 - clamp((s - D - 40) / 30));
+      for (let x = 4; x < v.W; x += 9) flame(g, x, v.floorBottom + 4, 5, 26 * e * (0.7 + 0.3 * rnd(x, 2)), s, x);
     }
-    if (k > 0 && k < 1) {
-      fx(g, "firebird", Math.floor(s / 8) % 2, bx, by, { flip: !fromLeft });
-      motes(g, bx - (fromLeft ? 40 : -40), by + 4, s, "#f8c040", 10, 20, 18);
-    }
-    if (s >= D) for (const p of v.targets) fx(g, "burst", pic("burst", s - D), p.x, p.y + 2, { alpha: 1 - (s - D) / 30 });
-  },
-  // Joe, level 8: the sky turns red, a sun drops slowly from the top and bursts on the street across the screen.
-  sun(g, v, s, D) {
-    const red = clamp(s / 80);
-    tint(g, v, `rgba(200,70,20,${0.12 + 0.18 * red})`);
-    casterGlow(g, v, s, "255,244,192");
-    const k = ease(clamp((s - 30) / (D - 40))), sx = v.W / 2, sy = -50 + k * (v.floorTop + 30);
-    if (s < D) {
-      const r = 60 + Math.sin(s / 5) * 4, grad = g.createRadialGradient(sx, sy, 10, sx, sy, r);
-      grad.addColorStop(0, "rgba(255,232,144,.5)"); grad.addColorStop(1, "rgba(255,232,144,0)");
-      g.fillStyle = grad; g.fillRect(sx - r, sy - r, r * 2, r * 2);
-      fx(g, "sun", Math.floor(s / 6) % 2, sx, sy);
-      for (const [i, p] of v.targets.entries()) motes(g, p.x, p.y, s + i * 9, "#f07828", 4, 8, 20 * k);
-    } else {
+    if (s >= D) {
       const a = s - D;
-      for (let x = 0; x < v.W + 160; x += 150) fx(g, "burst", pic("burst", a), x, v.floorBottom - 4, { alpha: 1 - a / 50 });
-      for (const [i, p] of v.targets.entries()) fx(g, "pillar", pic("pillar", a + i), p.x, p.y + 1, { alpha: 1 - a / 50 });
+      rays(g, v.W / 2, v.floorTop + 30, 14, 260, s, "255,190,90", 0.35 * (1 - a / 40));
+      for (const p of spots) { ring(g, p.x, p.y, a * 4, "255,180,80", 1 - a / 30); fx(g, "burst", pic("burst", a + p.i), p.x, p.y + 2, { alpha: 1 - a / 40 }); debris(g, p.x, p.y - 20, a, 14, 1.8, FLAME, p.i); }
     }
   },
-  // Mike, levels 1-2: sparks crackle off his raised sword and crawl over every enemy, brighter to the hit.
+
+  // Joe, level 7: a fire column bursts up behind Joe and the fire bird is born out of it; it climbs, wheels
+  // across the sky trailing a ribbon of flame, then dives along the street setting a wall of fire behind it,
+  // and every enemy goes up in a pillar.
+  firebird(g, v, s, D) {
+    const h = hands(v), fromLeft = v.caster.x < v.W / 2, dir = fromLeft ? 1 : -1;
+    sky(g, v, "30,4,10", "190,50,10", ease(clamp(s / 80)));
+    embers(g, s, 70, 0, v.W, v.floorBottom, 200, ["#ffd050", "#f07828", "#ff9a40", "#fff8dc"], clamp(s / D), 5);
+    circle(g, v.caster.x, v.caster.y + 1, 40, s, clamp(s / 40), "255,150,40");
+    // the birth: a column of flame climbs out of the circle (0 to 0.28), the egg of light, the bird bursts out
+    const born = D * 0.28;
+    if (s < born + 30) {
+      const ck = ease(clamp(s / born)), fade = 1 - clamp((s - born) / 30);
+      flame(g, v.caster.x, v.caster.y + 1, 10 * ck * fade + 1, (v.caster.y + 10) * ck * fade, s, 3);
+      lit(g, () => { glowAt(g, v.caster.x, v.caster.y - 70, 20 + 30 * ck, "255,200,90", ck * fade); glowAt(g, v.caster.x, v.caster.y - 90, 8 + 6 * ck, "255,255,230", ck * fade); });
+    }
+    if (s >= born && s < born + 14) { flash(g, v, 0.4 * (1 - (s - born) / 14), "255,220,150"); rays(g, v.caster.x, v.caster.y - 90, 16, 220, s, "255,210,120", 0.5 * (1 - (s - born) / 14)); }
+    // the flight: a path through the sky (born to 0.78), then a dive along the street (0.78 to D)
+    const path = (t) => {
+      if (t < born) return null;
+      if (t < D * 0.78) {
+        const k = (t - born) / (D * 0.78 - born);
+        const m = ease(clamp(k * 3)), cx = v.W / 2 + Math.cos(k * TAU * 1.5 + (fromLeft ? 0 : Math.PI)) * 120;
+        const x = v.caster.x + (cx - v.caster.x) * m, y = v.caster.y - 90 - 40 * m + Math.sin(k * TAU * 1.5) * 34 * m;
+        return [x, y];
+      }
+      const k = (t - D * 0.78) / (D * 0.22);
+      const xs = fromLeft ? v.W / 2 - 120 : v.W / 2 + 120, xe = fromLeft ? v.W + 60 : -60, ys = v.caster.y - 130;
+      return [xs + (xe - xs) * k, ys + (v.floorTop + 30 - ys) * ease(clamp(k * 2.5))];
+    };
+    const now = path(s);
+    if (now && s < D + 4) {
+      // the ribbon: where it's just been
+      for (let j = 24; j >= 1; j--) {
+        const p = path(s - j * 2); if (!p) continue;
+        const r = (24 - j) / 24;
+        lit(g, () => glowAt(g, p[0], p[1], 6 + r * 14, "255,120,30", 0.35 * r));
+        g.fillStyle = FLAME[Math.min(3, Math.floor(r * 4))]; P(g, p[0] - 1, p[1] - 1 + Math.sin(j + s / 3) * 2, 3, 3);
+      }
+      const prev = path(s - 2) ?? now, goingRight = now[0] >= prev[0];
+      lit(g, () => { glowAt(g, now[0], now[1], 60, "255,140,40", 0.55); glowAt(g, now[0], now[1], 22, "255,240,190", 0.6); });
+      fx(g, "firebird", Math.floor(s / 6) % 2, now[0], now[1], { flip: !goingRight });
+      embers(g, s, 20, now[0] - 50, now[0] + 50, now[1] + 20, 40, ["#ffd050", "#fff8dc"], 1, 8);
+    }
+    // the dive: a wall of fire rises behind it along the street, enemies it passes catch light
+    if (s > D * 0.78) {
+      const bx = path(Math.min(s, D))[0];
+      for (let x = 4; x < v.W; x += 8) {
+        const passed = fromLeft ? x < bx : x > bx; if (!passed) continue;
+        const since = Math.abs(bx - x) / 6, e = ease(clamp(since / 20)) * (1 - clamp((s - D - 6) / 14));
+        flame(g, x, v.floorBottom + 2, 5, (18 + 14 * rnd(x, 3)) * e, s, x);
+      }
+      for (const [i, p] of v.targets.entries()) {
+        const passed = fromLeft ? bx > p.x : bx < p.x; if (!passed) continue;
+        const e = ease(clamp(Math.abs(bx - p.x) / 80));
+        let fh = 20 + 50 * e, fw = 6 + 4 * e;
+        if (s >= D) { fh = v.H; fw = 14; }
+        flame(g, p.x, p.y + 1, fw, fh * (1 - clamp((s - D - 6) / 14)), s, i);
+        circle(g, p.x, p.y + 1, 22, s, e, "255,120,30", i);
+      }
+    }
+    if (s >= D) { const a = s - D; rays(g, v.W / 2, v.floorTop, 18, 300, s, "255,200,110", 0.5 * (1 - a / 20)); for (const [i, p] of v.targets.entries()) { ring(g, p.x, p.y, a * 5, "255,200,100", 1 - a / 20); debris(g, p.x, p.y - 30, a, 18, 2.2, FLAME, i + 3); } }
+  },
+
+  // Joe, level 8: day turns to a blood-red dusk, the street glows; a burning sun comes down out of the sky,
+  // swelling and throwing turning rays, the street catches as it nears; it touches down and the screen goes
+  // white, a shock ring sweeps the street and fire stands everywhere.
+  sun(g, v, s, D) {
+    const k = clamp(s / D);
+    sky(g, v, "20,0,8", "220,60,20", ease(clamp(s / 90)));
+    lit(g, () => { const gr = g.createLinearGradient(0, v.floorTop, 0, v.H); gr.addColorStop(0, `rgba(255,120,30,${0.35 * k})`); gr.addColorStop(1, `rgba(255,60,10,${0.1 * k})`); g.fillStyle = gr; g.fillRect(0, v.floorTop, v.W, v.H - v.floorTop); });
+    circle(g, v.caster.x, v.caster.y + 1, 34, s, clamp(s / 40), "255,200,90");
+    column(g, v.caster.x, v.caster.y, 12, 110, "255,220,130", 0.4 * clamp(s / 50) * (1 - clamp((s - D) / 10)));
+    embers(g, s, 80, 0, v.W, v.floorBottom, 200, ["#ffd050", "#f07828", "#fff8dc"], 0.3 + 0.7 * k, 7);
+    const dk = ease(clamp((s - 30) / (D - 50))), sx = v.W / 2, sy = -60 + dk * (v.floorTop + 40), r = 16 + 34 * dk;
+    if (s < D) {
+      lit(g, () => { glowAt(g, sx, sy, r * 4, "255,120,30", 0.55); glowAt(g, sx, sy, r * 2, "255,210,120", 0.6); });
+      rays(g, sx, sy, 20, r * 4.5, s, "255,200,100", 0.4 + 0.3 * dk, 0.01);
+      // the sun itself: bands from the edge in, wobbling with heat
+      for (let j = -r; j <= r; j++) {
+        const wob = Math.sin(j * 0.6 + s * 0.4), y = Math.round(sy + j);
+        [[1, "#e04818"], [0.86, "#ffa030"], [0.66, "#ffe080"], [0.42, "#fffbe8"]].forEach(([f, c]) => {
+          const rr = r * f; if (Math.abs(j) > rr) return;
+          const hw = Math.sqrt(rr * rr - j * j) + wob * f;
+          g.fillStyle = c; g.fillRect(Math.round(sx - hw), y, Math.round(hw * 2), 1);
+        });
+      }
+      // flares licking off the rim
+      for (let i = 0; i < 8; i++) { const t = (i / 8) * TAU + s * 0.03, l = r * (0.3 + 0.3 * Math.sin(s / 7 + i * 2)); flame(g, sx + Math.cos(t) * r * 0.9, sy + Math.sin(t) * r * 0.9, 3, l, s, i, ["#e04818", "#ffa030", "#ffe080"]); }
+      for (const [i, p] of v.targets.entries()) { circle(g, p.x, p.y + 1, 20, s, clamp((k - 0.4) * 2), "255,120,30", i); flame(g, p.x, p.y + 1, 4 + 4 * dk, 30 * dk * dk, s, i); }
+      if (s > D - 20) flash(g, v, ((s - (D - 20)) / 20) * 0.5, "255,240,200");
+    } else {
+      const a = s - D, f = 1 - clamp(a / (v.end - v.damageAt));
+      lit(g, () => glowAt(g, sx, v.floorTop + 30, 40 + a * 16, "255,250,220", f));
+      rays(g, sx, v.floorTop + 30, 24, 340, s, "255,230,160", 0.7 * f, 0.02);
+      ring(g, sx, v.floorTop + 40, a * 14, "255,220,140", f);
+      ring(g, sx, v.floorTop + 40, a * 9, "255,160,60", f);
+      for (let x = 6; x < v.W; x += 12) flame(g, x, v.floorBottom + 2 - rnd(x, 1) * 50, 6, (40 + 40 * rnd(x, 2)) * f, s, x);
+      for (const [i, p] of v.targets.entries()) { flame(g, p.x, p.y + 1, 14, v.H * f, s, i); debris(g, p.x, p.y - 20, a, 20, 2.5, FLAME, i); }
+    }
+  },
+
+  // Mike, levels 1-2: a blue circle under Mike, his sword crackles and throws arcs about; arcs leap to every
+  // enemy and wrap them in a cage of sparks, then chain enemy to enemy; on the hit every arc goes white-hot.
   sparks(g, v, s, D) {
-    casterGlow(g, v, s, "168,216,255");
-    if ((s >> 2) % 3 === 0) fx(g, "spark", pic("spark", s), v.caster.x + 6, v.caster.y - 58);
-    const k = clamp(s / D);
+    const k = clamp(s / D), h = hands(v), tip = { x: v.caster.x + 8, y: v.caster.y - 66 }, lv = v.level;
+    sky(g, v, "6,10,40", "40,60,120", 0.6 * ease(clamp(s / 60)));
+    circle(g, v.caster.x, v.caster.y + 1, 28, s, clamp(s / 40), "120,190,255");
+    lit(g, () => glowAt(g, tip.x, tip.y, 10 + 14 * k + Math.sin(s / 2) * 3, "140,200,255", 0.9));
+    const crackle = Math.floor(s / 3);
+    for (let i = 0; i < 2 + lv * 2 * k; i++) { const t = rnd(crackle, i) * TAU, l = 10 + 20 * k * rnd(i, crackle); bolt(g, tip.x, tip.y, tip.x + Math.cos(t) * l, tip.y + Math.sin(t) * l, crackle * 7 + i, 1, "120,190,255", 0, 0.8); }
+    embers(g, s, 30, 0, v.W, v.floorBottom, 120, ["#a8d8ff", "#ffffff", "#4a8cf0"], k, 4);
     for (const [i, p] of v.targets.entries()) {
-      const n = 1 + Math.floor(k * (v.level + 1));
-      for (let j = 0; j < n; j++) if (((s + i * 5 + j * 3) >> 2) % 2 === 0)
-        fx(g, "spark", pic("spark", s + j), p.x + (rnd(i, j) - 0.5) * 20, p.y - 6 - rnd(j, i) * 24);
+      const t0 = D * (0.3 + 0.08 * i); if (s < t0) continue;
+      const on = s - t0, body = { x: p.x, y: p.y - 26 };
+      if ((crackle + i) % 4 !== 0 || s > D - 30) bolt(g, tip.x, tip.y, body.x, body.y, crackle * 13 + i, s > D - 30 ? 2 : 1, "120,190,255", 2, 0.9);
+      if (on < 10) ring(g, p.x, p.y, on * 3, "160,220,255", 1 - on / 10);
+      circle(g, p.x, p.y + 1, 18, s, clamp(on / 30), "120,190,255", i);
+      for (let j = 0; j < 2 + lv; j++) { const t = rnd(crackle + j, i) * TAU, x1 = body.x + Math.cos(t) * 14, y1 = body.y + Math.sin(t) * 24; bolt(g, body.x + Math.cos(t + 2) * 10, body.y + Math.sin(t + 2) * 20, x1, y1, crackle * 5 + j + i * 3, 1, "160,220,255", 0, 0.8); }
     }
-    if (s >= D && s < D + 30) for (const p of v.targets) fx(g, "bolt", pic("bolt", s), p.x, p.y + 1, { alpha: 1 - (s - D) / 30 });
+    if (s > D * 0.6) for (let i = 0; i + 1 < v.targets.length; i++) { const a = v.targets[i], b = v.targets[i + 1]; bolt(g, a.x, a.y - 26, b.x, b.y - 26, crackle * 3 + i, 1, "120,190,255", 1, 0.9); }
+    if (s >= D) {
+      const a = s - D, f = 1 - a / 40;
+      for (const [i, p] of v.targets.entries()) { if (a < 20) bolt(g, p.x + (rnd(i, 3) - 0.5) * 30, -10, p.x, p.y - 4, i * 9 + (a >> 2), 3, "140,200,255", 3, 1 - a / 20); ring(g, p.x, p.y, a * 3.5, "160,220,255", f); debris(g, p.x, p.y - 24, a, 14, 1.6, ["#ffffff", "#a8d8ff", "#4a8cf0"], i, 1); }
+    }
   },
-  // Mike, levels 3-4: a storm cloud rolls in over the street from his side, rain, then a bolt hits every enemy.
+
+  // Mike, levels 3-4: night falls, storm clouds roll in and boil, rain; lightning flickers inside the clouds;
+  // Mike's sword sends a beam up into them and they gather into a vortex; then forked bolts come down on
+  // every enemy, the street scorched in rings.
   lightning(g, v, s, D) {
-    tint(g, v, `rgba(20,30,70,${0.1 + 0.15 * clamp(s / 60)})`);
-    casterGlow(g, v, s, "168,216,255");
-    const fromLeft = v.caster.x < v.W / 2, k = ease(clamp(s / 90));
-    const off = fromLeft ? -v.W + k * v.W : v.W - k * v.W;
+    const k = clamp(s / D), tip = { x: v.caster.x + 8, y: v.caster.y - 66 };
+    sky(g, v, "4,6,24", "30,40,80", ease(clamp(s / 60)));
+    tint(g, v, `rgba(10,16,50,${0.15 * k})`);
+    circle(g, v.caster.x, v.caster.y + 1, 30, s, clamp(s / 40), "120,190,255");
+    // sheet lightning inside the clouds
+    const sheet = Math.floor(s / 23);
+    if (s > 30 && s % 23 < 4 && rnd(sheet, 3) < 0.5 + 0.5 * k) { lit(g, () => glowAt(g, rnd(sheet, 4) * v.W, 20, 110, "180,210,255", 0.8)); if (s % 23 < 2) flash(g, v, 0.12, "200,220,255"); }
+    const fromLeft = v.caster.x < v.W / 2, ck = ease(clamp(s / 90)), off = fromLeft ? -v.W + ck * v.W : v.W - ck * v.W;
     for (let x = -80; x < v.W + 80; x += 150) fx(g, "cloud", (s >> 4) % 2, x + off + 80, 2);
-    rain(g, v, s, clamp((s - 60) / 60));
-    if (s > 100 && s < D && ((s >> 3) % 7 === 0)) fx(g, "spark", pic("spark", s), v.caster.x + 6, v.caster.y - 58);
-    if (s >= D - 4 && s < D + 26) for (const [i, p] of v.targets.entries()) fx(g, "bolt", pic("bolt", s + i), p.x, p.y + 1);
-  },
-  // Mike, level 5: the cloud covers the whole sky; bolts flicker across the street as it builds,
-  // then strike every enemy twice.
-  storm(g, v, s, D) {
-    tint(g, v, `rgba(10,16,50,${0.15 + 0.2 * clamp(s / 30)})`);
-    casterGlow(g, v, s, "168,216,255");
-    for (let x = -80; x < v.W + 80; x += 140) fx(g, "cloud", (s >> 3) % 2, x + 70, 0);
-    for (let x = -40; x < v.W + 80; x += 140) fx(g, "cloud", ((s >> 3) + 1) % 2, x + 70, 14);
-    rain(g, v, s, 1, "rgba(168,216,255,.7)");
-    if (s < D) { const j = Math.floor(s / 12); if (s % 12 < 4) fx(g, "bolt", pic("bolt", s), rnd(j, 5) * v.W, v.floorTop + 10 + rnd(j, 6) * 50); }
-    for (const hit of [D, D + 10]) if (s >= hit - 2 && s < hit + 8) for (const [i, p] of v.targets.entries()) fx(g, "bolt", pic("bolt", s + i), p.x, p.y + 1);
-  },
-  // Cretched, levels 1-4: the ground trembles harder and harder, dust and cracks round every enemy,
-  // rocks rain down (more with the level), then stone spikes burst up under them.
-  quake(g, v, s, D) {
-    tint(g, v, "rgba(60,40,20,.12)");
-    casterGlow(g, v, s, "216,192,152");
-    const k = clamp(s / D);
-    for (const [i, p] of v.targets.entries()) {
-      crack(g, p.x, p.y + 1, k, i + 1);
-      if ((s + i * 11) % 40 < 14) fx(g, "dust", pic("dust", s), p.x + (rnd(i, s >> 5) - 0.5) * 16, p.y + 2);
+    for (let x = -150; x < v.W + 80; x += 150) fx(g, "cloud", ((s >> 4) + 1) % 2, x + off * 1.2 + 80, -14);
+    darkClouds(g, v, ck);
+    // the vortex over the middle, turning faster as it gathers
+    if (s > D * 0.45) {
+      const vk = clamp((s - D * 0.45) / (D * 0.4)), cx = v.W / 2 + 40, cy = 26;
+      lit(g, () => {
+        glowAt(g, cx, cy, 30 + 50 * vk, "120,170,255", 0.7 * vk, 0.5);
+        for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 50; i++) {
+          const t = (i / 50) * TAU * 1.2 + (arm / 3) * TAU + s * 0.06 * (1 + vk * 2), rr = 3 + i * 1.8 * vk;
+          g.fillStyle = i < 12 ? `rgba(255,255,255,${vk})` : `rgba(170,215,255,${vk * (1 - i / 60)})`;
+          P(g, cx + Math.cos(t) * rr, cy + Math.sin(t) * rr * 0.4, 2, 2);
+        }
+      });
+      // the beam from Mike's sword into it
+      if (s > D * 0.55) { const bk = clamp((s - D * 0.55) / 20); bolt(g, tip.x, tip.y, cx, cy, Math.floor(s / 3) * 11, 2, "120,190,255", 2, bk); lit(g, () => glowAt(g, tip.x, tip.y, 18, "180,220,255", bk)); }
     }
-    const rocks = 3 + v.level * 3;
+    rain(g, v, s, clamp((s - 60) / 60), "rgba(168,216,255,.6)");
+    for (const [i, p] of v.targets.entries()) { const on = s - D * (0.4 + 0.07 * i); if (on < 0) continue; circle(g, p.x, p.y + 1, 20, s, clamp(on / 30), "120,190,255", i); if ((Math.floor(s / 3) + i) % 5 === 0) bolt(g, p.x - 10, p.y - 30, p.x + 10, p.y - 10, Math.floor(s / 3) + i * 7, 1, "140,200,255", 0, 0.7); }
+    // stray strikes off in the distance
+    const st = Math.floor(s / 31);
+    if (s > D * 0.15 && s < D - 20 && s % 31 < 4) bolt(g, rnd(st, 1) * v.W, 0, rnd(st, 1) * v.W + (rnd(st, 2) - 0.5) * 40, v.floorTop - 10 + rnd(st, 3) * 14, st * 7, 1, "140,200,255", 2, 0.8);
+    if (s >= D - 4 && s < D + 26) {
+      const a = s - (D - 4), f = 1 - clamp((a - 8) / 22);
+      for (const [i, p] of v.targets.entries()) { bolt(g, v.W / 2 + 40, 26, p.x, p.y + 1, i * 17 + (a >> 2), 4, "140,200,255", 4, f); }
+    }
+    if (s >= D) { const a = s - D; for (const [i, p] of v.targets.entries()) { ring(g, p.x, p.y, a * 3, "160,220,255", 1 - a / 30); ring(g, p.x, p.y, a * 1.6, "255,255,255", 1 - a / 20); debris(g, p.x, p.y - 4, a, 16, 1.8, ["#ffffff", "#a8d8ff", "#ffd050"], i, 1); g.fillStyle = "rgba(20,14,20,.5)"; g.beginPath(); g.ellipse(p.x, p.y + 1, 14, 4, 0, 0, TAU); g.fill(); } }
+  },
+
+  // Mike, level 5: straight to black: the whole sky boils, rain lashes, lightning everywhere at once, a huge
+  // vortex, then two great bolts on every enemy.
+  storm(g, v, s, D) {
+    const k = clamp(s / D);
+    sky(g, v, "0,0,10", "20,30,70", ease(clamp(s / 16)));
+    tint(g, v, `rgba(6,10,40,${0.25 * clamp(s / 20)})`);
+    circle(g, v.caster.x, v.caster.y + 1, 36, s, clamp(s / 14), "120,190,255");
+    const cx = v.W / 2, cy = 24;
+    for (let x = -80; x < v.W + 80; x += 140) fx(g, "cloud", (s >> 3) % 2, x + 70, -6);
+    for (let x = -40; x < v.W + 80; x += 140) fx(g, "cloud", ((s >> 3) + 1) % 2, x + 70, 8);
+    darkClouds(g, v, 1);
+    lit(g, () => { g.fillStyle = "rgba(160,210,255,.7)"; for (let i = 0; i < 90; i++) { const t = (i / 90) * TAU * 4 + s * 0.12, rr = 4 + i * 1.8 * clamp(s / 30); P(g, cx + Math.cos(t) * rr, cy + Math.sin(t) * rr * 0.3, 2, 1); } glowAt(g, cx, cy, 70, "150,200,255", 0.5 * k); });
+    rain(g, v, s, 1, "rgba(168,216,255,.75)");
+    const tip = { x: v.caster.x + 8, y: v.caster.y - 66 };
+    bolt(g, tip.x, tip.y, cx, cy, Math.floor(s / 2) * 5, 2, "120,190,255", 3, clamp(s / 20));
+    if (s < D) for (let j = 0; j < 2; j++) { const n = Math.floor(s / 7) * 2 + j; if ((s + j * 3) % 7 < 3) bolt(g, rnd(n, 5) * v.W, 0, rnd(n, 5) * v.W + (rnd(n, 7) - 0.5) * 60, v.floorTop + rnd(n, 6) * 60, n, 2, "140,200,255", 3, 0.9); }
+    for (const hit of [D, D + 10]) if (s >= hit - 2 && s < hit + 8) for (const [i, p] of v.targets.entries()) bolt(g, cx + (rnd(i, hit) - 0.5) * 60, cy, p.x, p.y + 1, i * 13 + hit + (s >> 1), 6, "160,210,255", 5, 1);
+    if (s >= D) { const a = s - D; for (const [i, p] of v.targets.entries()) { ring(g, p.x, p.y, a * 4, "160,220,255", 1 - a / 19); debris(g, p.x, p.y - 4, a, 20, 2, ["#ffffff", "#a8d8ff"], i, 1); } }
+  },
+
+  // Cretched, levels 1-4: an amber circle, the street trembles harder and harder; a molten crack tears out
+  // from Cretched and forks to every enemy, glowing; stones lift off the ground and hang in the air; rocks
+  // rain down; on the hit a wave of stone spikes rips along each crack and huge spikes burst up under every
+  // enemy, lava spurting, the lifted stones slamming down.
+  quake(g, v, s, D) {
+    const k = clamp(s / D), lv = v.level;
+    sky(g, v, "30,14,6", "120,70,30", 0.7 * ease(clamp(s / 70)));
+    circle(g, v.caster.x, v.caster.y + 1, 32, s, clamp(s / 40), "255,170,80");
+    lit(g, () => glowAt(g, v.caster.x, v.caster.y - 50, 14 + 10 * k, "255,190,110", 0.7));
+    const cracks = v.targets.map((p, i) => crackPath(v.caster.x + 10, v.caster.y + 1, p.x, p.y + 1, 50 + i * 7));
+    for (const [i, pts] of cracks.entries()) {
+      const open = clamp((s - D * (0.2 + 0.06 * i)) / (D * 0.3));
+      if (open <= 0) continue;
+      const n = Math.max(2, Math.round(pts.length * open)), w = 1 + 3 * ease(clamp((s - D * 0.5) / (D * 0.5))) + (s >= D ? 2 : 0);
+      fissure(g, pts.slice(0, n), w, s + i * 5, 1 - clamp((s - D - 50) / 40));
+      if (open < 1) { const [ex, ey] = pts[n - 1]; fx(g, "dust", pic("dust", s), ex, ey + 2); }
+    }
+    // stones lifting and hanging, then slamming down on the hit
+    for (let i = 0; i < 10 + lv * 4; i++) {
+      const gx = rnd(i, 21) * v.W, gy = v.floorTop + 6 + rnd(i, 22) * (v.floorBottom - v.floorTop - 10), t0 = D * (0.35 + 0.3 * rnd(i, 23));
+      if (s < t0) continue;
+      const up = s < D ? ease(clamp((s - t0) / 40)) * (14 + 26 * rnd(i, 24)) + Math.sin(s / 10 + i) * 2 : Math.max(0, (14 + 26 * rnd(i, 24)) - (s - D) * 6);
+      const sz = 3 + Math.floor(rnd(i, 25) * 4);
+      g.fillStyle = "rgba(20,14,10,.35)"; P(g, gx - sz, gy, sz * 2, 1);
+      g.fillStyle = "#2a1c18"; P(g, gx - sz / 2 - 1, gy - up - 1, sz + 2, sz + 2);
+      g.fillStyle = "#9a8a78"; P(g, gx - sz / 2, gy - up, sz, sz);
+      g.fillStyle = "#c4b4a0"; P(g, gx - sz / 2, gy - up, Math.max(1, sz - 1), 1);
+      if (s >= D && up === 0 && s - D < 12) fx(g, "dust", pic("dust", s - D), gx, gy + 2);
+    }
+    const rocks = 3 + lv * 3;
     for (let i = 0; i < rocks; i++) {
       const start = (D * 0.2) + rnd(i, 7) * D * 0.7, f = s - start;
       if (f < 0 || f > 60) continue;
       const tx = rnd(i, 8) * v.W, ty = v.floorTop + 6 + rnd(i, 9) * (v.floorBottom - v.floorTop - 10);
       const y = Math.min(ty - 10, -20 + f * f * 0.06);
       if (y < ty - 10) fx(g, "rock", pic("rock", f), tx, y);
-      else if (f < 60) fx(g, "dust", pic("dust", f), tx, ty);
+      else { fx(g, "dust", pic("dust", f), tx, ty); if (f < 50) debris(g, tx, ty - 4, f - (Math.sqrt((ty + 10) / 0.06)) + 0, 6, 1, ["#9a8a78", "#c4b4a0"], i, 1); }
     }
-    if (s >= D - 6) for (const [i, p] of v.targets.entries()) {
-      const a = s - (D - 6);
-      fx(g, "spike", Math.min(2, Math.floor(a / 3)), p.x, p.y + 2, { grow: clamp(a / 8), alpha: 1 - Math.max(0, a - 40) / 30 });
+    // the wave of spikes along each crack, then the big ones
+    const wave = D - 18;
+    if (s >= wave) {
+      for (const [i, pts] of cracks.entries()) {
+        for (let j = 2; j < pts.length - 2; j += 3) {
+          const at = wave + (j / pts.length) * 18, a = s - at; if (a < 0) continue;
+          const kk = clamp(a / 5) * (1 - clamp((a - 50) / 25));
+          stoneSpike(g, pts[j][0], pts[j][1] + 1, 3 + rnd(j, i) * 2, 10 + rnd(i, j) * 14, kk, (rnd(j, i + 5) - 0.5) * 0.3);
+        }
+      }
+    }
+    if (s >= D) {
+      const a = s - D;
+      for (const [i, p] of v.targets.entries()) {
+        const kk = clamp(a / 5) * (1 - clamp((a - 60) / 30));
+        for (const [dx, sc, ln] of [[-12, 0.6, -0.25], [11, 0.7, 0.2], [0, 1, 0]]) stoneSpike(g, p.x + dx, p.y + 2, 7 * sc + 2, (46 + lv * 8) * sc, kk, ln);
+        ring(g, p.x, p.y, a * 3.5, "255,170,80", 1 - a / 30);
+        if (a < 30) for (let j = 0; j < 3; j++) flame(g, p.x + (j - 1) * 9, p.y + 1, 2, 20 * (1 - a / 30) * rnd(j, i + 9), s, j + i, ["#c83a14", "#ff8a20", "#ffd060"]);
+        debris(g, p.x, p.y - 10, a, 18, 2, ["#9a8a78", "#c4b4a0", "#ff8a20"], i + 1);
+        fx(g, "dust", pic("dust", a), p.x - 16, p.y + 3); fx(g, "dust", pic("dust", a + 3), p.x + 16, p.y + 3);
+      }
     }
   },
+
   // The overlord (enemy spell, hits the heroes): cigar smoke curls up from him, the screen turns a sickly
   // funfair purple, a prize wheel of doom rises over the street and spins, slowing, then neon bolts and a
   // shower of tickets and coins come down on every hero.
@@ -307,7 +671,7 @@ export const SCENE_OF = {
   overlord: [null, "overlord"],   // the boss's spell on the heroes (world.spell.byEnemy, level 1)
 };
 // How hard the screen shakes, by scene: [build-up, at the hit].
-const SHAKE = { pillars: [0, 2], firebird: [0, 2], sun: [1, 4], sparks: [0, 1], lightning: [0, 2], storm: [1, 3], quake: [3, 5], overlord: [1, 3] };
+const SHAKE = { pillars: [1, 4], firebird: [1, 5], sun: [2, 7], sparks: [0, 2], lightning: [1, 4], storm: [2, 5], quake: [4, 7], overlord: [1, 3] };
 const FLASH = { pillars: "255,220,150", firebird: "255,220,150", sun: "255,244,192", sparks: "220,240,255", lightning: "235,245,255", storm: "235,245,255", quake: "240,230,210", overlord: "255,200,240" };
 
 export function drawSpellScene(g, v) {
