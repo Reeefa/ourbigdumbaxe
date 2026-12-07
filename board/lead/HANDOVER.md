@@ -1,3 +1,3 @@
-Status: art merged; terrain plan written; fight builds terrain, research measures it; waiting for the owner's new setting.
+Status: new setting and level briefs written (docs/LEVELS.md); fight, research, art, ui have lists.
 
-Art's second pass and 18 locals merged (368 tests, 98 screens). Terrain research in docs/research/terrain.md, plan in FEATURES. Owner wants every level redesigned with height in a new setting.
+Art merged. Terrain plan in FEATURES. Owner 2026-12-06: Detroit, Eatonville, Harlem today; still 7 stages; funfair dropped; duel stays; locals flash away and don't turn friendly.
