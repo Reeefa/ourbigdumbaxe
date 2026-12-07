@@ -1,6 +1,5 @@
 # fight handover
-Status: NEXT 1-5 done (branch fight cb1789d): terrain, falls, locals lie still then fade (owner's correction), enemy AI on terrain, terrain test stage; next: re-lay stages 1-3.
-- Files: game/sim/terrain.js, combat.js (endOf: locals to "flash"), enemy.js, ai.js, stage.js, data/stages.js (TEST_STAGE 0, non-enumerable), tests/sim-terrain.test.js, tests/stage.test.js, tests/bot.js (terrain sense).
-- Waiting on lead: play.js draw at gy + y, plain terrain blocks, "flash"/"jump"/"pit" frames, start-at-0; ui: menu entry "Terrain test".
-- Guesses: tuning terrain (stepUp 8, pitFrames 40, edgeAware, enemyJump); fade 60 frames.
-- Next: item 6, re-lay stages 1-3 from docs/LEVELS.md with terrain as data.
+Status: stages 1-3 re-laid for Detroit, Eatonville, Harlem with terrain (branch fight 1021ba4); next: stages 4-7.
+- data/stages.js: stages 1-3 sections and terrain in the comments; no art (plain blocks). journey.js and ending.js drafts.
+- terrain.js: climb (enemies jump faces), lift bodies inside raised ground; ai.js: head down to a hero below.
+- Next: NEXT 2 stages 4-7 from docs/LEVELS.md; NEXT 3 running-jump gap test with research's numbers.
