@@ -93,10 +93,12 @@ export function settle(w, before) {
 function settleOne(w, a, [px, pz]) {
   const f = feet(a);
   // Blocked: try keeping the sideways move, then the depth move, else stay put.
+  // Knocked and thrown bodies lose their speed against a face and slide down it; a jump keeps going.
   if (!canStand(w, a, a.x, a.z, f)) {
-    if (canStand(w, a, a.x, pz, f)) { a.z = pz; a.vz = 0; }
-    else if (canStand(w, a, px, a.z, f)) { a.x = px; a.vx = 0; }
-    else { a.x = px; a.z = pz; a.vx = 0; a.vz = 0; }
+    const stop = ["knocked", "thrown", "bounce"].includes(a.state);
+    if (canStand(w, a, a.x, pz, f)) { a.z = pz; if (stop) a.vz = 0; }
+    else if (canStand(w, a, px, a.z, f)) { a.x = px; if (stop) a.vx = 0; }
+    else { a.x = px; a.z = pz; if (stop) { a.vx = 0; a.vz = 0; } }
   }
   const g = groundAt(w.terrain, a.x, a.z);
   if (!g.hole) {

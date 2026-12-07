@@ -7,6 +7,7 @@ import { think } from "./ai.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
 import { BOSS_MOVES, overlordChoice, startBossMove, stepBossMove } from "./boss.js";
+import { groundAt } from "./terrain.js";
 
 const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v);
 
@@ -149,10 +150,13 @@ export function stepEnemy(world, e) {
     e.state = "dead"; e.t = 0; // locals too: they flash away
     return e;
   }
-  if (e.type === "thief") { stepThief(world, e); return e; }
+  const x0 = e.x, z0 = e.z;
+  if (e.jumpWait > 0) e.jumpWait--;
+  if (e.type === "thief") { stepThief(world, e); edgeGuard(world, e, x0, z0); return e; }
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
   if (e.state === "flee") { stepFlee(world, e); return e; }
   if (e.state === "attack") { if (BOSS_MOVES.has(e.move?.name)) stepBossMove(world, e); else stepEnemyAttack(world, e); }
+  else if (e.state === "jump") stepJump(world, e);
   else if (e.state === "dash") stepDash(world, e);
   else if (e.state === "rush") stepRush(world, e);
   else if (e.goingFor && stepGoingFor(world, e)) e.t++;
@@ -167,7 +171,35 @@ export function stepEnemy(world, e) {
   const b = world.bounds;
   if (b) e.z = Math.min(Math.max(e.z, b.zMin), b.zMax);
   keepOnScreen(world, e);
+  edgeGuard(world, e, x0, z0);
   return e;
+}
+
+// Edge-aware kinds (tuning.terrain.edgeAware) stop short of pits and water on their own feet; everyone
+// else walks, rushes and charges straight in. Knockback and throws aren't theirs to stop.
+// Anyone fighting a hero up on its own level won't step down off it (that's for knockback).
+function edgeGuard(world, e, x0, z0) {
+  if (!world.terrain || e.y > 0) return;
+  if (!["stand", "walk", "rush", "dash", "attack", "hop", "wait", "run", "wander"].includes(e.state)) return;
+  const g = groundAt(world.terrain, e.x, e.z), floor = e.gy ?? 0, T = tuning.terrain;
+  const h = world.actors.find((a) => a.id === e.targetId);
+  const offEdge = !g.hole && g.h < floor - T.stepUp && h && (h.gy ?? 0) >= floor;
+  if (!offEdge && !(g.hole && T.edgeAware.includes(e.type))) return;
+  const bad = (x, z) => { const q = groundAt(world.terrain, x, z); return q.hole ? T.edgeAware.includes(e.type) || offEdge : q.h < floor - T.stepUp; };
+  const zOk = !bad(x0, e.z);
+  e.atEdge = world.frame;
+  e.x = x0; if (!zOk) e.z = z0;
+  if (e.state === "rush" || (e.state === "dash" && !e.move?.leaping && e.move?.phase !== "air")) { e.state = "stand"; e.t = 0; e.move = null; }
+}
+
+// Jumping up at a hero on high ground (ai.js): an arc toward it; terrain.js lands it on the top or
+// blocks it at the face. Hittable all the way (easy to knock out of the air).
+function stepJump(world, e) {
+  const H = tuning.hero;
+  e.x += e.vx; e.z += e.vz; e.y += e.vy;
+  e.vy = Math.max(e.vy - H.gravity, -H.maxFall);
+  e.t++;
+  if (e.y <= 0) { e.y = 0; e.vy = e.vx = e.vz = 0; e.state = "stand"; e.t = 0; }
 }
 
 // ---- The thrower's weapon: flies straight at shot.speed, knocks down the first hero it touches.

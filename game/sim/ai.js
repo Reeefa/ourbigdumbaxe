@@ -4,6 +4,7 @@
 
 import { tuning } from "../tuning.js";
 import { beaten } from "./combat.js";
+import { feet } from "./terrain.js";
 import { rngOf } from "../engine/rng.js";
 
 const E = () => tuning.enemy;
@@ -118,12 +119,17 @@ export function think(world, e) {
   }
   e.facing = Math.sign(-dx) || e.facing;
 
+  // A hero up on high ground: get close underneath, then jump up at it (research: terrain.md).
+  if (world.terrain && !e.riding && jumpUp(world, e, h, adx, adz)) return null;
+
   if (Math.sign(dx || side) !== side) return wrongSide(world, e, h, side, v);
 
-  const linedUp = adz < sp.lineUp;
+  // No swinging at a hero on a floor out of reach (only in the air or on the same level).
+  const linedUp = adz < sp.lineUp && !(world.terrain && h.y <= 0 && Math.abs((h.gy ?? 0) - feet(e)) > tuning.terrain.stepUp);
   e.farFor = linedUp && adx >= sp.far ? (e.farFor ?? 0) + 1 : 0;
   if (linedUp && !untouchable(h)) {
-    const pick = pickAttack(world, e, adx, sp);
+    // Held at an edge it can't back off from: it swings from where it is.
+    const pick = pickAttack(world, e, e.atEdge >= world.frame - 2 ? Math.max(adx, sp.near) : adx, sp);
     if (pick) return pick;
   }
 
@@ -235,6 +241,21 @@ function spinPick(world, e) {
   const heroes = liveHeroes(world);
   if (!heroes.some((h) => near(h, -1, T.behindUnder))) return null;
   return heroes.some((h) => near(h, 1, T.bothSidesUnder)) ? "doubleBackHit" : "backHit";
+}
+
+function jumpUp(world, e, h, adx, adz) {
+  const J = tuning.terrain.enemyJump;
+  if (h.y > 0 || (h.gy ?? 0) - feet(e) <= tuning.terrain.stepUp) return false;
+  if (e.jumpWait > 0 || adx > J.reach || adz > E().movement.stopDepthUnder * 2) return false;
+  e.state = "jump"; e.t = 0; e.move = null;
+  // Aim to come down just past the edge, a little short of the hero.
+  // Time until it comes back down through the top's height, then the sideways speed to be over it by then.
+  const g = tuning.hero.gravity, dh = (h.gy ?? 0) - feet(e);
+  const air = (J.up + Math.sqrt(Math.max(0, J.up * J.up - 2 * g * dh))) / g, to = h.x + Math.sign(e.x - h.x) * J.landShort;
+  e.vy = J.up; e.vx = Math.max(-J.sideways, Math.min(J.sideways, (to - e.x) / air)); e.vz = Math.sign(h.z - e.z) * Math.min(adz, speedOf(e).z);
+  e.facing = Math.sign(h.x - e.x) || e.facing;
+  e.jumpWait = J.wait;
+  return true;
 }
 
 function stand(e) { if (e.state !== "stand") { e.state = "stand"; e.t = 0; } }

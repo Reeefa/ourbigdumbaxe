@@ -308,6 +308,10 @@ High ground, steps, drop edges, pits and water (research: terrain.md). Terrain p
 | --- | --- | --- | --- | --- |
 | stepUp | `8` | px | Ours: how high a body walks straight up without a jump; low steps only, anything higher needs a jump | guess |
 | pitFrames | `40` | frames | Ours: sinking out of sight in a pit or the water before it counts (the original has no death animation for it) | guess |
+| edgeAware | `["knight","overlord","thief"]` | enemy kinds | Kinds that stop short of pits and water on their own feet; the rest walk, rush and charge in (terrain.md: "skeletons avoid the gap"; which of ours match is a guess) | guess |
+| enemyJump | `{"up":6,"sideways":2,"wait":40,"reach":72,"landShort":20}` | px/frame, frames, px | Ours: a chaser within `reach` of a hero up on high ground jumps up at it, aiming to land `landShort` px short of it, then waits `wait` frames before another try | guess |
 
 - Drops off an edge use the hero's `gravity` and `maxFall` and do no harm (terrain.md: guides describe only harmless drops).
+- Grounded fighters on floors more than `stepUp` apart can't hit each other; enemies don't swing at a hero out of reach, and don't step down off a level their hero is on (knockback still sends them off).
+- Locals never sink: knocked into a pit or water, they flash away like a beaten local (owner, 2026-12-06).
 - A player who falls in loses a life and comes back where they last stood on safe ground, with the respawn blink.

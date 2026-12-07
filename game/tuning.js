@@ -274,6 +274,8 @@ export const tuning = {
   terrain: {
     stepUp: 8,          // px a body walks straight up without a jump
     pitFrames: 40,      // frames sinking out of sight before falling in counts
+    edgeAware: ["knight", "overlord", "thief"], // kinds that won't walk, rush or charge into a pit or water
+    enemyJump: {"up":6,"sideways":2,"wait":40,"reach":72,"landShort":20}, // chasers jumping up at a hero on high ground
   },
 };
 

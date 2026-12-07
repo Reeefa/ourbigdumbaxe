@@ -37,13 +37,15 @@ export function bodyBox(a) {
 // `side` 1 = in front of the attacker, -1 = behind.
 export function moveBox(a, box, side = 1) {
   const [cx, cy, hw, hh] = box;
-  return { x: a.x + cx * a.facing * side, y: (a.gy ?? 0) + a.y + cy, z: a.z, hw, hh };
+  return { x: a.x + cx * a.facing * side, y: (a.gy ?? 0) + a.y + cy, z: a.z, hw, hh, floor: a.gy ?? 0, air: a.y > 0 };
 }
 
 // All three tests strict: touching edges don't hit. Depth: gap under hitDepth (grabs: grabHitDepth).
 // A hit box touching a fighter, or the beast it rides: any hit on a rider or its beast knocks the rider off
 // (research: mounts.md "Knocking riders off").
+// Both on the ground on floors more than a step apart: no hit (high ground is defensive; terrain.md).
 export function touches(world, box, a) {
+  if (box.floor !== undefined && !box.air && !(a.y > 0) && Math.abs(box.floor - (a.gy ?? 0)) > tuning.terrain.stepUp) return false;
   if (overlaps(box, bodyBox(a))) return true;
   const b = a.riding && world.actors.find((x) => x.id === a.riding);
   return !!b && overlaps(box, bodyBox(b));

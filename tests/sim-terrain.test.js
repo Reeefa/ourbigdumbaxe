@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createWorld, stepWorld, runFrames, heroesOf } from "../game/sim/world.js";
-import { knockDown, bodyBox } from "../game/sim/combat.js";
+import { knockDown, bodyBox, hittable } from "../game/sim/combat.js";
 import { groundAt, feet } from "../game/sim/terrain.js";
 import { createBeast } from "../game/sim/mount.js";
 import { tuning } from "../game/tuning.js";
@@ -152,4 +152,36 @@ test("hits happen at real heights: someone up high is drawn and hit from its flo
   stepWorld(w, [{}]);
   assert.equal(h.gy, 40);
   assert.equal(bodyBox(h).y, 40 + h.body[1]);
+});
+
+test("most enemies walk straight into a pit chasing a hero; edge-aware kinds stop at the edge", () => {
+  const pit = { holes: [box(140, 200, 0, 80)] };
+  const w = world(pit, { x: 100, enemies: [{ kind: "soldierA", x: 240, z: 40 }] });
+  const e = foe(w);
+  for (let i = 0; i < 400 && !e.gone; i++) stepWorld(w, [{}]);
+  assert.equal(e.gone, true, "fell in");
+
+  const w2 = world(pit, { x: 100, enemies: [{ kind: "knight", x: 240, z: 40 }] });
+  const k = foe(w2);
+  hero(w2).invincible = 9999; // keep it from attacking: only the walk matters
+  runFrames(w2, 400, [{}]);
+  assert.equal(k.gone, false);
+  assert.notEqual(k.state, "pit");
+  assert.ok(k.x >= 200, `held back at the edge, x ${k.x}`);
+});
+
+test("a chaser jumps up at a hero on high ground, open to hits in the air; from below it can't reach", () => {
+  const w = world({ platforms: [box(0, 120, 0, 80, { h: 32 })] }, { x: 100, enemies: [{ kind: "soldierA", x: 200, z: 40 }] });
+  const e = foe(w);
+  runFrames(w, 2, [{}]);
+  assert.equal(hero(w).gy, 32);
+  let jumped = false, onTop = false;
+  for (let i = 0; i < 600 && !onTop; i++) {
+    stepWorld(w, [{}]);
+    if (e.state === "jump") { jumped = true; assert.ok(hittable(e)); }
+    if (e.gy === 0 && e.y === 0) assert.equal(hero(w).state === "hurt" || hero(w).state === "knocked", false, "not hit from below");
+    onTop = e.gy === 32 && e.y === 0;
+  }
+  assert.ok(jumped, "jumped");
+  assert.ok(onTop, `up on the high ground, x ${e.x} gy ${e.gy}`);
 });
