@@ -3,7 +3,7 @@
 // pizza restaurant whose final fight opens a portal to the next place, so the route is portal hops (high arcs
 // through the air), not roads. Each chosen stop has a little pizza restaurant with its portal beside it.
 // One 320x224 picture drawn in code, plus where each stage's stop is and the dotted route between them.
-// Stops 4-7 sit on stand-in spots heading west (no picture, only ui's ring), easy to move when the owner picks places.
+// Stops (owner, 2026-12-06): 4 Prince George's County MD, 5 Randallstown MD, 6 Olympia Fields IL, 7 Barrett TX (the overlord's).
 // Writes game/art/stages/map.png, game/art/map.js (STOPS, ROUTE, MARKER) and docs/art/map.png (3x, marker on stop 3).
 // Run: node tools/art/map.mjs
 import { Pix, ellipse, limb, poly, rect, writePNG, hex } from "./pix.mjs";
@@ -116,16 +116,18 @@ for (let i = 0; i < 140; i++) {
 }
 
 // ---- the stops: the owner's three places, then stand-in spots heading west for 4-7 ----
+// `at` moves a stop's ring off its true spot where places crowd (Harlem and the two Maryland stops); a dotted
+// line runs from the ring to a dot on the real place. `side` puts the portal left or right of the restaurant.
 const PLACES = [
-  { stage: 1, ll: [-83.05, 42.36], place: "Paradise Valley, Detroit" },
-  { stage: 2, ll: [-81.38, 28.62], place: "Eatonville, Florida" },
-  { stage: 3, ll: [-73.94, 40.81], place: "Harlem, New York" },
-  { stage: 4, ll: [-88.5, 35.4], place: "" },
-  { stage: 5, ll: [-96.5, 32.4], place: "" },
-  { stage: 6, ll: [-105.5, 39.2], place: "" },
-  { stage: 7, ll: [-117.5, 35.6], place: "" },
+  { stage: 1, ll: [-83.05, 42.36], place: "Paradise Valley, Detroit", side: 1 },
+  { stage: 2, ll: [-81.38, 28.62], place: "Eatonville, Florida", side: 1 },
+  { stage: 3, ll: [-73.94, 40.81], place: "Harlem, New York", side: 1 },
+  { stage: 4, ll: [-76.85, 38.83], place: "Prince George's County, Maryland", at: [262, 114], side: 1 },
+  { stage: 5, ll: [-76.80, 39.37], place: "Randallstown, Maryland", at: [240, 97], side: -1 },
+  { stage: 6, ll: [-87.68, 41.51], place: "Olympia Fields, Illinois", side: -1 },
+  { stage: 7, ll: [-95.37, 29.76], place: "Barrett, Texas", side: 1 },
 ];
-const STOPS = PLACES.map((p) => { const [x, y] = pj(p.ll); return { stage: p.stage, x: Math.round(x), y: Math.round(y), place: p.place }; });
+const STOPS = PLACES.map((p) => { const [x, y] = p.at ?? pj(p.ll); return { stage: p.stage, x: Math.round(x), y: Math.round(y), place: p.place }; });
 
 // a little pizza restaurant: cream walls, a red and white striped awning, a slice on the roof; the door on the stop
 function pizzeria(x, y) {
@@ -146,13 +148,21 @@ function unknown(x, y) {
   for (let a = 0; a < 16; a += 2) { const t = (a / 16) * Math.PI * 2; set(x + Math.cos(t) * 6, y - 5 + Math.sin(t) * 6, "paperD"); }
   for (const [dx, dy] of [[-1, -8], [0, -9], [1, -9], [2, -8], [2, -7], [1, -6], [0, -5], [0, -4], [0, -2]]) set(x + dx, y + dy, "paperD");
 }
-for (const s of STOPS) {
-  if (!s.place) continue; // not chosen yet: ui's stop ring alone
-  pizzeria(s.x, s.y - 5);
-  portal(s.x + (s.stage === 3 ? -11 : 11), s.y - 11);
+for (const [i, s] of STOPS.entries()) {
+  const p = PLACES[i];
+  if (p.at) { // the dotted line to the real place, and a dot on it
+    const [tx, ty] = pj(p.ll), n = Math.round(Math.hypot(s.x - tx, s.y - ty));
+    for (let k = 0; k <= n; k += 2) set(s.x + ((tx - s.x) * k) / n, s.y + ((ty - s.y) * k) / n, "line");
+    fill(rect(Math.round(tx) - 1, Math.round(ty) - 1, 3, 3), "line"); set(tx, ty, "awnR");
+  }
 }
-// the Detroit portal: where it all began, bigger, with a glow ring
-{ const s = STOPS[0]; for (let a = 0; a < 24; a++) { const t = (a / 24) * Math.PI * 2; if (a % 2) set(s.x + 11 + Math.cos(t) * 7, s.y - 11 + Math.sin(t) * 9, "portalL"); } }
+for (const [i, s] of STOPS.entries()) {
+  if (!s.place) continue;
+  pizzeria(s.x, s.y - 5);
+  portal(s.x + 11 * PLACES[i].side, s.y - 11);
+}
+// the first portal (Detroit), where it all began, and the overlord's (Barrett): a ring of glow round each
+for (const [st, col] of [[1, "portalL"], [7, "awnR"]]) { const s = STOPS[st - 1], side = PLACES[st - 1].side; for (let a = 0; a < 24; a++) { const t = (a / 24) * Math.PI * 2; if (a % 2) set(s.x + 11 * side + Math.cos(t) * 7, s.y - 11 + Math.sin(t) * 9, col); } }
 
 // ---- the route: portal hops, a high arc from each stop to the next (ui lights the dots as the heroes go) ----
 const ROUTE = [];
@@ -166,7 +176,7 @@ for (let i = 0; i + 1 < STOPS.length; i++) {
   }
 }
 // faint sparkle trail under the route (ui draws the dots on top)
-for (const p of ROUTE) if (!p.stop && p.leg <= 2) { set(p.x + 1, p.y + 2, "portalL"); }
+for (const p of ROUTE) if (!p.stop) { set(p.x + 1, p.y + 2, "portalL"); }
 mkdirSync("game/art/stages", { recursive: true });
 const rgba = (p) => { const out = new Uint8Array(p.w * p.h * 4); for (let i = 0; i < p.w * p.h; i++) { const c = p.p[i]; if (c) out.set([...hex(C[N[c - 1]]), 255], i * 4); } return out; };
 writePNG("game/art/stages/map.png", W, H, rgba(px));
