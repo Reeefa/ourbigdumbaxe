@@ -321,8 +321,8 @@ From research enemies.md "Poses per move". New poses in `tools/art/rig.mjs` EXTR
 play.js `pick` follows `times` when an animation has them. Sheet: `docs/art/enemy-moves.png` (tools/art/moves-sheet.py).
 
 
-## Map between stages (art, 2026-12-04)
-`tools/art/map.mjs` -> `game/art/stages/map.png` (320x224, an old paper chart: the river from south-west to north-east, dry savanna, green plains, red rocky hills, forest) and `game/art/map.js`: STOPS (stage 1 portal town, 2 riverside market, 3 fishing village across the river, 4-6 not chosen yet: plains, forest edge, rocky hills; 7 the abandoned funfair, owner 2026-12-04), ROUTE (dotted path, each point's leg and stop), MARKER (a waving flag, 2 frames). Preview `docs/art/map.png`.
+## Map between stages (art, 2026-12-04; new setting 2026-12-06)
+`tools/art/map.mjs` → `game/art/stages/map.png` and `game/art/map.js`. The United States as an old paper chart (Canada and Mexico pale, Great Lakes, Mississippi, Ohio and Missouri, the Rockies, Sierra, Cascades and Appalachians). Owner: each stage ends in a local pizza restaurant whose final fight opens a portal to the next place, so each chosen stop has a little pizza restaurant (striped awning, a slice on the roof) with its portal beside it, and the route is portal hops: high arcs, not roads. Stops: 1 Paradise Valley, Detroit; 2 Eatonville, Florida; 3 Harlem, New York; 4-7 stand-in spots heading west, nothing drawn until the owner picks them. Previews `docs/art/map.png` (picture) and `docs/art/map-screen.png` (as the map screen draws it).
 
 ## The overlord's spell (art, 2026-12-04)
 `game/art/spells.js` scene "overlord" (SCENE_OF.overlord[1]): cigar smoke rings drift up, the screen turns funfair purple, a prize wheel rises over the street and spins slower and slower, then neon bolts hit every hero and tickets and coins rain down. play.js passes heroId "overlord" for world.spell.byEnemy. Preview `docs/art/spell-overlord.gif`.
