@@ -1,5 +1,4 @@
-# art: handover
-Status: NEXT done; stage backgrounds on hold until after play testing (owner); waiting for a new NEXT list.
-- Owner (2026-12-05): no background work until after play testing; then redesign, with joins on similar or plain scenery.
-- Research's gap list: statues wait with the backgrounds; fleeing villagers only if fight and the owner take them up.
-- Ready to merge: art 87490eb (enemy dash/leap/hop frames) plus the docs note.
+# art handover
+Status: 18 more locals from the owner's third sheet on branch art (4291805); waiting for the lead to merge and for play testing.
+- Owner asked for an extra enemy set from a new sheet; drawn as locals (they blame the heroes for the robots, per the lore).
+- Stage backgrounds still on hold.
