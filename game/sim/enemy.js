@@ -2,7 +2,7 @@
 // rush, then thinking and moving (ai.js). The thrower's weapon is a "shot" actor, stepped here too.
 
 import { tuning } from "../tuning.js";
-import { makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, touches, throwActor } from "./combat.js";
+import { endOf, makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, touches, throwActor } from "./combat.js";
 import { think } from "./ai.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
@@ -147,7 +147,7 @@ export function stepEnemy(world, e) {
   if (before === "hurt" && e.state !== "hurt") e.pause = tuning.enemy.pauseAfterFlinch;
   if (busy) return e;
   if (e.health.bars <= 0 && ["stand", "walk", "attack", "dash", "rush"].includes(e.state)) { // beaten but on its feet (shouldn't happen): finish it the usual way
-    e.state = "dead"; e.t = 0; // locals too: they flash away
+    endOf(e);
     return e;
   }
   const x0 = e.x, z0 = e.z;

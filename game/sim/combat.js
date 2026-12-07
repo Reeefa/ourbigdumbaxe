@@ -75,6 +75,13 @@ export const flinchFrames = (a, again = false) => isHero(a)
 
 function react(a, state) { a.state = state; a.t = 0; a.move = null; }
 
+// A beaten enemy dies; a local is never killed (owner, 2026-12-06): it lies still for a while, then fades
+// out ("flash"; tuning.stage.local). Calm from the start, so it never holds a screen lock.
+export function endOf(a) {
+  if (a.group === "local") { react(a, "flash"); a.calm = true; a.y = 0; a.vx = a.vy = a.vz = 0; }
+  else react(a, "dead");
+}
+
 // One hit lands. `dir` is the way the hit pushes (1 right, -1 left).
 export function applyHit(world, attacker, target, { power, type, magic = false }, dir = attacker.facing) {
   // Any hit on a rider knocks it off its beast and does no damage (mounts.md).
@@ -94,7 +101,7 @@ export function applyHit(world, attacker, target, { power, type, magic = false }
   if (target.state === "down") {
     // The down-stab (owner's addition): it stays down; with no health left an enemy dies there.
     target.stabbed = true;
-    if (beaten(target) && target.kind !== "hero") react(target, "dead"); // a local flashes away the same way
+    if (beaten(target) && target.kind !== "hero") endOf(target);
     return target;
   }
   if (type === HIT.grab) {
@@ -173,13 +180,13 @@ export function stepReaction(world, a) {
         a.y = 0; a.vx = a.vy = 0;
         if (thrown && tuning.move.throwPower) damage(a.health, tuning.move.throwPower);
         // An enemy with no health left dies on landing; a hero lies down first, then dies.
-        react(a, beaten(a) && !isHero(a) ? "dead" : "down"); // locals too: they flash away (owner, 2026-12-06)
+        if (beaten(a) && !isHero(a)) endOf(a); else react(a, "down");
         a.fromThrow = thrown;
       } else a.t++;
       return true;
     case "down":
       if (++a.t >= lieFrames(a)) {
-        if (beaten(a)) react(a, "dead");
+        if (beaten(a)) endOf(a);
         else react(a, "getup");
         a.stabbed = false;
         a.fromThrow = false;
@@ -205,6 +212,12 @@ export function stepReaction(world, a) {
       return true;
     case "pit":
       return stepPit(world, a);
+    case "flash": {
+      const L = tuning.stage.local;
+      a.fade = Math.min(1, Math.max(0, a.t - L.lieFrames) / L.fadeFrames); // 0 solid .. 1 invisible
+      if (++a.t >= L.lieFrames + L.fadeFrames) a.gone = true;
+      return true;
+    }
     default:
       return false;
   }

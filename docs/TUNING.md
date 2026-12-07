@@ -299,6 +299,12 @@ Research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mo
 | duelArena | 320 wide, floor 72 deep, start x 96 and 224 at depth 36, enemies enter 24 px off the sides at depths 30/50/16 | px | Ours: the original's arena is 128 px deep with starts 96 px from each side; we keep the stages' floor depth for the art | ours |
 
 
+## stage.local (fight)
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| local | `{"lieFrames":600,"fadeFrames":60}` | frames | Owner, 2026-12-06: a beaten local (or one knocked into a pit or water) lies still for 10 seconds, then fades out; the fade's 1 second is art's suggestion | owner's |
+
 ## terrain (fight)
 
 High ground, steps, drop edges, pits and water (research: terrain.md). Terrain pieces themselves are data in
@@ -313,5 +319,5 @@ High ground, steps, drop edges, pits and water (research: terrain.md). Terrain p
 
 - Drops off an edge use the hero's `gravity` and `maxFall` and do no harm (terrain.md: guides describe only harmless drops).
 - Grounded fighters on floors more than `stepUp` apart can't hit each other; enemies don't swing at a hero out of reach, and don't step down off a level their hero is on (knockback still sends them off).
-- Locals never sink: knocked into a pit or water, they flash away like a beaten local (owner, 2026-12-06).
+- Locals never sink: knocked into a pit or water, they're put back on its edge and lie still like a beaten local (stage.local).
 - A player who falls in loses a life and comes back where they last stood on safe ground, with the respawn blink.

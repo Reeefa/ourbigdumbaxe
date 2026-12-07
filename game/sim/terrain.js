@@ -15,6 +15,7 @@
 
 import { tuning } from "../tuning.js";
 import { respawn, award } from "./run.js";
+import { endOf } from "./combat.js";
 
 const TR = () => tuning.terrain;
 
@@ -80,7 +81,7 @@ export function settle(w, before) {
   for (const a of w.actors) {
     if (!BODIES.has(a.kind) || a.gone || !before.has(a.id)) continue;
     if (a.kind === "beast" && a.riderId) continue;          // follows its rider (below)
-    if (["held", "pit", "mount", "out", "dead"].includes(a.state)) continue;
+    if (["held", "pit", "mount", "out", "dead", "flash"].includes(a.state)) continue;
     settleOne(w, a, before.get(a.id));
   }
   for (const b of w.actors) {
@@ -123,10 +124,24 @@ function drop(a) {
   if (a.y <= 0) { a.y = 0; a.dropV = 0; }
 }
 
+// The closest spot sideways that isn't a hole or a wall (for bodies that never stood anywhere safe).
+function nearestGround(w, x, z) {
+  for (let d = 4; d <= 640; d += 4) for (const nx of [x - d, x + d]) {
+    const g = groundAt(w.terrain, nx, z);
+    if (!g.hole && !g.wall) return { x: nx, z, gy: g.h };
+  }
+  return null;
+}
+
 // Into a pit or the water: out of control, sinks out of sight, then whatever falling in means for it.
 export function startPit(w, a, kind = "pit") {
-  // Locals are never killed: they flash away on the spot instead (owner, 2026-12-06).
-  if (a.kind === "enemy" && a.group === "local") { a.state = "dead"; a.t = 0; a.move = null; a.heldBy = null; a.vx = a.vz = a.vy = 0; a.y = 0; return; }
+  a.fell = kind; // stays set (sfx.js: fall or splash sound)
+  // Locals are never killed: back on the lip of the pit or the water's edge, lying still, then fading out.
+  if (a.kind === "enemy" && a.group === "local") {
+    const s = a.safe ?? nearestGround(w, a.x, a.z);
+    if (s) { a.x = s.x; a.z = s.z; a.gy = s.gy; }
+    a.heldBy = null; endOf(a); return;
+  }
   if (a.riding) {
     const b = w.actors.find((x) => x.id === a.riding);
     a.riding = null;
@@ -145,7 +160,7 @@ export function stepPit(w, a) {
   if (a.kind === "hero") {
     // A life lost; back on the last safe ground with the respawn blink (or out of lives).
     a.lives--; a.deaths++;
-    const s = a.safe ?? { x: a.x, z: a.z, gy: 0 };
+    const s = a.safe ?? nearestGround(w, a.x, a.z) ?? { x: a.x, z: a.z, gy: 0 };
     a.x = s.x; a.z = s.z; a.gy = s.gy;
     if (a.lives > 0) respawn(a);
     else { a.state = "out"; a.t = 0; a.y = 0; a.vy = 0; }

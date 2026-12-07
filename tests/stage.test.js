@@ -91,27 +91,35 @@ test("easy: spawns marked normal-and-hard never come; hard gets the hard-only on
   assert.equal(count("hard"), all.filter((r) => [0, 2, 3].includes(r.flag ?? 0)).length);
 });
 
-test("locals are never killed: beaten, they flash away; no points", () => {
+test("locals are never killed: beaten, they lie still for 10 s, fade out, then are gone; no points", () => {
   const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 36 }], enemies: [{ kind: "soldierA", group: "local", x: 140, z: 36 }] });
   const l = enemies(w)[0], h = heroesOf(w)[0];
   l.health.bars = 1; l.health.points = 2;
   knockDown(w, l, 1); l.health.bars = 0; l.health.points = 0;
   for (let i = 0; i < 80 && l.state === "knocked"; i++) stepWorld(w, [{}]);
-  assert.equal(l.state, "dead", "flashing, not sitting up dazed");
-  runFrames(w, tuning.score.deathBlinkFrames + 1, [{}]);
-  assert.equal(enemies(w).length, 0, "flashed away");
+  assert.equal(l.state, "flash", "lying still, not sitting up dazed");
+  assert.equal(l.calm, true);
+  const x = l.x;
+  runFrames(w, tuning.stage.local.lieFrames - 2, [{}]);
+  assert.equal(l.state, "flash"); assert.equal(l.x, x); assert.equal(l.fade, 0);
+  runFrames(w, tuning.stage.local.fadeFrames / 2 + 2, [{}]);
+  assert.ok(l.fade > 0.3 && l.fade < 0.7, `fading, ${l.fade}`);
+  runFrames(w, tuning.stage.local.fadeFrames, [{}]);
+  assert.equal(enemies(w).length, 0, "gone");
   assert.equal(h.score, 0);
 });
 
-test("locals knocked into a pit or water flash away on the spot; no points", () => {
+test("locals knocked into the water lie still on the edge, then fade out; no points", () => {
   const w = createWorld({ heroes: [{ role: "fighter", x: 100, z: 36 }], enemies: [{ kind: "soldierA", group: "local", x: 140, z: 36 }] });
   w.terrain = { holes: [{ x: [150, 300], z: [0, 80], kind: "water" }] };
   const l = enemies(w)[0], h = heroesOf(w)[0];
   l.lastHitBy = h.id;
   knockDown(w, l, 1);
-  for (let i = 0; i < 120 && l.state !== "dead"; i++) stepWorld(w, [{}]);
-  assert.equal(l.state, "dead");
-  runFrames(w, tuning.score.deathBlinkFrames + 1, [{}]);
+  for (let i = 0; i < 120 && l.state !== "flash"; i++) stepWorld(w, [{}]);
+  assert.equal(l.state, "flash");
+  assert.equal(l.fell, "water");
+  assert.ok(l.x < 150 || l.x >= 300, `on an edge, not in the water: x ${l.x}`);
+  runFrames(w, tuning.stage.local.lieFrames + tuning.stage.local.fadeFrames + 1, [{}]);
   assert.equal(enemies(w).length, 0);
   assert.equal(h.score, 0);
 });
@@ -123,7 +131,7 @@ test("locals keep fighting when the robots arrive (no friendly turn)", () => {
     stepWorld(w, [bot(w, heroesOf(w)[0], i)]);
     for (const e of enemies(w)) {
       assert.notEqual(e.state, "cheer");
-      if (e.group === "local" && !e.runner) assert.equal(!!e.calm, false, "locals never calm down");
+      if (e.group === "local" && !e.runner && e.state !== "flash") assert.equal(!!e.calm, false, "locals never calm down");
     }
     robots ||= enemies(w).some((e) => !e.group);
   }

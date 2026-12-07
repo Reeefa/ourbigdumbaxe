@@ -139,6 +139,8 @@ export const tuning = {
 
   // stage: Stage pacing: spawns, pickups, thieves. Layouts and lock positions are our own (rule 2).
   stage: {
+    // fight: beaten locals (owner, 2026-12-06): lie still 10 s, then fade out over about 1 s.
+    local: {"lieFrames":600,"fadeFrames":60},
     spawnWhenCameraPlus: 320,
     // fight: stage start (research: modes.md "Before stage 1", mode.stageStart).
     walkInUntil: 64,
