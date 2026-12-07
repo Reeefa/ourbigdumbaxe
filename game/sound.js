@@ -43,12 +43,16 @@ export const STANDINS = {
   ouch: { wave: "sawtooth", f: 300, to: 180, dur: 0.18, gain: 0.12 },
   herodown: { wave: "sawtooth", f: 260, to: 90, dur: 0.6, gain: 0.14 },
   local: { wave: "sawtooth", f: 380, to: 220, dur: 0.16, gain: 0.1 },
-  dazed: { wave: "sine", f: 1200, to: 1500, dur: 0.12, gain: 0.08, then: { wave: "sine", f: 1500, to: 1200, dur: 0.12, gain: 0.08 } },
-  friendly: { wave: "triangle", f: 523, dur: 0.1, gain: 0.15, then: { wave: "triangle", f: 784, dur: 0.18, gain: 0.15 } },
+  // a beaten local flashes away with a dying cry (owner, 2026-12-06)
+  localgone: { wave: "sawtooth", f: 560, to: 420, dur: 0.12, gain: 0.13, then: { wave: "sawtooth", f: 420, to: 150, dur: 0.5, gain: 0.13 } },
   alien: { wave: "sawtooth", f: 110, to: 70, dur: 0.35, gain: 0.18 },
   alienbite: { noise: true, f: 900, dur: 0.08, gain: 0.3, then: { wave: "sawtooth", f: 90, dur: 0.15, gain: 0.15 } },
   robot: { wave: "square", f: 400, to: 900, dur: 0.25, gain: 0.07, then: { wave: "square", f: 120, dur: 0.06, gain: 0.15 } },
   robotdown: { wave: "square", f: 700, to: 80, dur: 0.5, gain: 0.08, then: { noise: true, f: 5000, dur: 0.12, gain: 0.12 } },
+  // falling: into a pit or off a kill drop (a cry falling away, a far thump), into water
+  fallpit: { wave: "sawtooth", f: 700, to: 140, dur: 0.85, gain: 0.1, then: { wave: "sine", f: 70, to: 40, dur: 0.12, gain: 0.25 } },
+  fallrobot: { wave: "square", f: 900, to: 90, dur: 0.85, gain: 0.07, then: { noise: true, f: 2500, dur: 0.1, gain: 0.1 } },
+  splash: { noise: true, f: 2600, to: 500, dur: 0.45, gain: 0.35, then: { noise: true, f: 900, to: 300, dur: 0.25, gain: 0.15 } },
   // magic
   charge: { wave: "sine", f: 440, to: 880, dur: 0.15, gain: 0.12 },
   cast: { wave: "triangle", f: 220, to: 1760, dur: 0.4, gain: 0.15 },
