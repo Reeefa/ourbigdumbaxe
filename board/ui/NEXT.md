@@ -1,2 +1,4 @@
 # ui: NEXT
-- [x] Owner, 2026-12-06: new setting (Paradise Valley Detroit, Eatonville FL, Harlem NY, today; docs/LEVELS.md). Update docs/MUSIC-REQUEST.md and docs/SOUND-LIST.md moods for the three places (stand-ins until the owner is on the PC); sounds for falling into a pit or water and for a local flashing away.
+- [ ] Options "Start at stage": add "Terrain test" (stage 0, STAGES[0], kept out of Object.keys); play.js already starts at 0. Add a screens scene for it at both sizes.
+- [ ] game/screens/scenes.js ending: draw heroes at (h.gy || 0) + h.y like play.js now does.
+- [ ] Music and sound moods for stages 4-7 in docs/MUSIC-REQUEST.md (Prince George's County MD, Randallstown MD, Olympia Fields IL, Barrett TX; docs/LEVELS.md). Drafts for the owner.
