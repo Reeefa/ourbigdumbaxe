@@ -111,8 +111,9 @@ function enemyFrame(e) {
     case "thrown": f = e.y > 0 ? "thrown0" : "lie0"; break;
     case "getup": f = pick(A.getUp, e.t, null, false); break;
     case "held": f = "held0"; break;
-    case "dazed": f = pick(MORE_ANIM.dazed, e.t, null, true); break;
-    case "cheer": f = pick(MORE_ANIM.cheer, e.t, null, true); break;
+    case "jump": f = e.vy > 0 ? "jump0" : "dive0"; break; // jumping up at a hero on high ground
+    case "flash": f = "lie0"; break;                         // a beaten local lying still, then fading
+    case "pit": f = "hurt0"; break;                          // sinking into a pit or the water
     case "mount": f = "mount0"; break;
     case "rideAttack": f = "ride1"; break;
     default: f = e.riding ? "ride0" : pick(A.stand, e.t, null, true);
@@ -189,7 +190,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       stageId: 1, walkIn: true, difficulty: settings.difficulty, life: settings.bars, seed,
     });
   // Play testing: "Start at stage" in the options skips straight to that stage (walk-in and title card as usual).
-  if (!duel && settings.start > 1 && STAGES[settings.start]) { w.stageId = settings.start - 1; w.walkIn = null; nextStage(w); showStage(w.stageId); }
+  if (!duel && settings.start !== 1 && STAGES[settings.start]) { w.stageId = settings.start - 1; w.walkIn = null; nextStage(w); showStage(w.stageId); }
   w.magicSpendAll = settings.magic === "spendAll";
   input.setPlayers(settings.players);
   input.setLayout(settings.layout ?? 0);
@@ -314,17 +315,25 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       let x0 = 0;
       for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
       if (!duel && shownStage === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
+      if (!duel && w.terrain && !bg.length) drawTerrain(cx, top);
     }
 
     if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
     const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !(a.kind !== "beast" && a.riding));
-    list.sort((a, b) => a.z - b.z);
+    list.sort((a, b) => a.z - b.z || (a.gy ?? 0) - (b.gy ?? 0));
     for (const a of list) {
-      const sx = Math.round(a.x - cx), ground = top + a.z, sy = Math.round(ground - (a.y || 0));
+      // Bodies stand on the floor under them (gy, terrain) and jump above it (y).
+      const gy = a.gy ?? 0, sx = Math.round(a.x - cx), ground = top + a.z - gy, sy = Math.round(ground - (a.y || 0));
       if (sx < -80 || sx > W + 80) continue;
-      if (a.kind !== "pickup") { g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(sx, ground, a.kind === "beast" ? 22 : 12, 3, 0, 0, 7); g.fill(); }
+      const sinking = a.state === "pit", fading = a.state === "flash" && a.fade > 0;
+      if (a.kind !== "pickup" && !sinking) { g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(sx, ground, a.kind === "beast" ? 22 : 12, 3, 0, 0, 7); g.fill(); }
       const blink = (a.state === "dead" || (a.guard > 0 && a.kind === "hero")) && (w.frame >> 2) % 2;
       if (blink) continue;
+      if (sinking || fading) {
+        g.save();
+        if (sinking) { g.beginPath(); g.rect(0, 0, W, ground); g.clip(); g.globalAlpha = Math.max(0, 1 + (a.y || 0) / 48); }
+        else g.globalAlpha = Math.max(0, 1 - a.fade);
+      }
       if (a.type === "thief") drawThief(a, sx, sy);
       else if (a.kind === "hero") drawHero(g, heroIds[heroesOf(w).indexOf(a)] ?? "mike", heroFrame(a), sx, sy, a.facing);
       else if (a.kind === "enemy") drawEnemy(g, enemyArt(a), enemyFrame(a), sx, sy, a.facing);
@@ -334,6 +343,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       else if (a.kind === "orb") drawOrb(sx, sy);
       if (a.type === "overlord" && a.move?.orbUp) drawOrb(sx, sy - 70);
       if (a.kind === "hero" && a.state === "sleep") drawZs(sx - a.facing * 20, sy - 26, a.t ?? w.frame);
+      if (sinking || fading) g.restore();
     }
     if (w.spell) drawSpell();
     if (w.go > 0) drawGo(g, w, w.frame);
@@ -355,6 +365,27 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     const part = endingAt(endT).part;
     if (part !== endPart) { endPart = part; if (part === "hush") { stopMusic(); music = null; } if (part === "fade") tune("ending"); }
     if (drawEnding(g, w, endT++, { bossAt, top: S.street.top }) && !paused) { endT = null; gameOver("The end"); }
+  }
+  // Terrain as plain blocks, for stages with no art yet (the terrain test): holes dark or blue, platform
+  // tops lifted by their height with a front face, walls as tall blocks. Pieces are skewed with depth.
+  function drawTerrain(cx, top) {
+    const T = w.terrain, quad = (p, lift, z0 = p.z[0], z1 = p.z[1]) => {
+      const k = p.skew ?? 0, a = (z) => p.x[0] + k * (z - p.z[0]) - cx, b = (z) => p.x[1] + k * (z - p.z[0]) - cx;
+      g.beginPath(); g.moveTo(a(z0), top + z0 - lift); g.lineTo(b(z0), top + z0 - lift);
+      g.lineTo(b(z1), top + z1 - lift); g.lineTo(a(z1), top + z1 - lift); g.closePath(); g.fill();
+    };
+    g.fillStyle = "#6e6a62"; g.fillRect(0, top, W, H - top); // the plain floor
+    for (const h of T.holes ?? []) { g.fillStyle = h.kind === "water" ? "#2a5c8a" : "#0c0b0a"; quad(h, 0); }
+    for (const p of [...(T.platforms ?? [])].sort((a, b) => a.h - b.h)) {
+      const k = p.skew ?? 0, z1 = p.z[1], x0 = p.x[0] + k * (z1 - p.z[0]) - cx, x1 = p.x[1] + k * (z1 - p.z[0]) - cx;
+      g.fillStyle = "#4e4a44"; g.fillRect(x0, top + z1 - p.h, x1 - x0, p.h || 3); // front face
+      g.fillStyle = p.h ? "#9a948a" : "#8a6a3e"; quad(p, p.h);                   // top (a bridge is planks)
+    }
+    for (const wl of T.walls ?? []) {
+      g.fillStyle = "#3a3632"; quad(wl, 0);
+      const k = wl.skew ?? 0, z1 = wl.z[1], x0 = wl.x[0] + k * (z1 - wl.z[0]) - cx, x1 = wl.x[1] + k * (z1 - wl.z[0]) - cx;
+      g.fillRect(x0, top + z1 - 60, x1 - x0, 60);
+    }
   }
   function drawOrb(sx, sy) {
     const P = PROPS.orb; if (!P) return;

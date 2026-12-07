@@ -2,6 +2,12 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-06: Bigger magic, and locals who stay down
+Live: not yet
+- Magic is much bigger now: summoning circles, fire pillars taller than the screen, a fire bird born from a column of flame, a burning sun, lightning from a storm vortex, molten cracks and spike waves.
+- Locals you beat now lie still for a moment, then fade away.
+- Beaten locals cry out as they go. Falling into a pit or the water has its own sounds.
+
 ## 2026-12-06: A second coat of paint
 Live: not yet
 - Everyone got a second coat of paint: smoother walks, motion trails on every swing, robots that jerk and spark when hit, and more detail on the heroes, aliens and townsfolk.

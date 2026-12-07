@@ -9,11 +9,16 @@ the original gives only the pacing (how many locks, where height and pits come, 
   through to the robots' pizza restaurant; the final fight there restores order to the area, and the next
   portal opens.
 - Then **Eatonville, Florida** (same flow), then **Harlem, New York** (stage 3, the third pizza restaurant).
-- Still 7 stages. Stages 4-7 places not chosen yet. The abandoned funfair is dropped; the overlord's place
-  is to be chosen. The pizza-restaurant duel arena stays.
+- Still 7 stages. Stages 4-7 (owner, 2026-12-06): **Prince George's County, Maryland**; **Randallstown
+  (Baltimore), Maryland**; **Olympia Fields (Chicago), Illinois**; **Barrett (Houston), Texas**. The lead
+  took them in the order given, so Barrett is stage 7, the overlord's place. The abandoned funfair is
+  dropped. The pizza-restaurant duel arena stays.
+- A later version: different paths to take to the end (owner, 2026-12-06). Not in this version.
 - Kept: the portal, locals fight the heroes by mistake, biological aliens.
 - Dropped: locals turning friendly when the robots show up.
-- Locals are never killed: beaten, or knocked into a pit or water, they **flash away** (no sitting up dazed).
+- Locals are never killed: beaten, or knocked into a pit or water (put back on the edge), they **lie still
+  for 10 seconds, then fade out** and are gone (owner's correction, 2026-12-06; no sitting up dazed). The
+  flash-out effect art made is kept as inspiration for the portals between levels.
 - Today, not a past era.
 
 ## Rules for every stage
@@ -32,8 +37,10 @@ the original gives only the pacing (how many locks, where height and pits come, 
 | 1 | ~1900 px, 7 locks | flat, a bridge, then a climb with a knock-off ledge | Paradise Valley, Detroit |
 | 2 | ~1950 px, 8 locks | flat | Eatonville, Florida |
 | 3 | ~1400 px, 8 locks | most vertical: steps, a two-pit arena, a bridge, a long fall | Harlem, New York |
-| 4-6 | 1700-2000 px, 8 locks | gaps, steps, bridges | not chosen |
-| 7 | 480 px, 1 lock | flat chamber | the overlord's place, not chosen |
+| 4 | ~1950 px, 8 locks | a gap early, pickups up high, steps up into a fight | Prince George's County, Maryland |
+| 5 | ~1700 px, 8 locks | a front-edge gap and a bridge | Randallstown (Baltimore), Maryland |
+| 6 | ~2000 px, 8 locks | a corner gap; down, then up steps into a cramped fight | Olympia Fields (Chicago), Illinois |
+| 7 | 480 px, 1 lock | flat chamber | Barrett (Houston), Texas: the overlord |
 
 ## Stage 1: Paradise Valley, Detroit (draft for the owner)
 Downtown today: a small jazz-and-arts block around a little park, brick and stone buildings, wide avenues,
@@ -58,7 +65,7 @@ moss, the interstate on a raised embankment along one side, and a lake. Mostly f
 stage 2, with water as its danger.
 1. **The portal on the boulevard**: low shops, oaks; flat. Join on an oak's trunk and open sky.
 2. **Church row**: wooden church with front steps (walk-up), picket fences. Join on a plain picket fence.
-3. **The lakeshore**: a boardwalk along the lake, water along the front edge (water kills; locals flash away).
+3. **The lakeshore**: a boardwalk along the lake, water along the front edge (water kills; a local is put back on the edge).
    Join on open water.
 4. **The interstate embankment**: a grassy bank up to a service road (high ground); enemies jump up at you.
    Join on the plain concrete sound wall.
@@ -76,8 +83,51 @@ entrances, the elevated train viaduct over the avenue. The most vertical stage, 
    platform a long drop off the front. Join on the plain steel girder.
 5. **The robots' pizza restaurant**: final fight; order restored; the next portal opens.
 
+## Stage 4: Prince George's County, Maryland (draft for the owner)
+Suburbs outside Washington today: a riverside harbour town with a big observation wheel, wide shopping
+streets, an open-air train platform, townhouse rows. The original's stage 4 pacing: a gap early, pickups up
+high, steps up into a fight.
+1. **The portal at the harbour**: a brick promenade along the river; a broken railing at the front-left
+   corner is the early gap into the water. Join on open water.
+2. **The observation wheel plaza**: flat; pickups up on a raised planter wall at the back (jump up for them).
+   Join on the plain planter wall.
+3. **The shopping street**: shopfronts with own names, a parking-garage ramp climbing at the back to its
+   first deck (high ground). Join on the garage's plain concrete side.
+4. **The train platform**: steps up to an open-air platform; the platform edge drops to the tracks
+   (a pit; trains never come). Join on the plain platform canopy.
+5. **The robots' pizza restaurant**: a townhouse-row corner; final fight; the next portal opens.
+
+## Stage 5: Randallstown (Baltimore), Maryland (draft for the owner)
+A suburb today: a long commercial road of strip malls, a big park, and a wooded reservoir with a dam nearby.
+The original's stage 5 pacing: a gap at the front of the screen and a bridge.
+1. **The portal on the commercial road**: strip-mall fronts, a bus shelter; flat. Join on a plain stretch of
+   car-park railing.
+2. **The park**: ballfields and open lawn, low hills; flat. Join on open sky over the trees.
+3. **The reservoir shore**: woods, then water along the front edge. Join on open water.
+4. **The dam road**: a narrow road across the dam, a sheer drop off the near side (the original's bridge:
+   stay low and enemies on the dam walk off). Join on the dam's plain parapet.
+5. **The robots' pizza restaurant**: back on the road at a shopping centre; final fight; the next portal opens.
+
+## Stage 6: Olympia Fields (Chicago), Illinois (draft for the owner)
+A leafy village south of Chicago today: a famous golf course, a commuter-train station on a raised
+embankment, a creek through forest preserves, big lawns. The original's stage 6 pacing: a corner gap; down,
+then right, then up steps into a cramped fight.
+1. **The portal at the station**: the raised commuter platform (high ground) with stairs down to the street.
+   Join on the plain embankment wall.
+2. **Village lawns**: big houses set back behind trees; flat. Join on open lawn and sky.
+3. **The creek**: down a bank into the forest preserve; the creek at the bottom-right corner is the gap.
+   Join on plain woods.
+4. **The golf course**: across a fairway, then up the steps of the clubhouse terrace (a cramped fight on the
+   steps, the steps help you). Join on the terrace's plain stone balustrade.
+5. **The robots' pizza restaurant**: in the village shops; final fight; the next portal opens.
+
+## Stage 7: Barrett (Houston), Texas (draft for the owner)
+A historic community east of Houston today, near the river and bayous. Like the original's final stage: one
+short, flat arena (480 px, one lock).
+1. **The overlord's pizza restaurant**: the robots' biggest, their headquarters; the walk up to it, then the
+   overlord's fight inside or in its car park. Flat. The portal home opens when he falls.
+
 ## Open (for the owner)
-- Stages 4-7: places, and where the overlord is.
 - The 33 locals were drawn from the owner's sheets for the old setting: reuse, redraw, or new sheets.
 - Music: the old idea was an African band against the robots' pizza-parlour band; each new place may want
   its own sound.

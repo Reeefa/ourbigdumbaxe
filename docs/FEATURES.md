@@ -34,7 +34,7 @@ A box is ticked when it's on `main` and tested.
 ## Story (owner, 2026-12-03)
 - [ ] The heroes and the robots come through a portal to Paradise Valley, Detroit (today); each stage ends at the robots' pizza restaurant, where the final fight restores order and the next portal opens: Eatonville, Florida, then Harlem, New York (owner, 2026-12-06; was Africa)
 - [x] Locals fight the heroes by mistake and are never killed
-- [ ] Beaten locals, and locals knocked into a pit or water, flash away (owner, 2026-12-06; replaces sitting up dazed, and locals no longer turn friendly)
+- [x] Beaten locals, and locals knocked into a pit or water, lie still 10 seconds then fade out (owner, 2026-12-06; replaces sitting up dazed; locals no longer turn friendly)
 - [x] Biological aliens in the roster, a good variety of enemies; no children as enemies (gulper, stalker, spore in stages 1-3; skitter drawn, not placed yet)
 
 ## Enemies and stages
@@ -46,14 +46,19 @@ A box is ticked when it's on `main` and tested.
 
 ## Terrain and the level redesign (owner, 2026-12-06: redesign every level start to finish, with height, in a new setting)
 Notes: `docs/research/terrain.md`.
-- [ ] Terrain as data, separate from the art: platforms (high ground, steps), drop edges, holes (pits, water), walls
-- [ ] Bodies have height: walk up low steps, jump up onto high ground, drop off edges unhurt
-- [ ] Falling into a hole: enemies die, players lose a life and come back on safe ground, beasts are gone
-- [ ] Knockback, throws and dashes carry bodies over edges and into holes
-- [ ] Some enemy types avoid holes (edge-aware); enemies jump up at a player on high ground
+- [x] Terrain as data, separate from the art: platforms (high ground, steps), drop edges, holes (pits, water), walls
+- [x] Bodies have height: walk up low steps, jump up onto high ground, drop off edges unhurt
+- [x] Falling into a hole: enemies die, players lose a life and come back on safe ground, beasts are gone
+- [x] Knockback, throws and dashes carry bodies over edges and into holes
+- [x] Some enemy types avoid holes (edge-aware); enemies jump up at a player on high ground
 - [ ] Running jumps clear gaps
 - [ ] Every stage redesigned start to finish in the new setting (stages 1-7; briefs in `docs/LEVELS.md`); duel arena (pizza restaurant) stays and stays flat; the funfair is dropped
 - [ ] Original's terrain numbers measured (heights, step, gap widths, jump reach)
+- [x] A terrain test stage for play testing (plain blocks: step, high ground, bridge over water, two-pit arena)
+- [ ] Stages 4-7 in the new places: Prince George's County MD, Randallstown (Baltimore) MD, Olympia Fields (Chicago) IL, Barrett (Houston) TX, the overlord's place (owner, 2026-12-06)
+
+## A later version (owner, 2026-12-06)
+- [ ] Different paths to take to the end
 
 ## Play testing (owner, 2026-12-05: finish stages 1-3 and the basics first)
 - [x] Start at any laid-out stage (Options)
