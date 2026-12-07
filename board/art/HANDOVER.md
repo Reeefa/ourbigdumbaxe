@@ -1,6 +1,6 @@
 # art handover
-Status: map redrawn for Detroit, Eatonville and Harlem (branch art 1b55706); last NEXT item waits for fight's stage 1-3 layouts.
-- Map: tools/art/map.mjs; move stops 4-7 in PLACES when the owner picks them, and they get a pizzeria and portal once named.
-- Spells: own sigil per spell (spells.js SIGIL_OF), second detail pass done.
-- Owner: beaten locals lie still 10 s then fade out (fight/renderer); flashout.js kept as inspiration for portals between levels.
-- Dazed pictures still in enemies.js; drop them once nothing uses them.
+Status: map stops 4-7 placed and stage 1-3 layouts with prompts sent to the owner (branch art 4e586a9); next: the portal between levels from the flash-out effect.
+- Waiting on the owner's 16 Midjourney pictures (stages 1-3, one per section); cut each with tools/art/cut-stage.py to its section width.
+- Layouts: tools/art/levels-layout.py reads game/data/stages.js terrain; prompts in docs/art/requests/levels/PROMPTS.md.
+- Map: tools/art/map.mjs PLACES (at = ring moved off a crowded spot).
+- Dazed pictures still in enemies.js; fight no longer uses them, so they can go.
