@@ -1,0 +1,155 @@
+// Terrain: steps, high ground, drop edges, pits, water, bridges and walls (game/sim/terrain.js).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createWorld, stepWorld, runFrames, heroesOf } from "../game/sim/world.js";
+import { knockDown, bodyBox } from "../game/sim/combat.js";
+import { groundAt, feet } from "../game/sim/terrain.js";
+import { createBeast } from "../game/sim/mount.js";
+import { tuning } from "../game/tuning.js";
+
+const hero = (w) => heroesOf(w)[0];
+const foe = (w) => w.actors.find((a) => a.kind === "enemy");
+const box = (x1, x2, z1 = 0, z2 = 80, more = {}) => ({ x: [x1, x2], z: [z1, z2], ...more });
+
+function world(terrain, { x = 100, z = 40, enemies = [] } = {}) {
+  const w = createWorld({ heroes: [{ role: "fighter", x, z }], enemies });
+  w.terrain = terrain;
+  return w;
+}
+
+// Double tap right, then hold: running.
+function run(w) {
+  stepWorld(w, [{ right: true }]); stepWorld(w, [{}]); stepWorld(w, [{ right: true }]);
+  assert.equal(hero(w).state, "run");
+}
+
+test("ground lookup: platforms, holes under bridges, walls, slanted pieces", () => {
+  const t = {
+    platforms: [box(100, 200, 0, 80, { h: 24 }), box(300, 340, 0, 80, { h: 0 })],
+    holes: [box(280, 360, 0, 80, { kind: "water" })],
+    walls: [box(500, 520)],
+  };
+  assert.equal(groundAt(t, 50, 40).h, 0);
+  assert.equal(groundAt(t, 150, 40).h, 24);
+  assert.equal(groundAt(t, 290, 40).hole, "water");
+  assert.equal(groundAt(t, 320, 40).hole, null, "the bridge covers the water");
+  assert.equal(groundAt(t, 510, 40).wall, true);
+  const slant = { platforms: [box(100, 150, 0, 80, { h: 16, skew: 1 })] };
+  assert.equal(groundAt(slant, 120, 0).h, 16);
+  assert.equal(groundAt(slant, 120, 60).h, 0, "60 deep the piece starts at x 160");
+  assert.equal(groundAt(slant, 200, 60).h, 16);
+});
+
+test("a low step is walked straight up; high ground blocks a walk", () => {
+  const w = world({ platforms: [box(110, 400, 0, 80, { h: tuning.terrain.stepUp })] });
+  runFrames(w, 20, [{ right: true }]);
+  assert.ok(hero(w).x > 110);
+  assert.equal(hero(w).gy, tuning.terrain.stepUp);
+  assert.equal(feet(hero(w)), tuning.terrain.stepUp);
+
+  const w2 = world({ platforms: [box(110, 400, 0, 80, { h: 24 })] });
+  runFrames(w2, 40, [{ right: true }]);
+  assert.ok(hero(w2).x < 110, `stopped at the face, x ${hero(w2).x}`);
+  assert.equal(hero(w2).gy, 0);
+});
+
+test("a jump lands on high ground and walking off the edge drops back down unhurt", () => {
+  const w = world({ platforms: [box(110, 200, 0, 80, { h: 24 })] });
+  const hp = JSON.stringify(hero(w).health);
+  runFrames(w, 4, [{ right: true }]);
+  stepWorld(w, [{ right: true, jump: true }]);
+  runFrames(w, 80, (i) => [i < 30 ? { right: true } : {}]);
+  assert.equal(hero(w).gy, 24, "on top");
+  assert.equal(hero(w).y, 0);
+  assert.equal(hero(w).state, "stand");
+  // Walk off the far edge: a fall, then standing on the street again.
+  let fell = false;
+  for (let i = 0; i < 200 && hero(w).x < 230; i++) { stepWorld(w, [{ right: true }]); fell ||= hero(w).y > 0; }
+  runFrames(w, 30, [{}]);
+  assert.ok(fell);
+  assert.equal(hero(w).gy, 0);
+  assert.equal(hero(w).y, 0);
+  assert.equal(hero(w).state, "stand");
+  assert.equal(JSON.stringify(hero(w).health), hp, "drops don't hurt");
+});
+
+test("walls block walking and depth moves slide along them", () => {
+  const w = world({ walls: [box(110, 130, 0, 80)] });
+  runFrames(w, 60, [{ right: true, up: true }]);
+  assert.ok(hero(w).x < 110);
+  assert.ok(hero(w).z < 40, "still moved in depth");
+});
+
+test("walking into a pit: a life lost, back on the last safe ground", () => {
+  const w = world({ holes: [box(110, 150, 0, 80)] });
+  const lives = hero(w).lives;
+  for (let i = 0; i < 60 && hero(w).state !== "pit"; i++) stepWorld(w, [{ right: true }]);
+  assert.equal(hero(w).state, "pit");
+  runFrames(w, tuning.terrain.pitFrames + 1, [{}]);
+  assert.equal(hero(w).lives, lives - 1);
+  assert.equal(hero(w).deaths, 1);
+  assert.ok(hero(w).x < 110, `back on safe ground, x ${hero(w).x}`);
+  assert.ok(hero(w).invincible > 0);
+  assert.notEqual(hero(w).state, "pit");
+});
+
+test("the last life lost in a pit puts the player out", () => {
+  const w = world({ holes: [box(110, 150, 0, 80)] });
+  hero(w).lives = 1;
+  runFrames(w, 60 + tuning.terrain.pitFrames, [{ right: true }]);
+  assert.equal(hero(w).state, "out");
+});
+
+test("a bridge (height 0) over the water is safe; the water beside it isn't", () => {
+  const water = box(110, 200, 0, 80, { kind: "water" });
+  const w = world({ holes: [water], platforms: [box(105, 205, 20, 60, { h: 0 })] });
+  runFrames(w, 100, [{ right: true }]);
+  assert.ok(hero(w).x > 200);
+  assert.notEqual(hero(w).state, "pit");
+  const w2 = world({ holes: [water], platforms: [box(105, 205, 20, 60, { h: 0 })] }, { z: 70 });
+  for (let i = 0; i < 60 && hero(w2).state !== "pit"; i++) stepWorld(w2, [{ right: true }]);
+  assert.equal(hero(w2).state, "pit");
+  assert.equal(hero(w2).pit, "water");
+});
+
+test("a running jump clears a gap", () => {
+  const w = world({ holes: [box(130, 170, 0, 80)] }, { x: 60 });
+  run(w);
+  for (let i = 0; i < 40 && hero(w).x < 115; i++) stepWorld(w, [{ right: true }]);
+  stepWorld(w, [{ right: true, jump: true }]);
+  runFrames(w, 80, [{}]);
+  assert.ok(hero(w).x > 170, `over, x ${hero(w).x}`);
+  assert.notEqual(hero(w).state, "pit");
+  assert.equal(hero(w).lives, tuning.score.startLives);
+});
+
+test("knockback carries an enemy into a pit: gone, and the hero gets its points", () => {
+  const w = world({ holes: [box(150, 300, 0, 80)] }, { enemies: [{ active: false, kind: "soldierA", x: 130, z: 40 }] });
+  const e = foe(w);
+  e.lastHitBy = hero(w).id;
+  knockDown(w, e, 1);
+  for (let i = 0; i < 200 && !e.gone; i++) stepWorld(w, [{}]);
+  assert.equal(e.gone, true);
+  assert.equal(hero(w).score, tuning.enemy.kinds.soldierA.score);
+  assert.equal(foe(w), undefined);
+});
+
+test("a beast ridden into a pit is gone and the rider loses a life", () => {
+  const w = world({ holes: [box(160, 220, 0, 80)] });
+  const b = createBeast(w, { type: "tailBeast", x: 108, z: 40, facing: 1 });
+  runFrames(w, 40, (i) => [i < 6 ? { right: true } : {}]);
+  assert.equal(hero(w).riding, b.id);
+  for (let i = 0; i < 200 && hero(w).state !== "pit"; i++) stepWorld(w, [{ right: true }]);
+  assert.equal(hero(w).state, "pit");
+  runFrames(w, tuning.terrain.pitFrames + 2, [{}]);
+  assert.equal(b.gone, true);
+  assert.equal(hero(w).lives, tuning.score.startLives - 1);
+});
+
+test("hits happen at real heights: someone up high is drawn and hit from its floor", () => {
+  const w = world({ platforms: [box(0, 400, 0, 80, { h: 40 })] });
+  const h = hero(w);
+  stepWorld(w, [{}]);
+  assert.equal(h.gy, 40);
+  assert.equal(bodyBox(h).y, 40 + h.body[1]);
+});

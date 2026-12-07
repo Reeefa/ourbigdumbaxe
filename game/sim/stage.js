@@ -23,6 +23,7 @@ export function startStage(w, stageId) {
   const ok = (r) => FLAG_OK[w.difficulty]?.includes(r.flag ?? 0) ?? true;
   w.stageId = stageId;
   w.bounds = { xMin: 0, xMax: ST().screenWidth, zMin: 0, zMax: S.street.depth };
+  w.terrain = S.terrain ? JSON.parse(JSON.stringify(S.terrain)) : null; // terrain.js
   w.camera = { x: 0, width: ST().screenWidth, length: S.length };
   w.spawnQueue = S.spawns.filter(ok).map((r) => ({ ...r })).sort((a, b) => a.at - b.at);
   w.waiting = [];                       // spawns triggered but waiting for a free slot
@@ -48,7 +49,7 @@ export function nextStage(w) {
   w.camp = null; w.spell = null; w.stage = id;
   startStage(w, id);
   w.actors.forEach((h, i) => {
-    Object.assign(h, { riding: null, heldBy: null, move: null, magicLevel: null, vx: 0, vy: 0, vz: 0, y: 0, invincible: 0 });
+    Object.assign(h, { riding: null, heldBy: null, move: null, magicLevel: null, vx: 0, vy: 0, vz: 0, y: 0, gy: 0, invincible: 0 });
     const [x, z] = ST().startSpots[i % ST().startSpots.length];
     h.x = x; h.z = Math.min(z, w.bounds.zMax); h.facing = 1;
     if (h.state !== "out" && h.state !== "dead") { h.state = "stand"; h.t = 0; }

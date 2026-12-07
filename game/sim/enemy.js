@@ -18,7 +18,7 @@ export function createEnemy({ id, kind, variant = 0, x = 0, z = 0, facing = -1, 
   if (difficulty === "easy") bars = Math.max(1, bars + tuning.enemy.easierSettingBars);
   return {
     id, kind: "enemy", type: kind, variant, group,
-    x, z, y: 0, vx: 0, vz: 0, vy: 0, facing,
+    x, z, y: 0, gy: 0, vx: 0, vz: 0, vy: 0, facing,
     body: K.body.slice(),
     health: makeHealth(bars, tuning.score.healthPointsPerBar.enemy),
     state: "stand", t: 0, move: null,
@@ -79,7 +79,7 @@ function stepEnemyAttack(world, e) {
   // The giant's grab: holds the hero up in front, then throws it at the end of the move.
   const v = mv.victim && world.actors.find((a) => a.id === mv.victim);
   if (v && (v.state !== "held" || v.heldBy !== e.id)) mv.victim = null;
-  else if (v) { v.x = e.x + e.facing * E.giantHoldOffset; v.z = e.z; v.y = 0; }
+  else if (v) { v.x = e.x + e.facing * E.giantHoldOffset; v.z = e.z; v.y = 0; v.gy = e.gy ?? 0; }
   mv.t++; e.t++;
   if (mv.t >= (S?.total ?? 1)) {
     if (mv.victim && v) throwActor(v, e.facing);
@@ -177,7 +177,7 @@ export function stepEnemy(world, e) {
 
 function makeShot(world, e) {
   const S = tuning.enemy.shot;
-  return { id: `s${world.nextId++}`, kind: "shot", from: e.id, x: e.x + e.facing * 16, z: e.z, y: S.height, x0: e.x, facing: e.facing, gone: false };
+  return { id: `s${world.nextId++}`, kind: "shot", from: e.id, x: e.x + e.facing * 16, z: e.z, y: (e.gy ?? 0) + S.height, x0: e.x, facing: e.facing, gone: false };
 }
 
 export function stepShot(world, s) {

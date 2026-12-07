@@ -14,6 +14,7 @@ import { startStage, stepStage, walkInInputs, startWalkIn } from "./stage.js";
 import { stepCamp } from "./thief.js";
 import { stepOrb } from "./boss.js";
 import { stepDuel } from "./duel.js";
+import { snapshot, settle } from "./terrain.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
@@ -58,8 +59,9 @@ export function stepWorld(w, inputs = []) {
     w.frame++;
     return w;
   }
+  const before = snapshot(w);
   heroesOf(w).forEach((h, i) => stepHero(w, h, inputs[i]));
-  if (w.spell) { w.frame++; return w; } // a spell just started
+  if (w.spell) { settle(w, before); w.frame++; return w; } // a spell just started
   plan(w);
   for (const e of w.actors.slice()) {
     if (e.kind === "enemy") stepEnemy(w, e);
@@ -70,6 +72,7 @@ export function stepWorld(w, inputs = []) {
   for (const b of w.actors.slice()) if (b.kind === "beast") stepBeast(w, b);
   if (w.camp) stepCamp(w, addEnemy); else if (!w.duel) stepStage(w, addEnemy);
   if (w.duel) stepDuel(w);
+  settle(w, before);
   w.actors = w.actors.filter((a) => !(a.gone && a.kind !== "hero"));
   w.frame++;
   return w;

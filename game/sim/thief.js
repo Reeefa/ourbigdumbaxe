@@ -25,10 +25,11 @@ export function startCamp(w) {
   w.spawnQueue = []; w.waiting = []; w.locks = []; w.lock = null; w.go = 0; w.endIn = -1;
   w.stageDone = false;
   w.spell = null;
+  w.terrain = null; // the camp is flat
   w.camp = { after: w.stageId, t: 0, sacks: sacks.map((s) => s.slice()), entered: 0, nextIn: 0, started: false, done: false };
   w.actors.forEach((h, i) => {
     h.riding = null; h.heldBy = null; h.move = null; h.magicLevel = null;
-    h.vx = h.vy = h.vz = 0; h.y = 0;
+    h.vx = h.vy = h.vz = 0; h.y = 0; h.gy = 0;
     if (h.state === "out") return;
     const [x, z] = CP().sleepSpots[i % CP().sleepSpots.length];
     h.x = x; h.z = z; h.facing = x < width / 2 ? 1 : -1;

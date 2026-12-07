@@ -299,3 +299,16 @@ Research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mo
 | duelLineups | 15 rounds of kinds (and beasts); colour variant by round 0, 1, 0, 1, 2, 0, 3, 0, 1, 0, 4, 2, 2, 2, 2 (same for every enemy in the round) | | Research: ROM 0752B0 groups 0x15-0x23; variants numbers.json mode.duelVariants | confirmed; "tail/breath beast" read as our breath beast, "sweep beast" as our tail beast (likely) |
 | duelArena | 320 wide, floor 72 deep, start x 96 and 224 at depth 36, enemies enter 24 px off the sides at depths 30/50/16 | px | Ours: the original's arena is 128 px deep with starts 96 px from each side; we keep the stages' floor depth for the art | ours |
 
+
+## terrain (fight)
+
+High ground, steps, drop edges, pits and water (research: terrain.md). Terrain pieces themselves are data in
+`game/data/stages.js`, not tuning. Guesses until research measures them from the ROM.
+
+| Key | Value | Unit | From | Confidence |
+| --- | --- | --- | --- | --- |
+| stepUp | `8` | px | Ours: how high a body walks straight up without a jump; low steps only, anything higher needs a jump | guess |
+| pitFrames | `40` | frames | Ours: sinking out of sight in a pit or the water before it counts (the original has no death animation for it) | guess |
+
+- Drops off an edge use the hero's `gravity` and `maxFall` and do no harm (terrain.md: guides describe only harmless drops).
+- A player who falls in loses a life and comes back where they last stood on safe ground, with the respawn blink.

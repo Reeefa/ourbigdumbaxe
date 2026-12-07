@@ -1,5 +1,5 @@
 // Hits: boxes, damage, and what getting hit does (flinch, knockdown, held, thrown, beaten).
-// Shared by heroes and enemies. Numbers from tuning.move and tuning.score.
+// Shared by heroes and enemies. Boxes sit at gy + y (terrain.js: y is height above the floor under the feet). Numbers from tuning.move and tuning.score.
 //
 // Health is { bars, points, perBar }: `bars` counts the bar being emptied, so bars 0 is beaten.
 
@@ -7,6 +7,7 @@ import { tuning } from "../tuning.js";
 import { award } from "./run.js";
 import { dropCarried } from "./magic.js";
 import { hitRider } from "./mount.js";
+import { stepPit } from "./terrain.js";
 
 export const HIT = { light: 1, combo: 3, knockdown: 4, grab: 5 };
 
@@ -29,14 +30,14 @@ export const beaten = (a) => a.health.bars <= 0;
 // (research's boxes; soldiers float a little clear of the ground). Placed in world space.
 export function bodyBox(a) {
   const [cx, cy, hw, hh] = a.state === "down" ? tuning.move.downStab.lyingBody : a.body;
-  return { x: a.x + cx * a.facing, y: a.y + cy, z: a.z, hw, hh };
+  return { x: a.x + cx * a.facing, y: (a.gy ?? 0) + a.y + cy, z: a.z, hw, hh };
 }
 
 // A move's box ([centre in front, centre up, half width, half height]) placed in the world.
 // `side` 1 = in front of the attacker, -1 = behind.
 export function moveBox(a, box, side = 1) {
   const [cx, cy, hw, hh] = box;
-  return { x: a.x + cx * a.facing * side, y: a.y + cy, z: a.z, hw, hh };
+  return { x: a.x + cx * a.facing * side, y: (a.gy ?? 0) + a.y + cy, z: a.z, hw, hh };
 }
 
 // All three tests strict: touching edges don't hit. Depth: gap under hitDepth (grabs: grabHitDepth).
@@ -205,6 +206,8 @@ export function stepReaction(world, a) {
     case "dead":
       if (++a.t >= S.deathBlinkFrames) a.gone = true;
       return true;
+    case "pit":
+      return stepPit(world, a);
     default:
       return false;
   }

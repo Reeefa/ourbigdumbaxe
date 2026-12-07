@@ -94,7 +94,7 @@ export function stepSpell(world) {
 // ---- Pickups: pots and food. Drop with a pop up, drift down, collected by touch.
 
 export function dropPickup(world, from, item) {
-  const p = { id: `k${world.nextId++}`, kind: "pickup", item, x: from.x, z: from.z, y: Math.max(from.y, 8),
+  const p = { id: `k${world.nextId++}`, kind: "pickup", item, x: from.x, z: from.z, y: Math.max(from.y, 8), gy: from.gy ?? 0,
     vy: tuning.stage.pickupPopUp, vx: (from.facing || 1) * -MG().pickupDrift, facing: 1, gone: false };
   world.actors.push(p);
   return p;

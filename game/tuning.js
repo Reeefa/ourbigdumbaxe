@@ -270,6 +270,12 @@ export const tuning = {
     closeUnder: 100,
     spell: {"damageAt":60,"after":60},
   },
+  // fight: terrain: high ground, steps, drops, pits and water (research: terrain.md). Guesses until research
+  // measures them from the ROM.
+  terrain: {
+    stepUp: 8,          // px a body walks straight up without a jump
+    pitFrames: 40,      // frames sinking out of sight before falling in counts
+  },
 };
 
 export default tuning;

@@ -38,7 +38,7 @@ export function chooseMove(world, h) {
   const dist = t ? Math.abs(t.x - h.x) : Infinity;
   const points = t ? t.health.points : Infinity;
   if (dist < M.rangeClose) {
-    const canGrab = Math.abs(t.z - h.z) <= M.grabDepth && t.y === 0 && STANDING.has(t.state) && !t.riding && t.type !== "thief" && t.kind !== "hero" && hittable(t);
+    const canGrab = Math.abs(t.z - h.z) <= M.grabDepth && t.y === 0 && (t.gy ?? 0) === (h.gy ?? 0) && STANDING.has(t.state) && !t.riding && t.type !== "thief" && t.kind !== "hero" && hittable(t);
     return canGrab ? "grab" : "slash";
   }
   if (dist < M.rangeReach) {
@@ -114,7 +114,7 @@ function stepGrab(world, h, dirX) {
   const [seize, hold, heave] = M.grabPhases;
   if (!mv.victim && mv.t < seize) {
     const box = moveBox(h, M.moves.grab.box[h.role]);
-    const a = foes(world, h).find((f) => hittable(f) && f.y === 0 && !f.riding && f.type !== "thief" && f.kind !== "hero"
+    const a = foes(world, h).find((f) => hittable(f) && f.y === 0 && (f.gy ?? 0) === (h.gy ?? 0) && !f.riding && f.type !== "thief" && f.kind !== "hero"
       && Math.abs(f.z - h.z) <= M.grabDepth && overlaps(box, bodyBox(f), M.grabHitDepth));
     if (a) { connect(world, h, a, "grab"); mv.victim = a.id; }
   }
@@ -123,7 +123,7 @@ function stepGrab(world, h, dirX) {
   if (!v) { if (mv.t >= seize) endMove(world, h); return; }
   if (v.state !== "held" || v.heldBy !== h.id) { endMove(world, h); return; } // knocked free
   if (mv.t > seize && mv.t <= seize + hold && dirX) mv.throwDir = dirX;
-  v.x = h.x + h.facing * M.holdOffset; v.z = h.z; v.y = 0;
+  v.x = h.x + h.facing * M.holdOffset; v.z = h.z; v.y = 0; v.gy = h.gy ?? 0;
   if (mv.t >= seize + hold + heave) {
     v.x = h.x + mv.throwDir * M.holdOffset;
     throwActor(v, mv.throwDir);

@@ -17,7 +17,7 @@ export function createHero({ id, role, x = 0, z = 0, facing = 1, life = tuning.s
   if (!ROLES.includes(role)) throw new Error(`Unknown hero role: ${role}`);
   return {
     id, kind: "hero", role,
-    x, z, y: 0,                  // ground point and height
+    x, z, y: 0, gy: 0,           // ground point, height above the floor under it, that floor's height (terrain.js)
     vx: 0, vz: 0, vy: 0,
     facing,                      // 1 right, -1 left
     state: "stand",              // stand, walk, run, jump, dash, bounce, attack, back, sleep (camp), or a hit reaction (combat.js)
@@ -88,7 +88,7 @@ export function stepHero(world, h, input = NO_INPUT) {
   if (!busy && h.state === "attack") stepAttack(world, h, pressed, dirX);
   if (!busy && h.state === "back" && stepBackAttack(world, h)) setState(h, dirX || dirZ ? "walk" : "stand");
 
-  const grounded = !busy && (h.state === "stand" || h.state === "walk" || h.state === "run");
+  const grounded = !busy && h.y <= 0 && (h.state === "stand" || h.state === "walk" || h.state === "run");
   if (grounded) {
     if (doubleTap) { h.facing = dirX; if (h.state !== "run") setState(h, "run"); }
     if (h.state === "run" && dirX !== h.facing) setState(h, dirX || dirZ ? "walk" : "stand");
@@ -137,7 +137,9 @@ export function stepHero(world, h, input = NO_INPUT) {
     const n = T.dashFrames, k = h.t + 1;
     h.vx = h.facing * T.run[h.role]; h.vz = 0;
     h.x += h.vx;
-    h.y = k >= n ? 0 : (4 * T.dashHop[h.role] * k * (n - k)) / (n * n);
+    const arc = (j) => (j >= n || j <= 0 ? 0 : (4 * T.dashHop[h.role] * j * (n - j)) / (n * n));
+    h.y += arc(k) - arc(k - 1); // by change, so a dash off an edge keeps the drop (terrain.js)
+    if (k >= n && h.y < 0.001) h.y = 0;
     if (stepDashHit(world, h)) {
       h.dashHit = null;
       h.vx = -h.facing * T.run[h.role] * T.dashBounce.backOfRun;

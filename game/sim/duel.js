@@ -36,7 +36,7 @@ export function createDuel({ heroes = [{ role: "fighter" }], versus = false, see
 function resetHero(h, i) {
   const D = MD().duel, A = MD().duelArena;
   Object.assign(h, { lives: D.lives, pots: D.pots, continues: D.continues, riding: null, heldBy: null, move: null,
-    magicLevel: null, vx: 0, vy: 0, vz: 0, y: 0, invincible: 0 });
+    magicLevel: null, vx: 0, vy: 0, vz: 0, y: 0, gy: 0, invincible: 0 });
   h.x = A.startX[i % A.startX.length]; h.z = A.startDepth; h.facing = h.x < A.width / 2 ? 1 : -1;
   if (h.state !== "out") { h.state = "stand"; h.t = 0; }
 }

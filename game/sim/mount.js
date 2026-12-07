@@ -4,6 +4,7 @@
 // beasts on the screen and ride them by the same rules. Numbers from tuning.mount (research: mounts.md).
 
 import { tuning } from "../tuning.js";
+import { stepPit } from "./terrain.js";
 import { makeHealth, bodyBox, moveBox, overlaps, hittable, applyHit, knockDown } from "./combat.js";
 
 const MT = () => tuning.mount;
@@ -13,7 +14,7 @@ export function createBeast(world, { type, x, z = 40, facing = 1 }) {
   if (!BEASTS.includes(type)) throw new Error(`Unknown beast: ${type}`);
   const H = MT().health;
   const b = {
-    id: `b${world.nextId++}`, kind: "beast", type, x, z, y: 0, vy: 0, facing,
+    id: `b${world.nextId++}`, kind: "beast", type, x, z, y: 0, gy: 0, vy: 0, facing,
     body: MT().body[type].slice(),
     health: { ...makeHealth(H.bars, tuning.score.healthPointsPerBar.enemy), points: H.points },
     state: "idle", t: 0, move: null,
@@ -113,7 +114,7 @@ function tryMount(world, b) {
     if (a.kind === "enemy" && a.goingFor !== b.id) continue;
     const cam = world.camera;
     if (a.kind === "hero" && cam && (b.x < cam.x + 8 || b.x > cam.x + cam.width - 8)) continue; // only a beast on the screen
-    if (a.y !== b.y || !overlaps(bodyBox(a), bodyBox(b))) continue;
+    if (a.y !== b.y || (a.gy ?? 0) !== (b.gy ?? 0) || !overlaps(bodyBox(a), bodyBox(b))) continue;
     b.state = "mounting"; b.t = 0; b.riderId = a.id;
     a.state = "mount"; a.t = 0; a.vx = a.vz = 0; a.goingFor = null; a.move = null;
     a.x = b.x; a.z = b.z; a.facing = b.facing;
@@ -125,6 +126,7 @@ function tryMount(world, b) {
 // One frame of a beast (after the heroes and enemies have moved).
 export function stepBeast(world, b) {
   const M = MT();
+  if (b.state === "pit") { stepPit(world, b); return; }
   const rider = b.riderId && world.actors.find((a) => a.id === b.riderId);
   if (b.riderId && (!rider || rider.gone || (rider.riding !== b.id && rider.state !== "mount"))) {
     b.riderId = null; b.state = "idle"; b.t = 0; b.move = null; b.wait = M.idleWait;
@@ -145,7 +147,7 @@ export function stepBeast(world, b) {
     return;
   }
   // Free: stands still, never attacks, counts down; runs off when the wait ends or after 3 knock-offs.
-  b.y = 0;
+  if (!world.terrain) b.y = 0;
   if (b.knockoffs >= M.leaveAfterKnockoffs || --b.wait <= 0) { b.state = "leave"; b.t = 0; return; }
   if (!tryMount(world, b)) claim(world, b);
 }
