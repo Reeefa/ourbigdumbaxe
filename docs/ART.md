@@ -342,3 +342,6 @@ no picture needed. The locals' dazed pictures stay in `enemies.js` until nothing
 `tools/art/flashout.mjs` → `game/art/flashout.js`, previews `docs/art/flashout.png` and `flashout.gif`. Made as a
 flash-out for locals, not used for that (owner chose a fade). Owner: use it as inspiration for the portals between
 levels: a low wide burst, squeezed to a column of light that shoots up, then rising gold, lilac and pink sparks.
+
+## Stages 1-3 in the new places: layouts and prompts (art, 2026-12-06)
+Owner: backgrounds are redesigned with the new levels now. One Midjourney picture per section as fight laid them out, so every join falls on fight's plain scenery. `python3 tools/art/levels-layout.py` draws each stage from the real terrain in game/data/stages.js (raised sidewalk, church steps, embankment road, stoops, station platform, the sunken rail cut and its stairs, pits, trenches, water) and writes `docs/art/requests/levels/stage<n>-<k>-layout-blurred.png` (image prompt), `-layout-guide.png` (street, ground and join marked) and `stage<n>-sheet.png`. Prompts with our own sign names: `docs/art/requests/levels/PROMPTS.md`; also on a page for the owner with copy buttons (claude.ai artifact "Axe stage backgrounds"). Each picture's ratio is its section width : 224; cut with `tools/art/cut-stage.py` once they're back.
