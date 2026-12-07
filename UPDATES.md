@@ -2,6 +2,11 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-06: A second coat of paint
+Live: not yet
+- Everyone got a second coat of paint: smoother walks, motion trails on every swing, robots that jerk and spark when hit, and more detail on the heroes, aliens and townsfolk.
+- More people in town: 18 new locals in printed dresses, kaftans, plaid and hats, some swinging their shopping bags.
+
 ## 2026-12-05: Stage 3
 Live: not yet
 - Stage 3: fight across the river on the ferry and into a fishing village.

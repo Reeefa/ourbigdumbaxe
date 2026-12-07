@@ -44,6 +44,17 @@ A box is ticked when it's on `main` and tested.
 - [x] A map between stages with a short story note (in the original; research 2026-12-04; notes are a draft for the owner)
 - [ ] An ending, and easy mode stopping after stage 5 (in the original)
 
+## Terrain and the level redesign (owner, 2026-12-06: redesign every level start to finish, with height, in a new setting)
+Notes: `docs/research/terrain.md`.
+- [ ] Terrain as data, separate from the art: platforms (high ground, steps), drop edges, holes (pits, water), walls
+- [ ] Bodies have height: walk up low steps, jump up onto high ground, drop off edges unhurt
+- [ ] Falling into a hole: enemies die, players lose a life and come back on safe ground, beasts are gone
+- [ ] Knockback, throws and dashes carry bodies over edges and into holes
+- [ ] Some enemy types avoid holes (edge-aware); enemies jump up at a player on high ground
+- [ ] Running jumps clear gaps
+- [ ] Every stage redesigned start to finish in the new setting (stages 1-7), final arena and duel flat
+- [ ] Original's terrain numbers measured (heights, step, gap widths, jump reach)
+
 ## Play testing (owner, 2026-12-05: finish stages 1-3 and the basics first)
 - [x] Start at any laid-out stage (Options)
 - [x] After the last stage so far: "More stages coming", not game over
