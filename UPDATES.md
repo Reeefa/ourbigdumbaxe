@@ -2,6 +2,14 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-06: Detroit, Eatonville and Harlem
+Live: not yet
+- Stages 1-3 are laid out again in Detroit, Eatonville and Harlem: steps, high ground, a sunken rail path, a lake, roadworks trenches and an elevated train platform. Plain blocks until the new pictures.
+- Knock enemies off ledges, into trenches or into the lake. Fall in yourself and it costs a life.
+- The map now shows the journey from Detroit to Eatonville to Harlem, hopping by portal from pizza place to pizza place.
+- Every spell now has its own magic symbol, and the magic has more detail: smoke, flying rock, lens flare and an impact flash.
+- Options: try the terrain test from Start at stage.
+
 ## 2026-12-06: Bigger magic, and locals who stay down
 Live: not yet
 - Magic is much bigger now: summoning circles, fire pillars taller than the screen, a fire bird born from a column of flame, a burning sun, lightning from a storm vortex, molten cracks and spike waves.

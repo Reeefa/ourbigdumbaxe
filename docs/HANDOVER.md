@@ -3,11 +3,9 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-06 (seventh merge): fight's terrain (heights, steps, drops, pits, water, walls, falls, edge-aware enemies, jumping up, terrain test stage 0), ui's new-setting sounds and music moods, art's big spell scenes merged. Lead drew terrain in play.js: bodies at gy + y, sort by z then gy, sinking in pits (clipped, fading), locals' fade, enemy jump pose, plain terrain blocks for stages with no art, start at stage 0. 385 tests, 98 screens clean.
-Owner, 2026-12-06: stages 4-7 are Prince George's County MD, Randallstown (Baltimore) MD, Olympia Fields (Chicago) IL, Barrett (Houston) TX (overlord). Briefs for all 7 in `docs/LEVELS.md` (drafts). A later version gets different paths to the end.
-Owner's correction: beaten locals lie still 10 s, then fade out (not flash away); art's flash-out is kept as inspiration for the portals between levels.
-Stage backgrounds wait for fight's new layouts; joins on plain or matching scenery (docs/ART.md).
-Not built (fight): statues, the overlord's entrance (stage 7).
+2026-12-06 (eighth merge): fight's stages 1-3 re-laid for Detroit, Eatonville, Harlem with terrain (plain blocks, no stage art; sections and joins in fight's note, copied into docs/LEVELS.md), new story notes (journey.js, ending.js, drafts for the owner); ui's Terrain test option, ending on terrain, 4-7 music moods; art's per-spell symbols and the new US map (4-7 still stand-in spots heading west). 386 tests, 100 screens clean.
+Next: fight lays out 4-7 and adds place names as stage titles; art moves the map's 4-7 spots to the real places and makes the Midjourney plans for stages 1-3; ui renames the old screens scenes (docks, ferry, tree) to the new places.
+Owner's correction stands: beaten locals lie still 10 s, then fade out.
 
 ## Story (owner, 2026-12-06; replaces the Africa story)
 Today's Paradise Valley, Detroit, then Eatonville, Florida, then Harlem, New York: each stage ends at the robots' pizza restaurant, the final fight restores order and the next portal opens. Still 7 stages; 4-7 are Prince George's County MD, Randallstown MD, Olympia Fields IL, Barrett TX (overlord); the funfair is dropped; the pizza-restaurant duel arena stays. Kept: portal, locals fight by mistake, biological aliens, no children as enemies. Locals lie still 10 s then fade out when beaten or knocked into a pit or water; they no longer turn friendly. Briefs: `docs/LEVELS.md`.
