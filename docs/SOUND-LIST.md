@@ -53,17 +53,34 @@ jump attack (research, heroes.md).
 | `dash` | run starts (double tap) | `8bit\dash__pono.ogg` | `ui\swoosh_short__fs563879.ogg` | |
 
 ## Voices
+Dropped 2026-12-06 (owner): `dazed` and `friendly`; locals flash away now and never turn friendly.
 | id | when | pick | backup | notes |
 |---|---|---|---|---|
 | `ouch` | a hero is hit hard or knocked down | `fantasy\male_pain_grunt_a__fs464486.ogg` | `fantasy\male_pain_grunt_b__fs547209.ogg` | all three heroes are men |
 | `herodown` | a hero loses a life | `fantasy\male_death_groan__fs345456.ogg` | | keep it light, not grim |
-| `local` | a local is knocked down (never killed: they sit up dazed) | `fantasy\male_pain_grunt_b__fs547209.ogg` | `fantasy\female_pain_grunt_b__fs796094.ogg` | pitch up or down a little per local |
-| `dazed` | a local sits up dazed | `8bit\stunned__pono.ogg` | `fantasy\dreamy_bells__fs433654.ogg` | trim the bells to 1 s |
-| `friendly` | locals turn friendly when the robots come | `crowd\teens_cheer__0236.ogg` | `crowd\men_shouting_group__fs480805.ogg` | trim |
+| `local` | a local is knocked down | `fantasy\male_pain_grunt_b__fs547209.ogg` | `fantasy\female_pain_grunt_b__fs796094.ogg` | pitch up or down a little per local |
 | `alien` | an alien attacks or is hit | `fantasy\snarl_a__fs471145.ogg` | `fantasy\snarl_b__fs471208.ogg`, `fantasy\growl_short__fs389638.ogg` | random |
 | `alienbite` | an alien's bite attack | `fantasy\monster_bite__fs467701.ogg` | `fantasy\bite_bone_crunch__fs445987.ogg` | |
 | `robot` | an animatronic starts an attack | **gap** | `fantasy\electric_crackle__fs853286.ogg` + `fantasy\metal_click__kenney.ogg` | see requests |
+| `localgone` | a beaten local flashes away (owner: the flash-away sound is a dying cry, as in the old brawlers) | `fantasy\male_death_groan__fs345456.ogg` | `fantasy\female_pain_grunt_a__fs464675.ogg` slowed and pitched down | a big, comic arcade death cry, not grim; pitch up or down a little per local; men's and women's voices by the local's picture (request 4) |
 | `robotdown` | an animatronic is beaten | `fantasy\electric_zap__fs136542.ogg` | `8bit\poof__pono.ogg` | sparks and a fizzle |
+
+## Falling: pits, drops and water (owner, 2026-12-06)
+Anyone who goes into a pit or off a long drop is gone (heroes lose a life). Locals flash away there too;
+the fall sound plays instead of `localgone`, so nobody gets two.
+| id | when | pick | backup | notes |
+|---|---|---|---|---|
+| `fallpit` | anyone falls into a pit or off a kill drop (the trenches, the overpass, the viaduct platform) | **gap** (request 5) | `8bit\pit_fall__pono.ogg` | a cry fading away as they drop out of sight, with a far-off thump at the end; robots get a falling servo whine instead |
+| `splash` | anyone falls in the water (Eatonville's lake) | `nature\water_splash__fs398039.ogg` | `8bit\water_splash__pono.ogg` | trim to 0.8 s; a short cry just before it for people |
+
+## The three places: background touches (stand-in picks, optional)
+Not needed for play; for when the real sound goes in on the PC, quiet under the music between fights.
+| place | what you might hear | picks |
+|---|---|---|
+| Paradise Valley, Detroit | the people-mover going over, traffic on the avenues, a jazz club's door | `city\street__2722.ogg`, `city\car_engine__0291.ogg`, `city\bar_atmosphere__0480.ogg` (all trimmed, low) |
+| Eatonville, Florida | cicadas and birds in the oaks, a church bell, frogs at the lake, the interstate's hum | `nature\night_insects__0425.ogg`, `nature\forest_day_birds__fs788118.ogg`, `horror\church_bell_single__0830.ogg` (trim one strike), `nature\bullfrog_croak__fs558488.ogg` |
+| Harlem, New York | the elevated train overhead, sirens far off, a busy sidewalk | `trains\train_horn_a__0277.ogg`, `city\siren_passage__2029.ogg`, `crowd\outdoor_market__2728.ogg` (all trimmed, low) |
+The run's `go` bell can follow the place later (a people-mover chime, a church bell, a subway chime).
 
 ## Magic: builds, then a big hit on every enemy
 Each hero's spells are their own (art draws the scenes); three sizes cover all the levels.
@@ -108,3 +125,7 @@ Nothing in the library for these. For whoever makes sound (synthesis like the `8
 1. `robot`: an animatronic's attack wind-up: servo whine plus a jerky mechanical clunk, a bit silly (pizza-parlour show robot, not war machine). 0.5 s, three variants.
 2. `robotsong`: a few warbly, out-of-tune notes from a broken animatronic voice box when one is knocked down (no words). 1 s, three variants.
 3. `portal`: the portal opening in the opening scene and at stage ends if the story uses it. 2 s.
+4. `localgone`: dying cries for the locals flashing away, the classic arcade brawler kind (a loud, comic
+   "aaargh"), men's and women's voices, three or four each. 0.6-1 s.
+5. `fallpit`: a cry fading away as someone drops out of sight, with a faint far-off thump. 1 s. Plus a
+   robot version (a servo whine falling away).

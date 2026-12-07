@@ -76,12 +76,27 @@ test("knockdowns, swings, jumps, pickups, lives", () => {
   assert.equal(c.id, "charge"); assert.ok(c.pitch > 1);
 });
 
-test("locals: grunt when knocked, dazed when they leave", () => {
+test("locals: grunt when knocked, a dying cry when they flash away, each voice its own pitch", () => {
   const [w, , e] = scene("soldierA", "local");
   let prev = snapshot(w); e.state = "knocked";
   assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["local"]);
-  prev = snapshot(w); e.state = "leave";
-  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["dazed"]);
+  prev = snapshot(w); e.state = "flash";
+  const [g] = soundEvents(prev, snapshot(w));
+  assert.equal(g.id, "localgone"); assert.ok(g.pitch >= 0.85 && g.pitch <= 1.15);
+  prev = snapshot(w); e.state = "leave"; // walking off is silent now
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), []);
+});
+
+test("falling: a pit cry, a robot's whine, a splash; no dying cry on top", () => {
+  const [w, , e] = scene("soldierA", "local");
+  let prev = snapshot(w); e.fell = "pit"; e.state = "flash";
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["fallpit"]);
+  const [w2, , r] = scene("soldierA");
+  prev = snapshot(w2); r.fell = "pit";
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w2))), ["fallrobot"]);
+  const [w3, h] = scene();
+  prev = snapshot(w3); h.fell = "water";
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w3))), ["splash"]);
 });
 
 test("spells: the cast, then the hit when damage lands, sized by level", () => {

@@ -25,6 +25,7 @@ export function snapshot(w) {
       kind: a.kind, type: a.type, group: a.group ?? null, state: a.state, boss: !!a.boss,
       hp: hpOf(a.health), lives: a.lives, pots: a.pots, magicLevel: a.magicLevel ?? null,
       x: Math.round(a.x ?? 0), y: a.y ?? 0, move: a.move?.name ?? null, riding: a.riding ?? null, calm: !!a.calm, gone: !!a.gone,
+      fell: a.fell ?? null,
     };
   }
   const sp = w.spell;
@@ -38,6 +39,8 @@ export function snapshot(w) {
 
 const robot = (a) => a.kind === "enemy" && a.group !== "local" && ROBOTS.has(a.type);
 const alien = (a) => a.kind === "enemy" && a.group !== "local" && a.type !== "thief" && !ROBOTS.has(a.type);
+const LOCAL_GONE = new Set(["flash", "dazed"]);
+const voicePitch = (id) => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 0.85 + (h % 7) * 0.05; };
 const KNOCKED = new Set(["knocked", "fly", "thrown"]);
 export const SWINGS = { slash: "swing", jab: "swing2", comboHit: "swing", finisher: "finisher", heavySwing: "heavy", jumpAttack: "jumpatk", dashJumpThrust: "jumpatk", dashAttack: "jumpatk", backAttack: "swing2", downStab: "swing" };
 
@@ -67,8 +70,11 @@ export function soundEvents(prev, now) {
     if (KNOCKED.has(a.state) && !KNOCKED.has(b.state) && a.group === "local") add("local");
     // Beaten.
     if (a.state === "dead" && b.state !== "dead") add(robot(a) ? "robotdown" : "thud");
-    if (a.state === "leave" && b.state !== "leave" && a.group === "local") add("dazed");
-    if (a.state === "cheer" && b.state !== "cheer") add("friendly");
+    // Falling into a hole (fight sets `fell`: "pit" or "water"): this replaces any dying cry.
+    if (a.fell && !b.fell) add(a.fell === "water" ? "splash" : robot(a) ? "fallrobot" : "fallpit");
+    // A beaten local flashes away with a dying cry ("flash"; "dazed" until fight's change lands),
+    // each local's voice a little higher or lower.
+    else if (a.group === "local" && LOCAL_GONE.has(a.state) && !LOCAL_GONE.has(b.state) && !a.fell) add("localgone", voicePitch(id));
     if (a.state === "thrown" && b.state !== "thrown") add("throw");
     // Enemies starting an attack: animatronics whir, aliens snarl.
     if (a.kind === "enemy" && a.move && a.move !== b.move) {
