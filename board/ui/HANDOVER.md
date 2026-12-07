@@ -1,3 +1,3 @@
 # ui handover
-Status: NEXT 1-3 done (branch ui): Terrain test in options, ending on terrain, stages 4-7 music moods; waiting for a new NEXT list.
-- sfx: localgone on "flash", fallpit/fallrobot/splash on `fell` (fight's cb1789d matches).
+Status: NEXT 1-2 done (branch ui): stage scenes for the new places, HUD moved to its own strip on wide screens; waiting for a new NEXT list.
+- SCREENS_DEBUG=1 prints camera and hero positions after an onStage scene.
