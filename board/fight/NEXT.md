@@ -1,2 +1,6 @@
 # fight: NEXT
-- [ ] Wait: the owner is play testing stages 1-3 (main, 2026-12-05). The lead writes new items from the owner's notes. Stage backgrounds and statues stay on hold.
+- [ ] Terrain in the engine (read docs/research/terrain.md; FEATURES "Terrain and the level redesign"). Terrain is plain data in the stage, separate from art: platforms (floor-space parallelogram + height), holes (pits, water), walls. Bodies get height above ground: walk up low steps, jump up onto high ground, drop off edges unhurt. Use research's numbers when they land; until then best guesses in a new tuning group `terrain`, marked guess in docs/TUNING.md.
+- [ ] Falling in a hole: enemies gone, players lose a life and come back on safe ground nearby, beasts gone. Locals are never killed: until the owner decides, keep them out of holes (treat holes as walls for locals). Knockback, throws, dashes carry bodies over edges.
+- [ ] AI: `edgeAware` flag per enemy type; chasers jump up at a player on high ground. Running jumps clear gaps.
+- [ ] A test stage (Options "Start at stage": "Terrain test") with a step, high ground, a bridge over water, and a two-pit arena, plus sim tests for each rule. Draw it plainly (blocks are fine). Note to lead when ready; ask art (note) for anything drawn.
+- [ ] Don't re-lay stages 1-3 yet: the owner is redesigning every stage in a new setting; the lead will send layouts.
