@@ -1,4 +1,4 @@
 # ui: NEXT
-- [x] Options "Start at stage": add "Terrain test" (stage 0, STAGES[0], kept out of Object.keys); play.js already starts at 0. Add a screens scene for it at both sizes.
-- [x] game/screens/scenes.js ending: draw heroes at (h.gy || 0) + h.y like play.js now does.
-- [x] Music and sound moods for stages 4-7 in docs/MUSIC-REQUEST.md (Prince George's County MD, Randallstown MD, Olympia Fields IL, Barrett TX; docs/LEVELS.md). Drafts for the owner.
+Lead merged your terrain option, ending fix and 4-7 moods (8e2bb49).
+- [ ] tools/screens.mjs: rename and re-aim the old stage scenes (stage3-docks, stage3-ferry, stage3-tree and the like) at the new sections: Detroit's rail cut and overpass, Eatonville's lakeshore, Harlem's stoops, trenches and viaduct platform. Both sizes.
+- [ ] Check the HUD and touch buttons over stages with height (bodies drawn higher on platforms, sinking into pits): nothing hidden under the HUD.
