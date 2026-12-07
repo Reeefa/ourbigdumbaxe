@@ -8,12 +8,14 @@
 import { STOPS as ART_STOPS } from "../art/map.js";
 export const STOPS = Object.fromEntries(ART_STOPS.map((s) => [s.stage, { x: s.x, y: s.y, label: s.place }]));
 
-// After stage n (the key), on the way to stage n + 1. The owner's places so far: 1 the portal town,
-// 2 a riverside market, 3 a fishing village (by ferry), 7 an abandoned funfair; 4-6 not chosen yet.
+// After stage n (the key), on the way to stage n + 1. The owner's places (docs/LEVELS.md, 2026-12-06):
+// 1 Paradise Valley, Detroit; 2 Eatonville, Florida; 3 Harlem, New York; 4 Prince George's County, Maryland;
+// 5 Randallstown, Maryland; 6 Olympia Fields, Illinois; 7 Barrett, Texas (the overlord). Each stage ends at
+// the robots' pizza restaurant: the fight there restores order and opens the next portal.
 export const NOTES = {
-  1: "The robots ran for the river. We follow them to the market at first light.",
-  2: "The market is ours again. We take the ferry across to a fishing village.",
-  3: "The village is safe. Their tracks lead on, away from the water.",
-  4: "Closer now. At night we hear a far-off tune, wobbly and out of tune.",
-  5: "Lights ahead: an old funfair, long shut. Their boss is in there.",
+  1: "Order is back in Detroit. A new portal hums by the pizza ovens. Next: Eatonville.",
+  2: "Eatonville can breathe again. The next portal pulls us north, to Harlem.",
+  3: "Harlem's lights are back on. The portal points south, to Maryland.",
+  4: "Prince George's County is quiet. The trail runs on to Randallstown.",
+  5: "Randallstown is safe. The next portal drags us west, to the edge of Chicago.",
 };

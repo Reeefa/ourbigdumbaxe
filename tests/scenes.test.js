@@ -232,8 +232,8 @@ test("map: the marker follows art's dotted route; notes fit; box never covers th
     for (const s of [STOPS[from], STOPS[from + 1]]) assert.ok(s.y < top - 6 || s.y > top + 48, `stop under the box on leg ${from}`);
     assert.ok(wrap(NOTES[from], 52).length <= 2);
   }
-  assert.ok(NOTES[2].includes("ferry") && NOTES[2].includes("fishing village"));
-  assert.ok(NOTES[5].includes("funfair"));
+  assert.ok(NOTES[1].includes("Eatonville") && NOTES[2].includes("Harlem")); // the owner's places (docs/LEVELS.md)
+  assert.ok(!Object.values(NOTES).some((n) => n.includes("funfair")));
 });
 
 test("stand-in sound for the rest: thieves, throws, enemy attacks, ridden steps, tally, map, morning", () => {

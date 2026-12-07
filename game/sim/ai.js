@@ -121,6 +121,13 @@ export function think(world, e) {
 
   // A hero up on high ground: get close underneath, then jump up at it (research: terrain.md).
   if (world.terrain && !e.riding && jumpUp(world, e, h, adx, adz)) return null;
+  // A hero down below: head straight for it and step off the edge (the drop is harmless).
+  if (world.terrain && !e.riding && h.y <= 0 && feet(e) - (h.gy ?? 0) > tuning.terrain.stepUp) {
+    const v = speedOf(e);
+    if (adx > 2) e.x += Math.sign(h.x - e.x) * Math.min(adx, v.x);
+    if (adz > 1) e.z += Math.sign(h.z - e.z) * Math.min(adz, v.z);
+    setWalk(e); return null;
+  }
 
   if (Math.sign(dx || side) !== side) return wrongSide(world, e, h, side, v);
 

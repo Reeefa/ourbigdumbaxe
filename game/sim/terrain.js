@@ -95,10 +95,15 @@ function settleOne(w, a, [px, pz]) {
   const f = feet(a);
   // Blocked: try keeping the sideways move, then the depth move, else stay put.
   // Knocked and thrown bodies lose their speed against a face and slide down it; a jump keeps going.
+  // Put somewhere it can't be (spawned or set down inside raised ground): onto the top, not stuck.
+  if (!canStand(w, a, a.x, a.z, f) && !canStand(w, a, px, pz, f) && !groundAt(w.terrain, a.x, a.z).wall) {
+    a.gy = groundAt(w.terrain, a.x, a.z).h; a.y = 0;
+    return;
+  }
   if (!canStand(w, a, a.x, a.z, f)) {
     const stop = ["knocked", "thrown", "bounce"].includes(a.state);
     if (canStand(w, a, a.x, pz, f)) { a.z = pz; if (stop) a.vz = 0; }
-    else if (canStand(w, a, px, a.z, f)) { a.x = px; if (stop) a.vx = 0; }
+    else if (canStand(w, a, px, a.z, f)) { a.x = px; if (stop) a.vx = 0; climb(w, a, px); }
     else { a.x = px; a.z = pz; if (stop) { a.vx = 0; a.vz = 0; } }
   }
   const g = groundAt(w.terrain, a.x, a.z);
@@ -109,6 +114,15 @@ function settleOne(w, a, [px, pz]) {
   if (g.hole && a.y <= 0) { startPit(w, a, g.hole); return; }
   if (!g.hole && a.y <= 0 && a.kind !== "pickup") a.safe = { x: a.x, z: a.z, gy: a.gy };
   if (a.y > 0 && !ownsAir(a) && a.kind !== "pickup") drop(a);
+}
+
+// An enemy walking into a face it can't step up: it jumps up (tuning.terrain.enemyJump), then waits.
+function climb(w, a, px) {
+  const J = TR().enemyJump, dir = Math.sign(a.facing || 1);
+  if (a.kind !== "enemy" || a.y > 0 || a.state !== "walk" || (a.jumpWait ?? 0) > 0 || a.riding) return;
+  if (groundAt(w.terrain, px + dir * 6, a.z).wall) return;
+  a.state = "jump"; a.t = 0; a.move = null;
+  a.vy = J.up; a.vx = dir * J.sideways * 0.75; a.vz = 0; a.jumpWait = J.wait;
 }
 
 // Off an edge without a jump of its own: a hero falls as from a standing jump (no steering, keeps its

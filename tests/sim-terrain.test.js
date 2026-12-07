@@ -202,3 +202,24 @@ test("the terrain test stage: every piece is there and a bot plays it through wi
   for (let i = 0; i < 60 * 60 * 10 && !w.stageDone; i++) stepWorld(w, [bot(w, hero(w), i)]);
   assert.equal(w.stageDone, true, `camera at ${w.camera.x}, lock ${w.lock}`);
 });
+
+test("stages 1-3 carry their terrain from docs/LEVELS.md, and nothing is put down in a hole", async () => {
+  const { STAGES } = await import("../game/data/stages.js");
+  const [s1, s2, s3] = [STAGES[1], STAGES[2], STAGES[3]];
+  assert.ok(s1.terrain.platforms.some((p) => p.h > 0 && p.h <= tuning.terrain.stepUp), "stage 1: the jazz block's step");
+  assert.ok(s1.terrain.platforms.some((p) => p.h < 0), "stage 1: the sunken rail cut");
+  assert.ok(s1.terrain.holes.some((p) => p.kind === "pit"), "stage 1: the overpass's open edge");
+  assert.ok(s2.terrain.holes.some((p) => p.kind === "water"), "stage 2: the lake");
+  assert.ok(s2.terrain.platforms.some((p) => p.h > tuning.terrain.stepUp), "stage 2: the embankment");
+  assert.equal(s3.terrain.holes.filter((p) => p.kind === "pit").length, 2, "stage 3: the roadworks trenches");
+  assert.ok(s3.terrain.platforms.some((p) => p.h >= 40), "stage 3: the elevated platform");
+  for (const id of [1, 2, 3]) {
+    const S = STAGES[id];
+    assert.equal(S.art, undefined, `stage ${id}: plain blocks until the new art`);
+    for (const r of S.spawns) {
+      if (r.x === undefined) continue;
+      const g = groundAt(S.terrain, r.x, r.z ?? 40);
+      assert.ok(!g.hole && !g.wall, `stage ${id}: ${r.item ?? r.beast} at ${r.x}`);
+    }
+  }
+});
