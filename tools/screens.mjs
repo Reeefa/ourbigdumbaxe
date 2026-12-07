@@ -109,16 +109,21 @@ const playing = (players, frames) => async (page) => {
 
 // Starts a story game, moves it on to stage `id` (fight's nextStage) and puts the screen at `at`: locks
 // before it count as cleared, spawns before it are skipped, then `frames` frames of play bring in what's there.
-const onStage = (id, at, frames = 120) => async (page) => {
-  await page.evaluate(async ({ id, at, frames }) => {
+// Options: `players` (1-3), `place` [{ dx, z }] puts each hero dx px into the screen at depth z, standing on
+// whatever floor is there (terrain); `still` no walking; `after` code run in the page (with w, heroesOf,
+// groundAt) once the title card has gone, then `afterWait` ms before the shot (for a moment like a fall).
+const onStage = (id, at, frames = 120, opts = {}) => async (page) => {
+  await page.evaluate(async ({ id, at, frames, opts }) => {
     const { startPlay } = await import("./play.js");
     const { stepWorld, heroesOf } = await import("./sim/world.js");
     const { nextStage } = await import("./sim/stage.js");
+    const { groundAt } = await import("./sim/terrain.js");
     const ax = globalThis.__axe;
     ax.menus.close();
-    const heroes = [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }];
+    const all = [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }, { id: "joe", role: "amazon" }];
+    const heroes = all.slice(0, opts.players ?? 2);
     const run = startPlay({ input: ax.input, prefs: null, root: document.querySelector("#app"),
-      settings: { mode: "story", players: 2, heroes, difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" } });
+      settings: { mode: "story", players: heroes.length, heroes, difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto" } });
     globalThis.__screensRun = run;
     const w = run.world;
     w.stageId = id - 1; w.walkIn = null;
@@ -127,14 +132,29 @@ const onStage = (id, at, frames = 120) => async (page) => {
     for (const l of w.locks) if (l.at < at + w.camera.width) l.state = "cleared";
     w.spawnQueue = w.spawnQueue.filter((r) => r.at > at + w.camera.width - 120);
     heroesOf(w).forEach((h, i) => { h.x = at + 90 + i * 30; });
-    for (let i = 0; i < frames; i++) stepWorld(w, heroes.map(() => ({ right: i < 30, attack: i % 40 === 0 })));
-  }, { id, at, frames });
+    for (let i = 0; i < frames; i++) stepWorld(w, heroes.map(() => ({ right: !opts.still && i < 30, attack: i % 40 === 0 })));
+  }, { id, at, frames, opts });
   await page.waitForSelector(".play-screen canvas");
   await sleep(300);
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
   await sleep(2800); // past the stage's title card
   const got = await page.evaluate(() => globalThis.__screensRun.world.stageId);
   if (got !== id) throw new Error(`not on stage ${id} (on ${got})`);
+  // The screen scrolls on by itself while the card shows, so heroes are placed now, against where it is.
+  if (opts.place || opts.after) {
+    await page.evaluate(async ({ place, code }) => {
+      const { heroesOf } = await import("./sim/world.js");
+      const { groundAt } = await import("./sim/terrain.js");
+      const w = globalThis.__screensRun.world;
+      heroesOf(w).forEach((h, i) => {
+        const p = place?.[i];
+        if (p) Object.assign(h, { x: w.camera.x + p.dx, z: p.z, gy: groundAt(w.terrain, w.camera.x + p.dx, p.z).h, y: 0, vx: 0, vy: 0, vz: 0, state: "stand", move: null });
+      });
+      if (code) await new Function("w", "heroesOf", "groundAt", code)(w, heroesOf, groundAt);
+    }, { place: opts.place ?? null, code: opts.after ?? null });
+    await sleep(opts.afterWait ?? 120);
+  }
+  if (process.env.SCREENS_DEBUG) console.log(await page.evaluate(() => { const w = globalThis.__screensRun.world; return JSON.stringify({ cam: w.camera.x, heroes: w.actors.filter((a) => a.kind === 'hero').map((h) => [Math.round(h.x), h.z, h.gy, h.state]) }); }));
 };
 
 // The duel as the menus start it: the arena, then `frames` frames of play after the round card.
@@ -301,10 +321,20 @@ export const SCENES = [
   { name: "title", about: "the first screen the page opens on", run: async (page) => { await page.waitForSelector(".menus .title-screen"); } },
   { name: "play-1p", about: "stage 1, one player (Mike), walked into the market street", run: playing(1, 300) },
   { name: "play-2p", about: "stage 1, two players (Joe and Cretched), at the first locals", run: playing(2, 330) },
-  { name: "stage1-runners", about: "stage 1 by the minibus: two locals run for it as the robots come", run: onStage(1, 384, 40) },
-  { name: "stage3-ferry", about: "stage 3 on the ferry deck, two players, the first soldiers coming", run: onStage(3, 120, 200) },
-  { name: "stage3-docks", about: "stage 3 on the docks' plank ramp, the pot carriers", run: onStage(3, 560, 200) },
-  { name: "stage3-tree", about: "stage 3's end fight under the big tree: the tall soldiers", run: onStage(3, 1501, 160) },
+  // The new places (docs/LEVELS.md, fight's layouts in game/data/stages.js): one shot per section with height.
+  { name: "stage1-peoplemover", about: "Detroit, under the people-mover: two locals run for it as the robots come", run: onStage(1, 480, 40) },
+  { name: "stage1-railcut", about: "Detroit, down in the old rail cut, the stairs back up at the far end", run: onStage(1, 1000, 160, { place: [{ dx: 60, z: 40 }, { dx: 120, z: 60 }] }) },
+  { name: "stage1-overpass", about: "Detroit, the overpass: the open front edge is a kill drop", run: onStage(1, 1300, 160, { place: [{ dx: 80, z: 50 }, { dx: 130, z: 30 }] }) },
+  { name: "stage2-lakeshore", about: "Eatonville, the lakeshore boardwalk, the water along the front", run: onStage(2, 780, 160, { place: [{ dx: 80, z: 54 }, { dx: 130, z: 30 }] }) },
+  { name: "stage2-embankment", about: "Eatonville, up the interstate embankment on the service road", run: onStage(2, 1200, 120, { place: [{ dx: 80, z: 10 }, { dx: 130, z: 50 }] }) },
+  { name: "stage3-stoops", about: "Harlem, brownstone row: one hero up on a stoop", run: onStage(3, 440, 120, { still: true, place: [{ dx: 175, z: 4 }, { dx: 120, z: 50 }] }) },
+  { name: "stage3-trenches", about: "Harlem, the roadworks: two trenches at the front corners, the giants", run: onStage(3, 840, 160, { place: [{ dx: 120, z: 40 }, { dx: 160, z: 30 }] }) },
+  { name: "stage3-viaduct", about: "Harlem, up on the elevated platform under the viaduct", run: onStage(3, 1260, 120, { still: true, place: [{ dx: 100, z: 4 }, { dx: 150, z: 24 }] }) },
+  // HUD and touch buttons over height: the highest point (the platform's back edge) and the lowest (the front
+  // edge, sinking into a trench), three players so the whole HUD is there.
+  { name: "hud-high", about: "HUD check: three players, two up at the back of the elevated platform", run: onStage(3, 1260, 60, { players: 3, still: true, place: [{ dx: 100, z: 0 }, { dx: 160, z: 1 }, { dx: 220, z: 70 }] }) },
+  { name: "hud-sinking", about: "HUD check: three players, one at the front sinking into a trench", run: onStage(3, 840, 60, { players: 3, still: true, place: [{ dx: 200, z: 40 }, { dx: 240, z: 30 }, { dx: 280, z: 30 }],
+    after: "const h = heroesOf(w)[0]; Object.assign(h, { x: 1110, z: 70, gy: 0, y: 0 });", afterWait: 350 }) },
   {
     name: "play-start3",
     about: "play testing: 'Start at stage' 3 in the options, one player, past the title card",

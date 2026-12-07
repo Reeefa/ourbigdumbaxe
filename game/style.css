@@ -193,12 +193,14 @@ button:hover { border-color: var(--accent); }
 .continue.of3 .menu-list > button { padding: 6px 12px; }
 
 /* The game in play (game/play.js): the 320x224 screen scaled up as big as fits, sharp pixels. */
-.play-screen { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: #0b0907; }
-.play-screen canvas { width: min(100vw, calc(100vh * 320 / 224)); height: auto; aspect-ratio: 320 / 224; image-rendering: pixelated; image-rendering: crisp-edges; }
+/* Wide screens: the HUD gets its own strip under the play area (--hud-strip), so it never covers the front of
+   the street, where the pits, water and kill edges are. Phones in portrait have it above (below). */
+.play-screen { --hud-strip: 96px; position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding-bottom: var(--hud-strip); background: #0b0907; }
+.play-screen canvas { width: min(100vw, calc((100vh - var(--hud-strip)) * 320 / 224)); height: auto; aspect-ratio: 320 / 224; image-rendering: pixelated; image-rendering: crisp-edges; }
 .in-play .page-foot, .in-menus .page-foot { display: none; }
 .page-foot { text-align: center; }
 @media (max-width: 700px) and (orientation: portrait) {
-  .play-screen { place-items: start center; padding-top: 92px; }
+  .play-screen { place-items: start center; padding-top: 92px; padding-bottom: 0; }
   .play-screen canvas { width: 100vw; }
 }
 
