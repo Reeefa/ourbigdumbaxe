@@ -60,6 +60,7 @@ const TEST = {
 
 export const STAGES = {
   1: {
+    title: "Paradise Valley, Detroit",
     // Paradise Valley, Detroit (docs/LEVELS.md). Pacing from research (stages.md, stage 1): 7 locks, only the
     // last with the boss wave; the locals (owner's story) add a wave at lock 2. Sections (px along the stage,
     // joins for art): 0-330 the portal in the park (flat; join on the park's low hedge), 330-640 the jazz block
@@ -127,6 +128,7 @@ export const STAGES = {
     ],
   },
   2: {
+    title: "Eatonville, Florida",
     // Eatonville, Florida (docs/LEVELS.md). Pacing from research (stages.md, stage 2): 8 locks, 16 / 20 / 30
     // enemies on easy / normal / hard, mostly knights, a carrier on the sweep beast, 3 pot carriers, 2 pieces of
     // food lying about, hard-only waves at locks 4 and 6, the hulk at the end. Mostly flat; water is the danger.
@@ -203,6 +205,7 @@ export const STAGES = {
     ],
   },
   3: {
+    title: "Harlem, New York",
     // Harlem, New York (docs/LEVELS.md): the most vertical stage. Pacing from research (stages.md, stage 3):
     // 8 locks with no waves until the last, 18 / 21 / 23 enemies on easy / normal / hard, soldiers getting
     // tougher (variants 1, 3, 5), 2 pot carriers, two giants mid-stage in the extra slots, and 3-4 tall soldiers
@@ -274,6 +277,256 @@ export const STAGES = {
         { kind: "tallSoldier", variant: 2, side: "left", z: 36 },
         { kind: "tallSoldier", variant: 2, side: "left", z: 64 },
       ]] },
+    ],
+  },
+  4: {
+    // Prince George's County, Maryland (docs/LEVELS.md). Pacing from research (stages.md, stage 4): 8 locks,
+    // 21 / 21 / 26 enemies on easy / normal / hard, knights from the screen edge early, 4 pieces of food, a pot
+    // carrier on a tail beast, tall soldiers, hard-only waves at locks 5 and 7, two giants at the end.
+    // Positions: locks at the original's camera stops + 320 (ours count the screen's right edge).
+    // Sections (joins for art): 0-560 the portal at the harbour (brick promenade; a broken railing at the
+    // front-left is the early gap into the water; join on open water), 560-960 the observation wheel plaza (flat;
+    // food up on a raised planter wall at the back; join on the plain planter wall), 960-1440 the shopping street
+    // (a garage ramp climbs at the back to its first deck: high ground; join on the garage's plain concrete side),
+    // 1440-1860 the train platform (steps up; the platform edge drops to the tracks, a pit; join on the plain
+    // platform canopy), 1860-2048 the robots' pizza restaurant on a townhouse-row corner (final fight).
+    title: "Prince George's County, Maryland",
+    length: 2048,
+    street: { top: 147, depth: 72 },
+    terrain: {
+      platforms: [
+        { x: [620, 760], z: [0, 14], h: 24 },             // the planter wall (food on top)
+        { x: [1100, 1130], z: [0, 24], h: 8 },            // the garage ramp
+        { x: [1130, 1160], z: [0, 24], h: 16 },
+        { x: [1160, 1400], z: [0, 24], h: 24 },           // the garage's first deck
+        { x: [1480, 1496], z: [0, 44], h: 8 },            // steps up to the train platform
+        { x: [1496, 1512], z: [0, 44], h: 16 },
+        { x: [1512, 1840], z: [0, 44], h: 24 },           // the platform
+      ],
+      holes: [
+        { x: [300, 380], z: [54, 72], kind: "water" },    // the broken railing at the harbour
+        { x: [1512, 1840], z: [44, 72], kind: "pit" },    // the tracks below the platform edge
+      ],
+    },
+    spawns: [
+      // The harbour.
+      { at: 320, kind: "knight", variant: 1, side: "right", z: 30 },
+      { at: 320, item: "meat", x: 200, z: 40 },
+      // The wheel plaza.
+      { at: 560, kind: "knight", variant: 1, side: "right", z: 24 },
+      { at: 608, kind: "knight", variant: 1, side: "left", z: 50 },
+      { at: 608, item: "bread", x: 690, z: 6 },          // up on the planter wall
+      { at: 744, kind: "knight", variant: 1, side: "right", z: 34 },
+      { at: 760, kind: "knight", variant: 1, side: "left", z: 56 },
+      { at: 792, kind: "knight", variant: 1, side: "right", z: 20 },
+      { at: 800, item: "meat", x: 860, z: 40 },
+      { at: 800, item: "bread", x: 880, z: 56 },
+      { at: 896, kind: "knight", variant: 1, side: "right", z: 46 },
+      // The shopping street.
+      { at: 1120, kind: "tallSoldier", variant: 2, side: "right", z: 30 },
+      { at: 1120, kind: "soldierB", variant: 5, side: "left", z: 56, flag: 3 },
+      { at: 1232, kind: "soldierA", variant: 5, side: "right", z: 20 },
+      { at: 1232, kind: "soldierA", variant: 5, side: "right", z: 52 },
+      { at: 1376, kind: "tallSoldier", variant: 2, side: "right", z: 40 },
+      { at: 1408, kind: "tallSoldier", variant: 2, side: "left", z: 60 },
+      // The train platform.
+      { at: 1648, kind: "thrower", beast: "tailBeast", side: "right", z: 30 },
+      { at: 1648, kind: "tallSoldier", variant: 1, side: "right", z: 16 },
+      { at: 1728, kind: "tallSoldier", variant: 1, side: "right", z: 20 },
+      { at: 1856, kind: "tallSoldier", variant: 1, side: "right", z: 30 },
+      { at: 1856, kind: "tallSoldier", variant: 1, side: "left", z: 36 },
+      // The townhouse corner.
+      { at: 1952, kind: "tallSoldier", variant: 1, side: "right", z: 24 },
+      { at: 1952, kind: "tallSoldier", variant: 1, side: "right", z: 56 },
+    ],
+    locks: [
+      { at: 544 },
+      { at: 736 },
+      { at: 976 },
+      { at: 1248 },
+      { at: 1472, waves: [[
+        { kind: "tallSoldier", variant: 2, side: "right", z: 30, flag: 3 },
+        { kind: "tallSoldier", variant: 2, side: "left", z: 56, flag: 3 },
+      ]] },
+      { at: 1712 },                                       // on the train platform
+      { at: 1888, waves: [[
+        { kind: "soldierB", variant: 5, side: "right", z: 24, flag: 3 },
+        { kind: "soldierA", variant: 5, side: "left", z: 36, flag: 3 },
+      ]] },
+      // The pizza restaurant: two giants walk in.
+      { at: 2048, final: true, waves: [[
+        { kind: "giant", variant: 1, side: "right", z: 30, boss: true },
+        { kind: "giant", variant: 1, side: "right", z: 56, extra: true },
+      ]] },
+    ],
+  },
+  5: {
+    // Randallstown, Maryland (docs/LEVELS.md). Pacing from research (stages.md, stage 5): 8 locks, 21 / 26 / 28
+    // enemies, three beast riders (a tail beast; sweep beasts), 4 pot carriers, two giants mid-stage, and at the
+    // end two hulks (easy: one hulk and 3 soldiers). Locks at the original's camera stops + 320.
+    // Sections (joins for art): 0-560 the portal on the commercial road (strip malls, a bus shelter; flat; join
+    // on a plain stretch of car-park railing), 560-900 the park (flat; join on open sky over the trees), 900-1180
+    // the reservoir shore (water along the front; join on open water), 1180-1520 the dam road (narrow, a sheer
+    // drop off the near side; join on the dam's plain parapet), 1520-1728 the robots' pizza restaurant at a
+    // shopping centre (final fight).
+    title: "Randallstown, Maryland",
+    length: 1728,
+    street: { top: 147, depth: 72 },
+    terrain: {
+      holes: [
+        { x: [920, 1180], z: [56, 72], kind: "water" },   // the reservoir along the shore
+        { x: [1200, 1500], z: [40, 72], kind: "pit" },    // off the near side of the dam road
+      ],
+    },
+    spawns: [
+      // The commercial road.
+      { at: 528, kind: "tallSoldier", variant: 2, side: "right", z: 24 },
+      { at: 528, kind: "tallSoldier", variant: 2, side: "right", z: 44, flag: 3 },
+      { at: 528, kind: "tallSoldier", variant: 2, side: "left", z: 36 },
+      // The park.
+      { at: 592, kind: "soldierB", variant: 3, side: "right", z: 30, flag: 2 },
+      { at: 656, kind: "soldierB", variant: 3, side: "left", z: 50, flag: 2 },
+      { at: 656, kind: "soldierA", variant: 3, beast: "tailBeast", side: "right", z: 40 },
+      { at: 736, kind: "thrower", variant: 2, beast: "sweepBeast", side: "right", z: 24 },
+      { at: 736, kind: "soldierA", variant: 3, beast: "sweepBeast", side: "right", z: 50 },
+      { at: 736, kind: "soldierB", variant: 3, side: "left", z: 36 },
+      { at: 736, kind: "soldierB", variant: 3, side: "left", z: 60 },
+      { at: 864, kind: "soldierA", variant: 3, side: "right", z: 30 },
+      { at: 928, kind: "soldierB", variant: 3, side: "right", z: 50 },
+      // The reservoir shore.
+      { at: 944, kind: "thrower", side: "right", z: 36 },
+      { at: 1088, kind: "thrower", beast: "sweepBeast", side: "right", z: 30 },
+      { at: 1120, kind: "thrower", side: "left", z: 44 },
+      // The dam road.
+      { at: 1216, kind: "soldierA", variant: 2, side: "right", z: 24 },
+      { at: 1256, kind: "soldierB", variant: 2, side: "right", z: 30, flag: 2 },
+      { at: 1344, kind: "giant", variant: 1, side: "right", z: 16, extra: true },
+      { at: 1344, kind: "giant", variant: 1, side: "right", z: 32, extra: true },
+      { at: 1408, kind: "soldierA", variant: 2, side: "right", z: 20 },
+      { at: 1472, kind: "soldierA", variant: 2, side: "right", z: 30, flag: 2 },
+      { at: 1472, kind: "soldierA", variant: 2, side: "left", z: 50 },
+      // The shopping centre.
+      { at: 1648, kind: "soldierA", variant: 4, side: "right", z: 30, flag: 2 },
+      { at: 1648, kind: "soldierB", variant: 4, side: "right", z: 50, flag: 2 },
+      { at: 1648, kind: "soldierB", variant: 4, side: "left", z: 20, flag: 2 },
+      { at: 1696, kind: "soldierB", variant: 4, side: "right", z: 60, flag: 3 },
+    ],
+    locks: [
+      { at: 544 },
+      { at: 656 },
+      { at: 768 },
+      { at: 928 },
+      { at: 1152 },                                       // on the reservoir shore
+      { at: 1376 },                                       // on the dam road: stay low, they walk off
+      { at: 1504 },
+      // The shopping centre: two hulks (easy: one, and three soldiers).
+      { at: 1728, final: true, waves: [[
+        { kind: "hulk", variant: 3, side: "right", z: 30, boss: true, flag: 2 },
+        { kind: "hulk", variant: 3, side: "left", z: 56, extra: true, flag: 2 },
+        { kind: "hulk", variant: 2, side: "right", z: 40, boss: true, flag: 1 },
+        { kind: "soldierA", variant: 2, side: "left", z: 20, flag: 1 },
+        { kind: "soldierB", variant: 2, side: "left", z: 60, flag: 1 },
+        { kind: "soldierB", variant: 2, side: "right", z: 64, flag: 1 },
+      ]] },
+    ],
+  },
+  6: {
+    // Olympia Fields, Illinois (docs/LEVELS.md). Pacing from research (stages.md, stage 6; not played on easy):
+    // 8 locks, 31 / 36 enemies on normal / hard, 6 pot carriers, giants at locks 2 and 3, knights, and 3 tall
+    // soldiers with the hulk at the end. Locks at the original's camera stops + 320.
+    // Sections (joins for art): 0-600 the portal at the station (the raised commuter platform, high ground,
+    // stairs down to the street; join on the plain embankment wall), 600-1000 village lawns (flat; join on open
+    // lawn and sky), 1000-1400 the creek (down a bank into the forest preserve, the creek at the bottom-right
+    // corner is the gap; join on plain woods), 1400-1860 the golf course (a fairway, then the clubhouse
+    // terrace steps: a cramped fight; join on the terrace's plain stone balustrade), 1860-2080 the robots'
+    // pizza restaurant in the village shops (final fight).
+    title: "Olympia Fields, Illinois",
+    length: 2080,
+    street: { top: 147, depth: 72 },
+    terrain: {
+      platforms: [
+        { x: [0, 360], z: [0, 30], h: 32 },               // the station platform
+        { x: [360, 372], z: [0, 30], h: 24 },             // its stairs down
+        { x: [372, 384], z: [0, 30], h: 16 },
+        { x: [384, 396], z: [0, 30], h: 8 },
+        { x: [1040, 1400], z: [0, 72], h: -16 },          // down the bank into the preserve
+        { x: [1380, 1400], z: [0, 24], h: -8 },           // a step back up at the far end
+        { x: [1680, 1700], z: [0, 36], h: 8 },            // the clubhouse terrace steps
+        { x: [1700, 1720], z: [0, 36], h: 16 },
+        { x: [1720, 1860], z: [0, 36], h: 24 },           // the terrace
+      ],
+      holes: [
+        { x: [1300, 1390], z: [50, 72], kind: "water" },  // the creek, bottom-right corner
+      ],
+    },
+    spawns: [
+      // The station.
+      { at: 544, kind: "thrower", variant: 2, side: "right", z: 30, flag: 2 },
+      { at: 544, kind: "thrower", variant: 2, side: "left", z: 50, flag: 2 },
+      { at: 560, kind: "thrower", variant: 2, side: "right", z: 60, flag: 2 },
+      { at: 640, kind: "soldierA", variant: 3, side: "right", z: 24, flag: 2 },
+      { at: 640, kind: "soldierA", variant: 3, side: "right", z: 44, flag: 3 },
+      { at: 640, kind: "soldierB", variant: 3, side: "left", z: 56, flag: 2 },
+      { at: 656, kind: "tallSoldier", side: "right", z: 36, flag: 2 },
+      // Village lawns.
+      { at: 800, kind: "soldierB", variant: 5, side: "right", z: 24, flag: 2 },
+      { at: 800, kind: "soldierB", variant: 5, side: "left", z: 56, flag: 2 },
+      { at: 896, kind: "soldierA", variant: 5, side: "right", z: 40, flag: 3 },
+      { at: 928, kind: "tallSoldier", variant: 2, side: "right", z: 30, flag: 2 },
+      { at: 928, kind: "tallSoldier", variant: 2, side: "left", z: 60, flag: 2 },
+      // The creek.
+      { at: 1120, kind: "knight", variant: 1, side: "right", z: 30, flag: 3 },
+      { at: 1120, kind: "knight", variant: 1, side: "right", z: 46, flag: 2 },
+      { at: 1184, kind: "knight", variant: 1, side: "left", z: 40, flag: 2 },
+      { at: 1312, kind: "knight", variant: 1, side: "right", z: 20, flag: 2 },
+      { at: 1392, kind: "thrower", side: "right", z: 30, flag: 2 },
+      // The golf course.
+      { at: 1472, kind: "thrower", side: "right", z: 44, flag: 2 },
+      { at: 1472, kind: "thrower", side: "left", z: 20, flag: 2 },
+      { at: 1536, kind: "knight", variant: 2, side: "right", z: 24 },
+      { at: 1536, kind: "knight", variant: 2, side: "right", z: 44 },
+      { at: 1536, kind: "knight", variant: 2, side: "left", z: 60 },
+      { at: 1760, kind: "tallSoldier", variant: 1, side: "right", z: 20, flag: 3 },
+      { at: 1760, kind: "soldierA", variant: 4, side: "right", z: 50, flag: 2 },
+      { at: 1760, kind: "soldierB", variant: 4, side: "left", z: 40, flag: 2 },
+      // The village shops.
+      { at: 1984, kind: "soldierA", variant: 4, side: "right", z: 30, flag: 2 },
+      { at: 1984, kind: "soldierB", variant: 4, side: "right", z: 50, flag: 2 },
+      { at: 1984, kind: "soldierB", variant: 4, side: "left", z: 20, flag: 2 },
+    ],
+    locks: [
+      { at: 592 },
+      { at: 656, waves: [[
+        { kind: "giant", variant: 2, side: "right", z: 30, extra: true, flag: 3 },
+        { kind: "giant", variant: 2, side: "right", z: 56, extra: true, flag: 2 },
+      ]] },
+      { at: 1024, waves: [[
+        { kind: "giant", variant: 2, side: "right", z: 30, extra: true, flag: 2 },
+        { kind: "giant", variant: 2, side: "left", z: 56, extra: true, flag: 2 },
+      ]] },
+      { at: 1376 },                                       // in the preserve, by the creek
+      { at: 1472 },
+      { at: 1632 },
+      { at: 1792 },                                       // the clubhouse terrace steps
+      // The village shops: three tall soldiers and the hulk.
+      { at: 2080, final: true, waves: [[
+        { kind: "tallSoldier", variant: 1, side: "right", z: 24, flag: 2 },
+        { kind: "tallSoldier", variant: 1, side: "left", z: 40, flag: 2 },
+        { kind: "tallSoldier", variant: 1, side: "right", z: 60, flag: 2 },
+        { kind: "hulk", variant: 4, side: "right", z: 40, boss: true, flag: 2 },
+      ]] },
+    ],
+  },
+  7: {
+    // Barrett, Texas (docs/LEVELS.md): like the original's final stage, one short flat arena (480 px, one lock)
+    // and the overlord alone, with the knights it summons (research: stages.md, bosses.md). The walk up to the
+    // robots' biggest pizza restaurant, their headquarters; the fight in its car park. No sections: one piece.
+    title: "Barrett, Texas",
+    length: 480,
+    street: { top: 147, depth: 72 },
+    spawns: [],
+    locks: [
+      { at: 480, final: true, waves: [[{ kind: "overlord", side: "right", z: 40, boss: true }]] },
     ],
   },
 };

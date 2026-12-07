@@ -20,7 +20,7 @@ import { endOf } from "./combat.js";
 const TR = () => tuning.terrain;
 
 const inside = (p, x, z) => {
-  if (z < p.z[0] || z >= p.z[1]) return false;
+  if (z < p.z[0] || z > p.z[1]) return false; // depth end included, so a hole reaching the street's edge has no gap
   const s = (p.skew ?? 0) * (z - p.z[0]);
   return x >= p.x[0] + s && x < p.x[1] + s;
 };
@@ -112,13 +112,18 @@ function settleOne(w, a, [px, pz]) {
   }
   // Over a hole on the ground: in.
   if (g.hole && a.y <= 0) { startPit(w, a, g.hole); return; }
-  if (!g.hole && a.y <= 0 && a.kind !== "pickup") a.safe = { x: a.x, z: a.z, gy: a.gy };
+  // Safe ground to come back to: not right on the lip of a hole.
+  if (!g.hole && a.y <= 0 && a.kind !== "pickup" && clearOfHoles(w, a.x, a.z)) a.safe = { x: a.x, z: a.z, gy: a.gy };
   if (a.y > 0 && !ownsAir(a) && a.kind !== "pickup") drop(a);
 }
 
 // An enemy walking into a face it can't step up: it jumps up (tuning.terrain.enemyJump), then waits.
 function climb(w, a, px) {
   const J = TR().enemyJump, dir = Math.sign(a.facing || 1);
+  // A charge that runs into a face ends there.
+  if (a.kind === "enemy" && (a.state === "rush" || (a.state === "dash" && !a.move?.leaping && a.move?.phase !== "air"))) {
+    a.state = "stand"; a.t = 0; a.move = null; return;
+  }
   if (a.kind !== "enemy" || a.y > 0 || a.state !== "walk" || (a.jumpWait ?? 0) > 0 || a.riding) return;
   if (groundAt(w.terrain, px + dir * 6, a.z).wall) return;
   a.state = "jump"; a.t = 0; a.move = null;
@@ -137,6 +142,8 @@ function drop(a) {
   a.y += a.dropV;
   if (a.y <= 0) { a.y = 0; a.dropV = 0; }
 }
+
+const clearOfHoles = (w, x, z) => [[-20, 0], [20, 0], [0, -12], [0, 12]].every(([dx, dz]) => !groundAt(w.terrain, x + dx, z + dz).hole);
 
 // The closest spot sideways that isn't a hole or a wall (for bodies that never stood anywhere safe).
 function nearestGround(w, x, z) {

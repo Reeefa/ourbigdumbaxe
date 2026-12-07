@@ -3,7 +3,7 @@
 
 import { tuning } from "../tuning.js";
 import { endOf, makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, touches, throwActor } from "./combat.js";
-import { think } from "./ai.js";
+import { think, speedOf } from "./ai.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
 import { BOSS_MOVES, overlordChoice, startBossMove, stepBossMove } from "./boss.js";
@@ -186,9 +186,16 @@ function edgeGuard(world, e, x0, z0) {
   const offEdge = !g.hole && g.h < floor - T.stepUp && h && (h.gy ?? 0) >= floor;
   if (!offEdge && !(g.hole && T.edgeAware.includes(e.type))) return;
   const bad = (x, z) => { const q = groundAt(world.terrain, x, z); return q.hole ? T.edgeAware.includes(e.type) || offEdge : q.h < floor - T.stepUp; };
-  const zOk = !bad(x0, e.z);
+  const zOk = !bad(x0, e.z), x1 = e.x;
   e.atEdge = world.frame;
   e.x = x0; if (!zOk) e.z = z0;
+  // Held back in x: slide in depth toward the nearest lane it could walk on, to go round.
+  if (e.z === z0 && x1 !== x0) {
+    for (let d = 2; d <= 72; d += 2) {
+      const to = [z0 - d, z0 + d].find((z) => z >= (world.bounds?.zMin ?? 0) && z <= (world.bounds?.zMax ?? 72) && !bad(x1, z));
+      if (to !== undefined) { e.z += Math.sign(to - z0) * Math.min(d, speedOf(e).z); break; }
+    }
+  }
   if (e.state === "rush" || (e.state === "dash" && !e.move?.leaping && e.move?.phase !== "air")) { e.state = "stand"; e.t = 0; e.move = null; }
 }
 

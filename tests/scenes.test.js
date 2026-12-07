@@ -21,7 +21,7 @@ test("title card slides in, holds, fades out", () => {
   assert.equal(titleCardAt(0).alpha, 0);
   assert.deepEqual(titleCardAt(S.titleIn + 1), { slide: 0, alpha: 1, done: false });
   assert.equal(titleCardAt(S.titleIn + S.titleHold + S.titleOut).done, true);
-  assert.deepEqual(titleCardText(1), { top: "Stage 1", sub: "" });
+  assert.deepEqual(titleCardText(1), { top: "Stage 1", sub: "Paradise Valley, Detroit" }); // the place (owner, 2026-12-06)
 });
 
 test("stage-clear tally counts every player up together, then holds", () => {

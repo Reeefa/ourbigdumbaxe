@@ -14,6 +14,9 @@ export function bot(w, h, i) {
 // Terrain sense for the bot: steer round pits and water to a lane with ground ahead (a bridge), and jump
 // up onto high ground it walks into.
 function onTerrain(w, h, inp, i) {
+  // Never step up or down in depth into a hole.
+  const dz = inp.down ? 1 : inp.up ? -1 : 0;
+  if (dz && h.y <= 0 && groundAt(w.terrain, h.x, h.z + dz * 6).hole) inp = { ...inp, up: false, down: false };
   const dir = inp.right ? 1 : inp.left ? -1 : 0;
   if (!dir || h.y > 0) return inp;
   const ahead = (z, d = 28) => groundAt(w.terrain, h.x + dir * d, z);
@@ -45,6 +48,13 @@ function plain(w, h, i) {
   const lane = adx > 60 ? (t.z > 36 ? t.z - 14 : t.z + 14) : t.z, dl = lane - h.z;
   if (Math.abs(dl) >= 4) inp[dl > 0 ? "down" : "up"] = true;
   const toward = side > 0 ? "right" : "left", away = side > 0 ? "left" : "right";
+  // On another level (terrain): go to it, down off the edge or jumping up, rather than swinging at air.
+  if (w.terrain && t.y <= 0 && Math.abs((t.gy ?? 0) - (h.gy ?? 0)) > tuning.terrain.stepUp) {
+    const go = { [toward]: adx > 1 };
+    if (Math.abs(dz) >= 1) go[dz > 0 ? "down" : "up"] = true;
+    if ((t.gy ?? 0) > (h.gy ?? 0) && adx < 40 && i % 2 === 0) go.jump = true;
+    return go;
+  }
   if (adx > 34) inp[toward] = true;
   else if (adx < 18 && Math.abs(h.x - (side > 0 ? w.bounds.xMin : w.bounds.xMax)) > 4) inp[away] = true; // step back to swing room
   else if (Math.abs(dz) < 8 && i % 2 === 0) { inp.attack = true; inp[toward] = true; } // swing (pressing toward faces it)
