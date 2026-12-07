@@ -1,3 +1,3 @@
-Status: seventh merge done (terrain, sound, spells); stages 4-7 places in; all 7 briefs drafted in docs/LEVELS.md.
+Status: eighth merge done (stages 1-3 in the new places, terrain option, US map, spell symbols).
 
-Play.js draws terrain. Fight lays out stages; art does map, portal and Midjourney plans; ui adds the terrain test menu entry; research measures terrain.
+Next: fight 4-7 and stage titles; art map 4-7 and Midjourney plans for 1-3; ui screens scenes for the new sections; research terrain numbers.
