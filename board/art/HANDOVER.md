@@ -1,6 +1,6 @@
 # art handover
-Status: flash-out for locals pushed on branch art (4b3759c); next is the map with Detroit, Eatonville and Harlem.
-- tools/art/flashout.mjs makes game/art/flashout.js; play.js and fight still need to use it (notes sent to lead and fight).
+Status: big spell scenes pushed on branch art (411329f); next is the map with Detroit, Eatonville and Harlem.
+- Owner: beaten locals lie still 10 s then fade out (fight/renderer); flashout.js kept as inspiration for portals between levels.
+- spells.js has a pixel kit: flame, bolt, circle, ring, rays, embers, debris, stoneSpike, fissure.
 - Dazed pictures still in enemies.js; drop them once nothing uses them.
-- tools/art/tween.mjs drives in-betweens and smears for enemies; heroes have their own resolve in heroes.mjs.
 - Stage backgrounds wait for fight's stage 1-3 layouts.
