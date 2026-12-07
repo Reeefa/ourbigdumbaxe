@@ -32,9 +32,9 @@ A box is ticked when it's on `main` and tested.
 - [x] Knock riders off and take their beast
 
 ## Story (owner, 2026-12-03)
-- [ ] The heroes and the animatronics come through a portal into Africa
-- [x] Locals fight the heroes by mistake and are never killed: knocked down, sit up dazed, get up
-- [x] When the robots show up, the locals turn friendly
+- [ ] The heroes and the robots come through a portal to Paradise Valley, Detroit (today); each stage ends at the robots' pizza restaurant, where the final fight restores order and the next portal opens: Eatonville, Florida, then Harlem, New York (owner, 2026-12-06; was Africa)
+- [x] Locals fight the heroes by mistake and are never killed
+- [ ] Beaten locals, and locals knocked into a pit or water, flash away (owner, 2026-12-06; replaces sitting up dazed, and locals no longer turn friendly)
 - [x] Biological aliens in the roster, a good variety of enemies; no children as enemies (gulper, stalker, spore in stages 1-3; skitter drawn, not placed yet)
 
 ## Enemies and stages
@@ -52,7 +52,7 @@ Notes: `docs/research/terrain.md`.
 - [ ] Knockback, throws and dashes carry bodies over edges and into holes
 - [ ] Some enemy types avoid holes (edge-aware); enemies jump up at a player on high ground
 - [ ] Running jumps clear gaps
-- [ ] Every stage redesigned start to finish in the new setting (stages 1-7), final arena and duel flat
+- [ ] Every stage redesigned start to finish in the new setting (stages 1-7; briefs in `docs/LEVELS.md`); duel arena (pizza restaurant) stays and stays flat; the funfair is dropped
 - [ ] Original's terrain numbers measured (heights, step, gap widths, jump reach)
 
 ## Play testing (owner, 2026-12-05: finish stages 1-3 and the basics first)

@@ -57,7 +57,7 @@ Our own pictures, drawn in code first. Owns `game/art/`, `tools/art/`, `docs/ART
 - Show every new picture to the owner in the chat.
 - Stage backgrounds: Midjourney pictures in sections, joins blended (`tools/art/blend-joins.py`); the one long
   picture trial (2026-12-04) lost too much detail.
-- No work on stage backgrounds until after play testing; they'll be redesigned then (owner, 2026-12-05).
+- Stage backgrounds are redesigned with the new levels (owner, 2026-12-06: Detroit, Eatonville, Harlem; `docs/LEVELS.md`), drawn after fight's layouts.
 - Design the joins between sections (owner, 2026-12-05): keep the scenery either side of a join very similar, or
   plain (open sky, water, the same wall or fence), never half a shop or a building cut by the join, so the next
   Midjourney pictures blend well.
