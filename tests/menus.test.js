@@ -94,4 +94,9 @@ test("play testing: start at any stage that's laid out; a stage that's gone fall
   assert.deepEqual(o.values.slice(0, 3), [1, 2, 3]);
   assert.equal(cleanOptions({ start: 3 }).start, 3);
   assert.equal(cleanOptions({ start: 99 }).start, 1);
+  // the terrain test: stage 0, last in the list, shown by its title, kept by a save
+  assert.equal(o.values.at(-1), 0);
+  assert.equal(o.text(0), "Terrain test");
+  assert.equal(o.text(2), "2");
+  assert.equal(cleanOptions({ start: 0 }).start, 0);
 });

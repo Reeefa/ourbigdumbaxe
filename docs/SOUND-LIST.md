@@ -73,13 +73,17 @@ the fall sound plays instead of `localgone`, so nobody gets two.
 | `fallpit` | anyone falls into a pit or off a kill drop (the trenches, the overpass, the viaduct platform) | **gap** (request 5) | `8bit\pit_fall__pono.ogg` | a cry fading away as they drop out of sight, with a far-off thump at the end; robots get a falling servo whine instead |
 | `splash` | anyone falls in the water (Eatonville's lake) | `nature\water_splash__fs398039.ogg` | `8bit\water_splash__pono.ogg` | trim to 0.8 s; a short cry just before it for people |
 
-## The three places: background touches (stand-in picks, optional)
+## The seven places: background touches (stand-in picks, optional)
 Not needed for play; for when the real sound goes in on the PC, quiet under the music between fights.
 | place | what you might hear | picks |
 |---|---|---|
 | Paradise Valley, Detroit | the people-mover going over, traffic on the avenues, a jazz club's door | `city\street__2722.ogg`, `city\car_engine__0291.ogg`, `city\bar_atmosphere__0480.ogg` (all trimmed, low) |
 | Eatonville, Florida | cicadas and birds in the oaks, a church bell, frogs at the lake, the interstate's hum | `nature\night_insects__0425.ogg`, `nature\forest_day_birds__fs788118.ogg`, `horror\church_bell_single__0830.ogg` (trim one strike), `nature\bullfrog_croak__fs558488.ogg` |
 | Harlem, New York | the elevated train overhead, sirens far off, a busy sidewalk | `trains\train_horn_a__0277.ogg`, `city\siren_passage__2029.ogg`, `crowd\outdoor_market__2728.ogg` (all trimmed, low) |
+| Prince George's County, Maryland | water lapping at the harbour, the wheel's gears, a train pulling into the open-air platform, gulls | `harbour\pier_water_lap__fs438839.ogg`, `trains\train_horn_b__2847.ogg`, `crowd\outdoor_market__2728.ogg` (all trimmed, low) |
+| Randallstown, Baltimore | buses and traffic on the commercial road, a ball game far off in the park, birds and water at the reservoir | `city\street__2722.ogg`, `crowd\applause_40__3523.ogg` (far, very low), `nature\forest_day_birds__fs788118.ogg` |
+| Olympia Fields, Chicago | the commuter train's horn on the embankment, sprinklers on big lawns, birds in the forest preserve, a creek | `trains\train_horn_a__0277.ogg`, `nature\forest_birds_breeze__fs699134.ogg` |
+| Barrett, Houston | a hot, still evening by the bayou: cicadas and crickets, frogs, a far-off freight train | `nature\night_insects__0425.ogg`, `nature\bullfrog_croak__fs558488.ogg`, `fantasy\crickets_night_forest__fs453862.ogg` |
 The run's `go` bell can follow the place later (a people-mover chime, a church bell, a subway chime).
 
 ## Magic: builds, then a big hit on every enemy

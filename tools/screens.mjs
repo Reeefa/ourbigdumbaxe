@@ -323,6 +323,27 @@ export const SCENES = [
       if (id !== 3) throw new Error(`started on stage ${id}, not 3`);
     },
   },
+  {
+    name: "play-terrain",
+    about: "play testing: 'Start at stage' Terrain test in the options, two players, walked onto the step",
+    run: async (page) => {
+      await page.evaluate(async () => {
+        const { startPlay } = await import("./play.js");
+        const { stepWorld } = await import("./sim/world.js");
+        const ax = globalThis.__axe;
+        ax.menus.close();
+        const heroes = [{ id: "mike", role: "fighter" }, { id: "cretched", role: "dwarf" }];
+        const run = startPlay({ input: ax.input, prefs: null, root: document.querySelector("#app"),
+          settings: { mode: "story", players: 2, heroes, difficulty: "normal", bars: 3, magic: "choose", layout: 0, touch: "auto", start: 0 } });
+        globalThis.__screensRun = run;
+        for (let i = 0; i < 260; i++) stepWorld(run.world, heroes.map(() => ({ right: true, attack: i % 40 === 0 })));
+      });
+      await page.waitForSelector(".play-screen canvas");
+      await sleep(3500);
+      const id = await page.evaluate(() => globalThis.__screensRun.world.stageId);
+      if (id !== 0) throw new Error(`started on stage ${id}, not the terrain test (0)`);
+    },
+  },
   { name: "play-3p", about: "stage 1, three players, further up the street", run: playing(3, 520) },
   {
     name: "play-camp",

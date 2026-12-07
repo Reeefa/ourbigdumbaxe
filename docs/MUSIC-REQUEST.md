@@ -15,6 +15,14 @@ African band for **each town's own band**, so every stage sounds like where it i
     and a church choir's call and response, washboard and stomp.
   - Harlem: a hip-hop beat with swing and big-band horns chopped over it (boom-bap drums, stride piano,
     a walking bass, scratches).
+  - Prince George's County, Maryland: go-go, the Washington area's own: congas, cowbell and roto-toms in a
+    nonstop pocket, a horn section, the crowd shouting back.
+  - Randallstown (Baltimore): Baltimore club: fast chopped breakbeats, stabs and vocal chops, park-party
+    energy.
+  - Olympia Fields (Chicago): Chicago house with a gospel choir and an organ, plus a footwork beat when it
+    gets frantic.
+  - Barrett (Houston): slowed-down Houston sound (heavy, syrupy, pitched-down) with a blues guitar and a
+    zydeco accordion; the robots' tune dragged down with it.
 - **The robots' tune**: a cheesy pizza-parlour show-band motif (wobbly organ, toy brass, a banjo-ish pluck,
   slightly out of tune). It turns up whenever the robots are thick on the ground and in every pizza
   restaurant, fighting the town's band for the lead.
@@ -28,8 +36,8 @@ African band for **each town's own band**, so every stage sounds like where it i
   just silent.
 
 ## Tracks
-Stages 1-3 are fixed (Detroit, Eatonville, Harlem); each ends in the robots' pizza restaurant. Stages 4-7
-aren't chosen yet, so they're asked for by mood and by how far into the run they are.
+All seven places are set (`docs/LEVELS.md`); each stage ends in the robots' pizza restaurant, and stage 7
+is the overlord's own. Drafts for the owner.
 
 | id | for | mood | tempo | length | loop |
 |---|---|---|---|---|---|
@@ -38,12 +46,12 @@ aren't chosen yet, so they're asked for by mood and by how far into the run they
 | `stage1` | stage 1, Paradise Valley, Detroit | setting out: bright and confident; the hero tune on funk guitar and horns, Motown tambourine over a techno pulse; the robot tune creeps in near the pizza restaurant | 124 | 1:15–1:45 | yes |
 | `stage2` | stage 2, Eatonville, Florida | hot and loose: a juke-joint shuffle, slide guitar and harmonica take the hero tune, handclaps and a choir answering; the robot tune on toy brass tries to join in | 116 | 1:15–1:45 | yes |
 | `stage3` | stage 3, Harlem, New York | the robots get thicker on the ground: boom-bap drums and chopped big-band horns, a walking bass; the robot tune plays under the beat like a bad sample | 92 (feels double) | 1:15–1:45 | yes |
-| `stage4` | stage 4 (place not chosen) | strange and tense: low, odd harmonies | 120 | 1:15–1:45 | yes |
-| `stage5` | stage 5 (place not chosen) | hard going: driving, darker, the hero tune in minor | 138 | 1:15–1:45 | yes |
-| `stage6` | stage 6 (place not chosen) | the last long march: everything at once, all three towns' bands against the robots | 144 | 1:15–1:45 | yes |
-| `stage7` | the final stage (one screen, the overlord's place, not chosen) | an uneasy hush before the fight | 90 | 0:45–1:00 | yes |
+| `stage4` | stage 4, Prince George's County, Maryland (harbour, the big wheel, train platform) | halfway, the fun is wearing thin: a go-go pocket that never stops, horns on the hero tune, the crowd shouting it back; the robot tune wheezes from the observation wheel's speakers | 108 | 1:15–1:45 | yes |
+| `stage5` | stage 5, Randallstown, Baltimore (strip malls, park, reservoir) | hard going: Baltimore club breaks, darker, the hero tune in minor chopped into stabs | 130 | 1:15–1:45 | yes |
+| `stage6` | stage 6, Olympia Fields, Chicago (station, lawns, creek, golf course) | the last long march: Chicago house with a choir and organ building to a footwork rush, quotes of every town's band, all against the robots | 126, then double time | 1:15–1:45 | yes |
+| `stage7` | the final stage, Barrett, Houston (one screen, the overlord's pizza restaurant) | an uneasy hush before the fight: slowed-down and heavy, the robot tune pitched down and dragging, a lonely blues guitar | 70 | 0:45–1:00 | yes |
 | `boss` | every stage's last fight in the pizza restaurant (starts with it) | big and urgent: the robot tune turned menacing over the town's drums, the town's band fighting back; one track for all, or one per town if time allows (`boss1`, `boss2`, `boss3`) | 150 | 1:00–1:15 | yes |
-| `finalboss` | the last boss | the biggest piece: both themes, choir-like chant | 150–160 | 1:15–1:30 | yes |
+| `finalboss` | the overlord | the biggest piece: the robot tune at full show-band blast against all seven towns' bands taking turns, choir and chant; drops into the slowed Houston sound at the overlord's low health | 150–160 | 1:15–1:30 | yes |
 | `clear` | stage cleared | short win: the hero tune's first line | — | 0:04–0:06 | no |
 | `continue` | the continue countdown | ticking, hopeful | 100 | 0:10–0:12 | yes |
 | `gameover` | game over | a comic sad trombone-ish fall in the robot band's voice | — | 0:05–0:08 | no |
