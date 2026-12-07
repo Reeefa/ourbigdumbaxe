@@ -1,6 +1,6 @@
 # fight: NEXT
 Owner, 2026-12-06: new setting (Paradise Valley Detroit, Eatonville FL, Harlem NY, today) and every level redesigned with height. Read docs/LEVELS.md and docs/research/terrain.md.
-- [ ] Terrain in the engine. Plain data in the stage, separate from art: platforms (floor-space parallelogram + height), holes (pits, water), walls. Bodies get height above ground: walk up low steps, jump up onto high ground, drop off edges unhurt. Use research's numbers when they land; until then best guesses in a new tuning group `terrain`, marked guess in docs/TUNING.md.
+- [x] Terrain in the engine. Plain data in the stage, separate from art: platforms (floor-space parallelogram + height), holes (pits, water), walls. Bodies get height above ground: walk up low steps, jump up onto high ground, drop off edges unhurt. Use research's numbers when they land; until then best guesses in a new tuning group `terrain`, marked guess in docs/TUNING.md.
 - [ ] Falling in a hole: enemies gone, players lose a life and come back on safe ground nearby, beasts gone. Knockback, throws, dashes carry bodies over edges.
 - [ ] Locals (owner): beaten, or knocked into a pit or water, they flash away; no more sitting up dazed, and they no longer turn friendly when the robots show up.
 - [ ] AI: `edgeAware` flag per enemy type; chasers jump up at a player on high ground. Running jumps clear gaps.
