@@ -1,3 +1,3 @@
-Status: new setting and level briefs written (docs/LEVELS.md); fight, research, art, ui have lists.
+Status: seventh merge done (terrain, sound, spells); stages 4-7 places in; all 7 briefs drafted in docs/LEVELS.md.
 
-Art merged. Terrain plan in FEATURES. Owner 2026-12-06: Detroit, Eatonville, Harlem today; still 7 stages; funfair dropped; duel stays; locals flash away and don't turn friendly.
+Play.js draws terrain. Fight lays out stages; art does map, portal and Midjourney plans; ui adds the terrain test menu entry; research measures terrain.
