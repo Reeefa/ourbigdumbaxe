@@ -299,7 +299,7 @@ function sparks(g, x, y, t, n, colour, spread) {
 // Returns true when it's over: show openGameOver({ title: "The end" }).
 export function drawEnding(g, w, t, { bossAt = { x: W() / 2, y: 160 }, top = 147 } = {}) {
   const at = endingAt(t), cx = w.camera?.x ?? 0;
-  const heroes = heroesOf(w).filter((h) => h.state !== "out").map((h) => ({ x: Math.round(h.x - cx), y: Math.round(top + h.z - (h.y || 0)) }));
+  const heroes = heroesOf(w).filter((h) => h.state !== "out").map((h) => ({ x: Math.round(h.x - cx), y: Math.round(top + h.z - (h.gy || 0) - (h.y || 0)) })); // on the floor under them (terrain), as play.js
   const k = at.len ? at.t / at.len : 1;
   if (at.part === "burst") sparks(g, bossAt.x, bossAt.y, at.t, 40, "#ff7a4a", 40);
   if (at.part === "glow" || at.part === "rise" || at.part === "hush") {
