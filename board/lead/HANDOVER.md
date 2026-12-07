@@ -1,3 +1,3 @@
-# lead handover
-Status: all four branches merged; main is the stages 1-3 play-test build (332 tests, 98 screens clean); everyone waits for the owner's play test.
-- Pushed main; Cloudflare builds it at axe.punatic.org.
+Status: art merged; terrain plan written; fight builds terrain, research measures it; waiting for the owner's new setting.
+
+Art's second pass and 18 locals merged (368 tests, 98 screens). Terrain research in docs/research/terrain.md, plan in FEATURES. Owner wants every level redesigned with height in a new setting.
