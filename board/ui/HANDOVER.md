@@ -1,4 +1,3 @@
 # ui handover
-Status: new-setting sound and music moods done (branch ui); waiting for a new NEXT list.
-- Music: town bands per stage (Detroit, Eatonville, Harlem) vs the robots' tune; draft, owner to confirm.
-- Sounds: localgone (dying cry on flash-away, owner said flash-away sounds are dying sounds), fallpit, fallrobot, splash. sfx keys off `fell` and state "flash" (note sent to fight).
+Status: NEXT 1-3 done (branch ui): Terrain test in options, ending on terrain, stages 4-7 music moods; waiting for a new NEXT list.
+- sfx: localgone on "flash", fallpit/fallrobot/splash on `fell` (fight's cb1789d matches).
