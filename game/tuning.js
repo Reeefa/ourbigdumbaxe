@@ -272,6 +272,11 @@ export const tuning = {
     castOnScreen: [16,304],
     closeUnder: 100,
     spell: {"damageAt":60,"after":60},
+    // Ours: its entrance (the original's scripted entrances walk in to a set x, then it stands still until the
+    // final-stage sequence lets it act): out of its headquarters to screen x `to`, then still for `hold` frames;
+    // nobody can hit it until then. Its knocked fall when beaten is at `fallGravity` × gravity (original: half).
+    entrance: {"to":232,"hold":90},
+    fallGravity: 0.5,
   },
   // fight: terrain: high ground, steps, drops, pits and water (research: terrain.md "Measured from the ROM").
   terrain: {

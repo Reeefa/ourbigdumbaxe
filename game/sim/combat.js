@@ -62,7 +62,7 @@ export function overlaps(box, body, depth = tuning.move.hitDepth) {
 // while flying, lying or getting up, and a hero who just got up is guarded a little longer.
 const OPEN = new Set(["stand", "walk", "run", "attack", "jump", "dash", "bounce", "back", "rush", "hurt", "rideAttack"]);
 export const hittable = (a) => !a.gone && !beaten(a) && OPEN.has(a.state)
-  && !(a.invincible > 0) && !(a.guard > 0) && !a.calm
+  && !(a.invincible > 0) && !(a.guard > 0) && !a.calm && !a.entering
   && !(a.state === "hurt" && a.t < flinchFrames(a, true));
 export const lying = (a) => !a.gone && a.state === "down";
 // A lying enemy the down-stab can still hit (once per knockdown unless tuned otherwise).
@@ -173,7 +173,8 @@ export function stepReaction(world, a) {
     case "knocked":
     case "thrown":
       a.x += a.vx; a.z += a.vz; a.y += a.vy;
-      a.vy = Math.max(a.vy - H.gravity, -H.maxFall);
+      // The overlord's last fall is slow (research: bosses.md, half gravity), then the ending.
+      a.vy = Math.max(a.vy - H.gravity * (a.type === "overlord" && beaten(a) ? tuning.overlord.fallGravity : 1), -H.maxFall);
       if (a.state === "thrown" && !isHero(a)) thrownHits(world, a);
       if (a.y <= 0) {
         const thrown = a.state === "thrown";

@@ -274,6 +274,9 @@ The final boss's summons and spell. Research: bosses.md "The Overlord, corrected
 | castOnScreen | `[16,304]` | px from the screen's left edge | Research: bosses.md | confirmed |
 | closeUnder | `100` | px: the sweep | Research: bosses.md | confirmed |
 | spell | damage 60 frames into the scene, 60 after | frames | Guess: the heroes' timeline (magic.md) with a scene of our own; heroes are knocked down when play resumes (ours) | guess |
+| entrance.to | `232` | screen px | Ours: where the overlord walks out to at the start of the last fight (the original's scripted entrances walk in to a set x) | ours |
+| entrance.hold | `90` | frames | Ours: it stands still this long before it acts; nobody can hit it until then (original: still until the final-stage sequence lets it act) | ours |
+| fallGravity | `0.5` | × gravity | Original: when its last bar goes it falls slowly (half gravity), then the ending | confirmed |
 
 Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12, 8 power, knockdown; research 07F814, confirmed). The giant now charges like the soldiers, in its stomp pose (research: "Soldiers' charge, corrected").
 

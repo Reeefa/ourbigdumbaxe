@@ -8,7 +8,7 @@
 
 import { tuning } from "../tuning.js";
 import { STAGES } from "../data/stages.js";
-import { beaten } from "./combat.js";
+import { beaten, endOf } from "./combat.js";
 import { createBeast } from "./mount.js";
 import { dropPickup } from "./magic.js";
 import { startArrive, startLeave } from "./portal.js";
@@ -91,6 +91,7 @@ function spawn(w, r, addEnemy) {
   }
   const e = addEnemy(w, { kind: r.kind, variant: r.variant ?? 0, x, z: r.z ?? 40, facing: r.side === "left" ? 1 : -1, group: r.group ?? null });
   if (r.boss) e.boss = true;
+  if (r.entrance) { e.entering = "walk"; e.state = "walk"; e.t = 0; e.facing = r.side === "left" ? 1 : -1; } // enemy.js stepEntrance
   if (r.extra) e.extra = true;
   if (beast) { e.riding = beast.id; beast.riderId = e.id; beast.state = "ridden"; }
   return e;
@@ -133,6 +134,13 @@ export function stepStage(w, addEnemy) {
   while (w.spawnQueue.length && w.spawnQueue[0].at <= C.x + C.width) w.waiting.push(w.spawnQueue.shift());
   w.waiting = w.waiting.filter((r) => (slotFree(w, r) ? (spawn(w, r, addEnemy), false) : true));
 
+  // The overlord beaten: the knights it summoned go with it (ours), so the last fight ends with it.
+  if (!STAGES[w.stageId + 1] && w.actors.some((a) => a.type === "overlord" && beaten(a))) {
+    for (const e of w.actors) {
+      if (e.kind !== "enemy" || e.gone || e.type === "overlord" || e.calm || beaten(e)) continue;
+      e.health.bars = 0; e.health.points = 0; endOf(e);
+    }
+  }
   // A lock: waves one after another; cleared when nobody is left fighting on it.
   if (w.lock !== null) {
     const L = w.locks[w.lock];
@@ -148,6 +156,8 @@ export function stepStage(w, addEnemy) {
     }
   }
   // The final fight's end: order is back and the next portal opens (portal.js); the last stage just ends.
+  // The last stage waits for the overlord to land from its slow fall.
+  if (w.endIn > 0 && !STAGES[w.stageId + 1] && w.actors.some((a) => a.type === "overlord" && !a.gone && a.state === "knocked")) w.endIn = Math.max(w.endIn, 2);
   if (w.endIn > 0 && --w.endIn === 0) {
     if (STAGES[w.stageId + 1]) startLeave(w);
     else w.stageDone = true;

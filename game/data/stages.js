@@ -509,7 +509,7 @@ export const STAGES = {
     street: { top: 147, depth: 72 },
     spawns: [],
     locks: [
-      { at: 480, final: true, waves: [[{ kind: "overlord", side: "right", z: 40, boss: true }]] },
+      { at: 480, final: true, waves: [[{ kind: "overlord", side: "right", z: 40, boss: true, entrance: true }]] }, // out of its headquarters
     ],
   },
 };

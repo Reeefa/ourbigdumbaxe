@@ -3,7 +3,7 @@
 
 import { tuning } from "../tuning.js";
 import { endOf, makeHealth, stepReaction, applyHit, hittable, bodyBox, moveBox, overlaps, touches, throwActor } from "./combat.js";
-import { think, speedOf } from "./ai.js";
+import { think, speedOf, liveHeroes } from "./ai.js";
 import { stepGoingFor, stepRiderBusy, startBeastAttack } from "./mount.js";
 import { stepThief } from "./thief.js";
 import { BOSS_MOVES, overlordChoice, startBossMove, stepBossMove } from "./boss.js";
@@ -133,6 +133,23 @@ function stepDash(world, e) {
   if (e.y <= 0) { e.y = 0; e.vy = 0; e.move = null; e.state = "stand"; e.t = 0; e.farFor = 0; }
 }
 
+// The overlord's entrance (tuning.overlord.entrance): walks out to its spot on the screen, then stands still
+// a while; nobody can hit it (combat.hittable) and it doesn't choose anything until it's done.
+function stepEntrance(world, e) {
+  const N = tuning.overlord.entrance, C = world.camera, to = (C?.x ?? 0) + N.to;
+  e.t++;
+  if (e.entering === "walk") {
+    const sp = speedOf(e).x, dx = to - e.x;
+    e.facing = Math.sign(dx) || e.facing;
+    if (Math.abs(dx) <= sp) { e.x = to; e.entering = "hold"; e.state = "stand"; e.t = 0; }
+    else e.x += Math.sign(dx) * sp;
+    return;
+  }
+  const h = world.actors.find((a) => a.id === e.targetId) ?? liveHeroes(world)[0];
+  if (h) e.facing = Math.sign(h.x - e.x) || e.facing;
+  if (e.t >= N.hold) { e.entering = null; e.state = "stand"; e.t = 0; e.bossT = 0; }
+}
+
 function stepRush(world, e) {
   const step = tuning.enemy.movement.wrongSide.rushSpeed;
   if (Math.abs(e.rushTo - e.x) <= step) { e.x = e.rushTo; e.state = "stand"; e.t = 0; }
@@ -153,6 +170,7 @@ export function stepEnemy(world, e) {
   const x0 = e.x, z0 = e.z;
   if (e.jumpWait > 0) e.jumpWait--;
   if (e.type === "thief") { stepThief(world, e); edgeGuard(world, e, x0, z0); return e; }
+  if (e.entering) { stepEntrance(world, e); return e; }
   if (e.pause > 0) { e.pause--; keepOnScreen(world, e); return e; }
   if (e.state === "flee") { stepFlee(world, e); return e; }
   if (e.state === "attack") { if (BOSS_MOVES.has(e.move?.name)) stepBossMove(world, e); else stepEnemyAttack(world, e); }
