@@ -43,9 +43,13 @@ export function startStage(w, stageId) {
 // lives, health and pots; beasts, enemies and anything left on the ground stay behind. The heroes step out
 // of the portal, then walk in on their own (portal.js startArrive, then startWalkIn). Returns false when
 // there is no next stage yet.
+// The run's last stage: 7, or 5 on easy (research: modes.md, the short ending). No portal after it.
+export const lastStage = (w) => (w.difficulty === "easy" ? 5 : 7);
+export const isLastStage = (w) => w.stageId >= lastStage(w) || !STAGES[w.stageId + 1];
+
 export function nextStage(w) {
   const id = (w.camp?.after ?? w.stageId) + 1;
-  if (!STAGES[id]) return false;
+  if (!STAGES[id] || id > lastStage(w)) return false;
   w.actors = w.actors.filter((a) => a.kind === "hero");
   w.camp = null; w.spell = null; w.stage = id;
   startStage(w, id);
@@ -157,9 +161,9 @@ export function stepStage(w, addEnemy) {
   }
   // The final fight's end: order is back and the next portal opens (portal.js); the last stage just ends.
   // The last stage waits for the overlord to land from its slow fall.
-  if (w.endIn > 0 && !STAGES[w.stageId + 1] && w.actors.some((a) => a.type === "overlord" && !a.gone && a.state === "knocked")) w.endIn = Math.max(w.endIn, 2);
+  if (w.endIn > 0 && isLastStage(w) && w.actors.some((a) => a.type === "overlord" && !a.gone && a.state === "knocked")) w.endIn = Math.max(w.endIn, 2);
   if (w.endIn > 0 && --w.endIn === 0) {
-    if (STAGES[w.stageId + 1]) startLeave(w);
+    if (!isLastStage(w)) startLeave(w);
     else w.stageDone = true;
   }
 

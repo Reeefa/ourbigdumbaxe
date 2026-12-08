@@ -51,6 +51,31 @@ for (const id of [1, 2, 3, 4, 5, 6, 7]) {
   });
 }
 
+test("stage 7: the bot beats the overlord and its knights itself, and the ending follows", () => {
+  for (const d of ["easy", "normal", "hard"]) for (const n of [1, 2, 3]) {
+    const w = start(7, d, n);
+    let beatenAt = null, landedAt = null, slow = false;
+    for (let i = 0; i < 60 * 60 * 5 && !w.stageDone; i++) {
+      // Tough heroes, one-hit enemies (as above), but no one is taken away: the overlord has to be beaten.
+      for (const h of heroesOf(w)) if (h.health.bars > 0) h.health.bars = Math.max(h.health.bars, 2);
+      for (const e of w.actors) if (e.kind === "enemy" && e.health?.bars > 0) { e.health.bars = 1; e.health.points = Math.min(e.health.points, 1); }
+      const o = w.actors.find((a) => a.type === "overlord" && !a.gone), vy = o?.vy;
+      stepWorld(w, heroesOf(w).map((h) => bot(w, h, i)));
+      if (o && beaten(o) && beatenAt === null) beatenAt = i;
+      if (o && beaten(o) && o.state === "knocked" && vy !== undefined && o.vy < vy && o.vy > -tuning.hero.maxFall)
+        slow ||= Math.abs(vy - o.vy - tuning.hero.gravity * tuning.overlord.fallGravity) < 1e-9;
+      if (beatenAt !== null && landedAt === null && o && o.state !== "knocked") landedAt = i;
+    }
+    const tag = `${d}, ${n} players`;
+    assert.ok(beatenAt !== null, `${tag}: the overlord was never beaten`);
+    assert.ok(w.stageDone, `${tag}: no ending`);
+    assert.ok(slow, `${tag}: its last fall wasn't slow`);
+    assert.ok(landedAt !== null, `${tag}: it never landed`);
+    assert.equal(w.portal, null, `${tag}: no portal after the last stage`);
+    assert.ok(w.actors.every((a) => a.kind !== "enemy" || a.gone || a.calm || beaten(a)), `${tag}: knights left standing`);
+  }
+});
+
 test("the whole run with two players: stage 1, camp, stage 2, camp, stage 3", () => {
   const w = start(1, "normal", 2);
   for (const id of [1, 2, 3]) {
@@ -62,5 +87,30 @@ test("the whole run with two players: stage 1, camp, stage 2, camp, stage 3", ()
     for (let i = 0; i < tuning.camp.maxFrames + 5 && !w.camp.done; i++) stepWorld(w, heroesOf(w).map((h) => bot(w, h, i)));
     assert.ok(w.camp.done);
     assert.ok(nextStage(w));
+  }
+});
+
+test("easy: the run plays 1 to 5 and stops there with no portal (the short ending follows)", () => {
+  const w = start(1, "easy", 2);
+  for (const id of [1, 2, 3, 4, 5]) {
+    assert.equal(w.stageId, id);
+    play(w, undefined, id >= 4);
+    assert.ok(w.stageDone, `stage ${id} stalled`);
+    if (id === 5) break;
+    assert.ok(startCamp(w), `camp after stage ${id}`);
+    for (let i = 0; i < tuning.camp.maxFrames + 5 && !w.camp.done; i++) stepWorld(w, heroesOf(w).map((h) => bot(w, h, i)));
+    assert.ok(nextStage(w));
+  }
+  assert.equal(w.portal, null, "no portal after stage 5 on easy");
+  assert.equal(nextStage(w), false, "no stage 6 on easy");
+  assert.equal(w.stageId, 5);
+});
+
+test("normal and hard: stage 5 ends through the next portal", () => {
+  for (const d of ["normal", "hard"]) {
+    const w = play(start(5, d, 1), undefined, true);
+    assert.ok(w.stageDone, d);
+    assert.equal(w.portal?.kind, "leave", `${d}: through the portal`);
+    assert.ok(heroesOf(w).every((h) => h.inPortal), d);
   }
 });

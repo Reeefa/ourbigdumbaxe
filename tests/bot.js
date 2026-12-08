@@ -56,7 +56,9 @@ function plain(w, h, i) {
   if (!list.length) return { right: true };
   let t = list[0];
   for (const e of list) if (Math.abs(e.x - h.x) + Math.abs(e.z - h.z) < Math.abs(t.x - h.x) + Math.abs(t.z - h.z)) t = e;
-  const dx = t.x - h.x, dz = t.z - h.z, side = dx >= 0 ? 1 : -1, adx = Math.abs(dx);
+  const dx = t.x - h.x, dz = t.z - h.z, adx = Math.abs(dx);
+  // Right on top of it: turn to the open side of the screen (pinned in a corner, swinging at the wall loses).
+  const mid = (w.bounds.xMin + w.bounds.xMax) / 2, side = adx < 4 ? (h.x > mid ? -1 : 1) : dx >= 0 ? 1 : -1;
   const inp = {};
   // Far off, come in on a lane beside it (out of a thrower's line); close, line up.
   const lane = adx > 60 ? (t.z > 36 ? t.z - 14 : t.z + 14) : t.z, dl = lane - h.z;
@@ -71,6 +73,7 @@ function plain(w, h, i) {
   }
   if (adx > 34) inp[toward] = true;
   else if (adx < 18 && Math.abs(h.x - (side > 0 ? w.bounds.xMin : w.bounds.xMax)) > 4) inp[away] = true; // step back to swing room
+  else if (adx < 18 && i % 30 === 0) { inp.jump = true; inp[toward] = true; } // no room: jump over it, out of the corner
   else if (Math.abs(dz) < 8 && i % 2 === 0) { inp.attack = true; inp[toward] = true; } // swing (pressing toward faces it)
   return inp;
 }
