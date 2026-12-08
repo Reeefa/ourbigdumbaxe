@@ -284,6 +284,15 @@ Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12
 | walkInUntil | `64` | px into the screen: the game holds "right" for the heroes until one is this far in | Research: ROM 0098AA-009904 | confirmed |
 | walkInLocked | `10` | frames the controls stay locked after that | Research: same | confirmed |
 | startSpots | `[[24,30],[8,50],[16,64]]` | x, depth per player at a stage start | Ours: original spots are its own map's | ours |
+| portal.openFrames | `40` | frames the portal takes to open before anyone comes through or the heroes walk to it | Ours: art's `open` (8 frames × 5) | ours |
+| portal.closeFrames | `32` | frames it takes to close (the stage ends when it's shut) | Ours: art's `close` (8 × 4) | ours |
+| portal.stepGap | `14` | frames between heroes stepping out at a stage start | Ours | ours |
+| portal.clear | `16` | px each hero walks out of the portal before waiting for the others (then the usual walk-in) | Ours | ours |
+| portal.start | `[40,28]` | x, depth of the portal at a stage start (a stage's own `portal.start` wins) | Ours: art's portal, people come out at about x 40 | ours |
+| portal.endInset | `64` | px before the stage's end where the next portal opens | Ours: inside the screen, clear of the ridden-beast edge | ours |
+| portal.endZ | `28` | depth of the next portal (towards the back, like a doorway) | Ours | ours |
+| portal.reach, reachZ | `3`, `2` | px: this close and a hero steps in | Ours | ours |
+| portal.timeout | `360` | frames the game walks the heroes; anyone not in by then (stuck on a ledge) is taken in | Ours | ours |
 
 Knight (enemy.knight), corrected by research 65c65a2: under 55 every other attack is the low thrust, the rest drawn from 8 (double cut 4, triple cut 2, hop 2); hop: crouch 10, up 4, falling cut [20,20,20,24] 4 knockdown; leap: runs 56 px past the hero (leapRunsPast), jumps up 7.5 at a quarter of its run speed, diving strike 12 while falling (confirmed, ROM 0054D2-005558, 005848-0058F2). Turning back toward the hero before the jump is ours (likely: the dive only reaches the hero that way).
 | scenes.map | `{ letter: 4, hold: 180, delay: 10, walk: 90 }` | frames | letter, hold and delay from research (modes.md "Between stages"); the marker's walk is ours (the original pans the map instead) | confirmed / ours |

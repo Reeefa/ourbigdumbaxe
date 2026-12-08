@@ -146,6 +146,8 @@ export const tuning = {
     walkInUntil: 64,
     walkInLocked: 10,
     startSpots: [[24,30],[8,50],[16,64]],
+    // fight: the portals (owner's story, 2026-12-06; ours): open and close match art's portal (8×5, 8×4 frames).
+    portal: {"openFrames":40,"closeFrames":32,"stepGap":14,"clear":16,"start":[40,28],"endInset":64,"endZ":28,"reach":3,"reachZ":2,"timeout":360},
     maxRegularEnemies: 4,
     bossSlots: 2,
     stageEndDelay: 60,
