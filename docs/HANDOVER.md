@@ -3,8 +3,9 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-07 (tenth merge): research's terrain numbers from the ROM (docs/research/terrain.md "Measured": no walk-up steps, raised +32/+48/+64/+96, no drop damage, fall-out timing, respawn, jump reach; the original's stage 2 has a +32 plateau at each end); fight's portal moment (out of one at every stage start, into the next after the restaurant fight; stage 7 straight to the ending); ui's portal sounds and stage 4-7 screens; art's gate between levels (not wired yet) and one long Midjourney layout per stage for 1-3. Lead fixed play.js terrain blocks: floor drawn on every stage without pictures (stage 7 was blank), holes drawn on the floor they cut into (stage 6's creek was hidden). 399 tests, 124 screens clean.
-Next: fight swaps the terrain guesses for research's numbers (rule 1) and wires art's gate; ui extends portal sounds to every stage.
+2026-12-07 (eleventh merge): fight's terrain on research's ROM numbers (always jump up; heights +32/+48/+64, sunken -32; walkUp stairs only where needed; every walker stops at a hole's edge; fall-out: hidden 60 frames, a life lost, back at screen x 152 with 120 frames safe), art's gate wired on every stage, stage 7's overlord entrance and fall into the ending; ui's portal sounds on every stage. 404 tests, 124 screens clean.
+All 7 stages play start to finish in plain blocks: ready for the owner's play test. Art redoes the layouts for the new heights and draws 4-7.
+Open: the plain bot can't beat the overlord with its knights (stage 7 not in playthrough tests); easy's short ending untouched.
 
 ## Story (owner, 2026-12-06; replaces the Africa story)
 Today's Paradise Valley, Detroit, then Eatonville, Florida, then Harlem, New York: each stage ends at the robots' pizza restaurant, the final fight restores order and the next portal opens. Still 7 stages; 4-7 are Prince George's County MD, Randallstown MD, Olympia Fields IL, Barrett TX (overlord); the funfair is dropped; the pizza-restaurant duel arena stays. Kept: portal, locals fight by mistake, biological aliens, no children as enemies. Locals lie still 10 s then fade out when beaten or knocked into a pit or water; they no longer turn friendly. Briefs: `docs/LEVELS.md`.

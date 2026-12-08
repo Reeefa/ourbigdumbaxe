@@ -2,6 +2,13 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-07: Jump up, get knocked in
+Live: not yet
+- Raised ground now always takes a jump to get up; nobody walks into a pit or the water any more, they get knocked in. Fall in and you're back a moment later in the middle of the screen.
+- A doorway of light opens to take you between stages.
+- Portals whoosh open, hum, pop as each hero comes through, and close behind them, on every stage.
+- The overlord now makes an entrance, and its fall starts the ending.
+
 ## 2026-12-07: Through the portals
 Live: not yet
 - Every stage now starts with the heroes stepping out of a portal, and after the fight at the pizza restaurant the next portal opens and they walk through it.
