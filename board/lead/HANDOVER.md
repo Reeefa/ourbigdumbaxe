@@ -1,3 +1,3 @@
-Status: tenth merge done: terrain numbers, portal moment, portal sounds, gate, long layouts; floor and creek drawn.
+Status: eleventh merge done; all 7 stages play start to finish in plain blocks, ready for the owner's play test.
 
-Next: fight adopts research's terrain numbers and wires the gate; art does 4-7 layouts; ui portal sounds everywhere.
+Next: art redoes layouts at the new heights and draws 4-7; fight covers stage 7 and easy mode in tests.
