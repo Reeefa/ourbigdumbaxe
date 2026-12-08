@@ -3,8 +3,8 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-06 (eighth merge): fight's stages 1-3 re-laid for Detroit, Eatonville, Harlem with terrain (plain blocks, no stage art; sections and joins in fight's note, copied into docs/LEVELS.md), new story notes (journey.js, ending.js, drafts for the owner); ui's Terrain test option, ending on terrain, 4-7 music moods; art's per-spell symbols and the new US map (4-7 still stand-in spots heading west). 386 tests, 100 screens clean.
-Next: fight lays out 4-7 and adds place names as stage titles; art moves the map's 4-7 spots to the real places and makes the Midjourney plans for stages 1-3; ui renames the old screens scenes (docks, ferry, tree) to the new places.
+2026-12-07 (ninth merge): fight's stages 4-7 (all 7 laid out with terrain, place titles, LAST = 7, running jumps tested, playthrough 1-7); ui's new stage scenes and the HUD's own strip on wide screens; art's map with all seven places and stage 1-3 Midjourney layouts and prompts (docs/art/requests/levels/). 390 tests, 112 screens clean.
+Art made one Midjourney picture per section; the owner's 2026-12-04 rule is one long picture per stage. Art now offers a long-picture layout per stage too, and the owner picks.
 Owner's correction stands: beaten locals lie still 10 s, then fade out.
 
 ## Story (owner, 2026-12-06; replaces the Africa story)

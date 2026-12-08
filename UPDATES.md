@@ -2,6 +2,13 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-07: All seven places
+Live: not yet
+- Stages 4 to 7 are in: Prince George's County, Randallstown, Olympia Fields and the overlord in Barrett. Plain blocks until the new pictures.
+- Each stage now shows its place on the title card.
+- The map now shows all seven places, from Detroit to the overlord's restaurant in Texas.
+- On big screens the health bars and scores sit below the fight, so you can always see the edge of the street.
+
 ## 2026-12-06: Detroit, Eatonville and Harlem
 Live: not yet
 - Stages 1-3 are laid out again in Detroit, Eatonville and Harlem: steps, high ground, a sunken rail path, a lake, roadworks trenches and an elevated train platform. Plain blocks until the new pictures.
