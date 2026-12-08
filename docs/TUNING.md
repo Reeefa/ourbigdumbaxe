@@ -284,11 +284,11 @@ Also: the sweep's script is in enemy.hitsByVariant.overlord (19 frames, hit 8-12
 | walkInUntil | `64` | px into the screen: the game holds "right" for the heroes until one is this far in | Research: ROM 0098AA-009904 | confirmed |
 | walkInLocked | `10` | frames the controls stay locked after that | Research: same | confirmed |
 | startSpots | `[[24,30],[8,50],[16,64]]` | x, depth per player at a stage start | Ours: original spots are its own map's | ours |
-| portal.openFrames | `40` | frames the portal takes to open before anyone comes through or the heroes walk to it | Ours: art's `open` (8 frames × 5) | ours |
-| portal.closeFrames | `32` | frames it takes to close (the stage ends when it's shut) | Ours: art's `close` (8 × 4) | ours |
+| portal.openFrames | `32` | frames the portal takes to open before anyone comes through or the heroes walk to it | Ours: art's gate `open` (32 ticks) | ours |
+| portal.closeFrames | `24` | frames it takes to close (the stage ends when it's shut) | Ours: art's gate `close` (24 ticks) | ours |
 | portal.stepGap | `14` | frames between heroes stepping out at a stage start | Ours | ours |
 | portal.clear | `16` | px each hero walks out of the portal before waiting for the others (then the usual walk-in) | Ours | ours |
-| portal.start | `[40,28]` | x, depth of the portal at a stage start (a stage's own `portal.start` wins) | Ours: art's portal, people come out at about x 40 | ours |
+| portal.start | `[40,28]` | x, depth of the portal at a stage start (a stage's own `portal.start` wins) | Ours | ours |
 | portal.endInset | `64` | px before the stage's end where the next portal opens | Ours: inside the screen, clear of the ridden-beast edge | ours |
 | portal.endZ | `28` | depth of the next portal (towards the back, like a doorway) | Ours | ours |
 | portal.reach, reachZ | `3`, `2` | px: this close and a hero steps in | Ours | ours |

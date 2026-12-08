@@ -52,7 +52,7 @@ export function stepWorld(w, inputs = []) {
   if (portalHolds(w)) {
     // Stepping out of the portal: everything else waits; each hero walks clear as they come out.
     const at = snapshot(w);
-    stepPortal(w, (h) => stepHero(w, h, h.x < w.portal.x + tuning.stage.portal.clear ? { right: true } : {}));
+    stepPortal(w, (h, inp) => stepHero(w, h, inp));
     settle(w, at);
     w.frame++;
     return w;

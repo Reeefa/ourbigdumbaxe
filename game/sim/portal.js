@@ -30,10 +30,9 @@ export function startArrive(w) {
   const { x, z } = portalSpot(w, "start");
   w.portal = { kind: "arrive", x, z, state: "open", t: 0, spit: -1, out: 0 };
   w.walkIn = null;
-  heroes(w).forEach((h, i) => {
+  heroes(w).forEach((h) => {
     if (h.state === "out") return;
-    const sz = tuning.stage.startSpots[i % tuning.stage.startSpots.length][1];
-    Object.assign(h, { inPortal: true, x, z: Math.min(sz, w.bounds.zMax), facing: 1 });
+    Object.assign(h, { inPortal: true, x, z, facing: 1 });
   });
 }
 
@@ -65,7 +64,8 @@ export function leaveInputs(w, inputs) {
   });
 }
 
-// One frame of the portal. `stepOut(h)` steps a hero who has just come out (arrive), so they walk clear.
+// One frame of the portal. `stepOut(h, inp)` steps a hero who has come out (arrive): out of the doorway,
+// then off toward their own lane (tuning.stage.startSpots).
 export function stepPortal(w, stepOut) {
   const p = w.portal, R = P();
   if (!p) return;
@@ -76,7 +76,12 @@ export function stepPortal(w, stepOut) {
       const inside = heroes(w).filter((h) => h.inPortal), due = p.t >= p.out * R.stepGap;
       if (inside.length && due) { inside[0].inPortal = false; p.out++; p.spit = w.frame; }
       else if (!inside.length && due) { p.state = "close"; p.t = 0; startWalkIn(w); }
-      for (const h of heroes(w)) if (!h.inPortal && h.state !== "out") stepOut(h);
+      heroes(w).forEach((h, i) => {
+        if (h.inPortal || h.state === "out") return;
+        const spots = tuning.stage.startSpots, lane = Math.min(spots[i % spots.length][1], w.bounds?.zMax ?? 72);
+        const out = h.x >= p.x + R.clear, dz = lane - h.z;
+        stepOut(h, { right: !out, down: out && dz > 1, up: out && dz < -1 });
+      });
     } else if (p.state === "close" && p.t >= R.closeFrames) w.portal = null;
     return;
   }

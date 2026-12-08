@@ -13,7 +13,7 @@ import { ANIM as HERO_ANIM } from "./art/heroes.js";
 import { BEASTS, ANIM as BEAST_ANIM, SIZE as BEAST_SIZE, FOOT as BEAST_FOOT, RIDER_SEAT, FLAMES } from "./art/beasts.js";
 import { ITEMS, THIEVES, THIEF_ANIM, THIEF_SIZE, THIEF_FOOT } from "./art/items.js";
 import { drawSpellScene } from "./art/spells.js";
-import { SIZE as PORTAL_SIZE, CENTRE as PORTAL_CENTRE, AT as PORTAL_AT, PALETTE as PORTAL_PAL, ANIM as PORTAL_ANIM, FRAMES as PORTAL_FRAMES } from "./art/portal.js";
+import { SIZE as GATE_SIZE, FOOT as GATE_FOOT, PALETTE as GATE_PAL, ANIM as GATE_ANIM, FRAMES as GATE_FRAMES } from "./art/gate.js";
 import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openGameOver, openDuelLadder, openDuelResult, continueQueue } from "./screens/overlays.js";
 import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, drawMap, drawRoundStart, drawRoundWon, endingAt, endingSkip } from "./screens/scenes.js";
@@ -315,9 +315,8 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     else {
       let x0 = 0;
       for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
-      if (!duel && w.portal && !w.camp) drawPortal(cx, top);
-      else if (!duel && shownStage === 1 && !w.camp && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx, top);
       if (!duel && !bg.length) drawTerrain(cx, top); // plain blocks until a stage has pictures
+      if (!duel && w.portal) drawPortal(cx, top);
     }
 
     if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
@@ -430,23 +429,22 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     g.drawImage(c, sx - fx, sy - THIEF_FOOT.y);
   }
 
-  // The portals (fight's w.portal, art's swirl): out of one at every stage start, into the next after the
-  // final fight. Stage 1's portal (painted on its picture) keeps turning after the heroes are out.
+  // The gate between levels (fight's w.portal, art's game/art/gate.js): out of one at every stage start,
+  // into the next after the final fight. Foot on the floor at the portal's spot; the beam runs off the top.
   function drawPortal(cx, top) {
-    const p = w.portal, A = PORTAL_ANIM, at = (an, t) => an.frames[Math.min(Math.floor(t / an.each), an.frames.length - 1)];
-    const loop = (an, t) => an.frames[Math.floor(t / an.each) % an.frames.length];
-    let f, x, y;
-    if (!p) { f = loop(A.swirl, w.frame ?? 0); x = PORTAL_AT.x; y = PORTAL_AT.y; }
-    else {
-      const spit = p.spit >= 0 && w.frame - p.spit < A.spit.frames.length * A.spit.each;
-      const keep = p.kind === "arrive" && shownStage === 1; // stage 1's stays open behind them
-      f = p.state === "open" ? at(A.open, p.t) : p.state === "close" && !keep ? at(A.close, p.t)
-        : spit ? loop(A.spit, w.frame - p.spit) : loop(A.swirl, p.t);
-      if (p.kind === "arrive" && shownStage === 1) { x = PORTAL_AT.x; y = PORTAL_AT.y; } // over the painted one
-      else { x = p.x; y = top + p.z - groundAt(w.terrain, p.x, p.z).h - (PORTAL_SIZE.h - PORTAL_CENTRE.y) + 6; }
-    }
-    const fr = PORTAL_FRAMES[f];
-    g.drawImage(paint(`portal/${f}`, PORTAL_PAL, fr.rows, PORTAL_SIZE, fr), Math.round(x - PORTAL_CENTRE.x - cx), Math.round(y - PORTAL_CENTRE.y));
+    const p = w.portal, A = GATE_ANIM;
+    const at = (an, t, loop) => {
+      const total = an.times.reduce((n, x) => n + x, 0);
+      let k = loop ? t % total : Math.min(t, total - 1);
+      for (let i = 0; i < an.frames.length; i++) { if (k < an.times[i]) return an.frames[i]; k -= an.times[i]; }
+      return an.frames[an.frames.length - 1];
+    };
+    const takeLen = A.take.times.reduce((n, x) => n + x, 0);
+    const take = p.kind === "leave" && p.spit >= 0 && w.frame - p.spit < takeLen;
+    const f = p.state === "open" ? at(A.open, p.t) : p.state === "close" ? at(A.close, p.t)
+      : take ? at(A.take, w.frame - p.spit) : at(A.stand, p.t, true);
+    const fr = GATE_FRAMES[f], fy = top + p.z - groundAt(w.terrain, p.x, p.z).h;
+    g.drawImage(paint(`gate/${f}`, GATE_PAL, fr.rows, GATE_SIZE, fr), Math.round(p.x - GATE_FOOT.x - cx), Math.round(fy - GATE_FOOT.y));
   }
 
   function drawBeast(b, sx, sy) {
