@@ -172,3 +172,17 @@ test("flash-out: every frame exists, fits the frame and uses its palette", () =>
   }
   assert.ok(FO_FOOT.x > 0 && FO_FOOT.y < FO_SIZE.h);
 });
+
+import { SIZE as GT_SIZE, FOOT as GT_FOOT, DOOR as GT_DOOR, PALETTE as GT_PAL, ANIM as GT_ANIM, FRAMES as GT_FRAMES } from "../game/art/gate.js";
+test("gate between levels: every animation's frames exist, fit the frame and use its palette", () => {
+  assert.ok(GT_PAL.length <= 15);
+  for (const name of ["open", "stand", "take", "close"]) {
+    const a = GT_ANIM[name]; assert.ok(a, name); assert.equal(a.frames.length, a.times.length, name);
+    for (const f of a.frames) assert.ok(GT_FRAMES[f], `${name}: missing ${f}`);
+  }
+  for (const [f, fr] of Object.entries(GT_FRAMES)) {
+    assert.ok(fr.x >= 0 && fr.y >= 0 && fr.x + fr.w <= GT_SIZE.w && fr.y + fr.rows.length <= GT_SIZE.h, `${f}: out of the frame`);
+    for (const r of fr.rows) { const px = unpack(r); assert.equal(px.length, fr.w); for (const n of px) assert.ok(n <= GT_PAL.length); }
+  }
+  assert.ok(GT_FOOT.x > 0 && GT_FOOT.y < GT_SIZE.h && GT_DOOR.h > 80 && GT_DOOR.hw > 10);
+});
