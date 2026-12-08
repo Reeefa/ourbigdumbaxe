@@ -317,7 +317,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
       for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
       if (!duel && w.portal && !w.camp) drawPortal(cx, top);
       else if (!duel && shownStage === 1 && !w.camp && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx, top);
-      if (!duel && w.terrain && !bg.length) drawTerrain(cx, top);
+      if (!duel && !bg.length) drawTerrain(cx, top); // plain blocks until a stage has pictures
     }
 
     if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
@@ -371,17 +371,23 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   // Terrain as plain blocks, for stages with no art yet (the terrain test): holes dark or blue, platform
   // tops lifted by their height with a front face, walls as tall blocks. Pieces are skewed with depth.
   function drawTerrain(cx, top) {
-    const T = w.terrain, quad = (p, lift, z0 = p.z[0], z1 = p.z[1]) => {
+    const T = w.terrain ?? {}, quad = (p, lift, z0 = p.z[0], z1 = p.z[1]) => {
       const k = p.skew ?? 0, a = (z) => p.x[0] + k * (z - p.z[0]) - cx, b = (z) => p.x[1] + k * (z - p.z[0]) - cx;
       g.beginPath(); g.moveTo(a(z0), top + z0 - lift); g.lineTo(b(z0), top + z0 - lift);
       g.lineTo(b(z1), top + z1 - lift); g.lineTo(a(z1), top + z1 - lift); g.closePath(); g.fill();
     };
     g.fillStyle = "#6e6a62"; g.fillRect(0, top, W, H - top); // the plain floor
-    for (const h of T.holes ?? []) { g.fillStyle = h.kind === "water" ? "#2a5c8a" : "#0c0b0a"; quad(h, 0); }
-    for (const p of [...(T.platforms ?? [])].sort((a, b) => a.h - b.h)) {
+    const plats = [...(T.platforms ?? [])].sort((a, b) => a.h - b.h);
+    for (const p of plats) {
       const k = p.skew ?? 0, z1 = p.z[1], x0 = p.x[0] + k * (z1 - p.z[0]) - cx, x1 = p.x[1] + k * (z1 - p.z[0]) - cx;
-      g.fillStyle = "#4e4a44"; g.fillRect(x0, top + z1 - p.h, x1 - x0, p.h || 3); // front face
+      g.fillStyle = "#4e4a44"; g.fillRect(x0, top + z1 - p.h, x1 - x0, p.h || 3); // front face (a dip shows its wall)
       g.fillStyle = p.h ? "#9a948a" : "#8a6a3e"; quad(p, p.h);                   // top (a bridge is planks)
+    }
+    // Holes after the floors, lifted to the floor they cut into (a creek in a lowered bank, a gap in a ledge).
+    for (const h of T.holes ?? []) {
+      const mx = (h.x[0] + h.x[1]) / 2, mz = (h.z[0] + h.z[1]) / 2;
+      const under = plats.filter((p) => mx >= p.x[0] && mx <= p.x[1] && mz >= p.z[0] && mz <= p.z[1]).pop();
+      g.fillStyle = h.kind === "water" ? "#2a5c8a" : "#0c0b0a"; quad(h, under?.h ?? 0);
     }
     for (const wl of T.walls ?? []) {
       g.fillStyle = "#3a3632"; quad(wl, 0);

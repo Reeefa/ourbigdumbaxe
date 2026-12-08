@@ -3,9 +3,8 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-07 (ninth merge): fight's stages 4-7 (all 7 laid out with terrain, place titles, LAST = 7, running jumps tested, playthrough 1-7); ui's new stage scenes and the HUD's own strip on wide screens; art's map with all seven places and stage 1-3 Midjourney layouts and prompts (docs/art/requests/levels/). 390 tests, 112 screens clean.
-Art made one Midjourney picture per section; the owner's 2026-12-04 rule is one long picture per stage. Art now offers a long-picture layout per stage too, and the owner picks.
-Owner's correction stands: beaten locals lie still 10 s, then fade out.
+2026-12-07 (tenth merge): research's terrain numbers from the ROM (docs/research/terrain.md "Measured": no walk-up steps, raised +32/+48/+64/+96, no drop damage, fall-out timing, respawn, jump reach; the original's stage 2 has a +32 plateau at each end); fight's portal moment (out of one at every stage start, into the next after the restaurant fight; stage 7 straight to the ending); ui's portal sounds and stage 4-7 screens; art's gate between levels (not wired yet) and one long Midjourney layout per stage for 1-3. Lead fixed play.js terrain blocks: floor drawn on every stage without pictures (stage 7 was blank), holes drawn on the floor they cut into (stage 6's creek was hidden). 399 tests, 124 screens clean.
+Next: fight swaps the terrain guesses for research's numbers (rule 1) and wires art's gate; ui extends portal sounds to every stage.
 
 ## Story (owner, 2026-12-06; replaces the Africa story)
 Today's Paradise Valley, Detroit, then Eatonville, Florida, then Harlem, New York: each stage ends at the robots' pizza restaurant, the final fight restores order and the next portal opens. Still 7 stages; 4-7 are Prince George's County MD, Randallstown MD, Olympia Fields IL, Barrett TX (overlord); the funfair is dropped; the pizza-restaurant duel arena stays. Kept: portal, locals fight by mistake, biological aliens, no children as enemies. Locals lie still 10 s then fade out when beaten or knocked into a pit or water; they no longer turn friendly. Briefs: `docs/LEVELS.md`.
