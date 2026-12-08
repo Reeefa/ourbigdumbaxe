@@ -1,6 +1,6 @@
 # fight handover
-Status: all 7 stages laid out with terrain and place titles (branch fight 0d81044); NEXT 1-3 done; waiting for a new NEXT.
-- data/stages.js: stages 1-7 (sections and joins in each stage's comment), TEST_STAGE 0.
-- Sim since last: edge slide round holes (enemy.js edgeGuard), charges stop at faces (terrain.js climb), hole z end inclusive, safe spots off hole lips.
-- Tests: playthrough 1-7 (4-7 layout check, tough mode), bot.js terrain sense.
-- Open: statues and "gate opens" scenes not built; terrain numbers are guesses until research measures them.
+Status: portal moment done (branch fight 1d928cd): out of one at every stage start, into the next after the final fight; NEXT 1 ticked.
+- game/sim/portal.js: arrive (world held while it opens, heroes out one by one, then walk-in), leave (opens after stageEndDelay, game walks heroes in, close, stageDone). Last stage: no portal.
+- Numbers: tuning.stage.portal, all ours. Stage data can override with portal: { start: [x, z], end: [x, z] }.
+- play.js draws w.portal (small edit, flagged to lead).
+- Next: stage 7 overlord's entrance and the ending; terrain numbers when research lands.
