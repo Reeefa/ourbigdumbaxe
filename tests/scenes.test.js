@@ -268,13 +268,20 @@ test("stand-in sound for the rest: thieves, throws, enemy attacks, ridden steps,
   assert.ok(sceneSounds({ map: M.walk, mapFrom: 1 }).includes("go"));
 });
 
-test("the portal: a whoosh as it opens on stage 1, a pop as the heroes step out", () => {
+test("portals: open, a hum while open, a pop per hero, a close; on any stage", () => {
   const [w] = scene();
-  w.stageId = 1; w.frame = 1;
-  let prev = snapshot(w); w.frame = 2;
+  w.stageId = 4; w.frame = 10;
+  let prev = snapshot(w);
+  w.portal = { kind: "arrive", x: 40, z: 40, state: "open", t: 0, spit: -1 }; w.frame = 11;
   assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalopen"]);
-  w.frame = 39; prev = snapshot(w); w.frame = 40;
+  prev = snapshot(w); w.portal.state = "swirl"; w.frame = 30;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalhum"]);
+  prev = snapshot(w); w.portal.spit = 31; w.frame = 31;
   assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalstep"]);
-  w.stageId = 2; w.frame = 1; prev = snapshot(w); w.frame = 2; // no portal drawn on stage 2 yet
-  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), []);
+  prev = snapshot(w); w.portal.spit = 50; w.frame = 50;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalstep"]);
+  prev = snapshot(w); w.portal.state = "close"; w.frame = 51;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalclose"]);
+  prev = snapshot(w); w.portal = { kind: "leave", x: 900, z: 40, state: "open", t: 0, spit: -1 }; w.frame = 52;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalopen"]);
 });

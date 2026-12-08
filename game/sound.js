@@ -55,6 +55,8 @@ export const STANDINS = {
   splash: { noise: true, f: 2600, to: 500, dur: 0.45, gain: 0.35, then: { noise: true, f: 900, to: 300, dur: 0.25, gain: 0.15 } },
   // the portal: opening (a rising whoosh), then a pop as the heroes step through
   portalopen: { wave: "sine", f: 70, to: 420, dur: 0.7, gain: 0.18, then: { noise: true, f: 1800, to: 600, dur: 0.35, gain: 0.12 } },
+  portalhum: { wave: "sine", f: 62, to: 58, dur: 0.48, gain: 0.07 },
+  portalclose: { noise: true, f: 500, to: 2400, dur: 0.3, gain: 0.12, then: { wave: "sine", f: 380, to: 60, dur: 0.35, gain: 0.15 } },
   portalstep: { wave: "square", f: 260, to: 880, dur: 0.12, gain: 0.08, then: { noise: true, f: 3000, dur: 0.08, gain: 0.12 } },
   // magic
   charge: { wave: "sine", f: 440, to: 880, dur: 0.15, gain: 0.12 },
