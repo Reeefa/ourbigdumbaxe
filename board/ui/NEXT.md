@@ -1,3 +1,2 @@
 # ui: NEXT
-- [x] Sounds for the portal opening and the heroes stepping through (stand-ins from _audio-library); hook them when fight's portal moment lands.
-- [x] Screens scenes for stages 4-7 (harbour gap, train platform, dam road, creek, clubhouse terrace, stage 7) at both sizes.
+- [ ] Portal sounds on every stage (fight's portal moment now runs at every stage start and end; PORTAL_STAGES in sfx.js): open, a hum while open, a pop as each hero comes through (w.portal.spit), and a close.
