@@ -1,3 +1,3 @@
-Status: eighth merge done (stages 1-3 in the new places, terrain option, US map, spell symbols).
+Status: ninth merge done: all 7 stages laid out in the new places, seven-place map, stage 1-3 Midjourney layouts.
 
-Next: fight 4-7 and stage titles; art map 4-7 and Midjourney plans for 1-3; ui screens scenes for the new sections; research terrain numbers.
+Next: portal moment (fight, art, ui), stage 7 overlord entrance, long-picture option and 4-7 layouts (art), research terrain numbers.
