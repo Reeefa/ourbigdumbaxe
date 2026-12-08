@@ -66,11 +66,13 @@ Dropped 2026-12-06 (owner): `dazed` and `friendly`; locals flash away now and ne
 | `robotdown` | an animatronic is beaten | `fantasy\electric_zap__fs136542.ogg` | `8bit\poof__pono.ogg` | sparks and a fizzle |
 
 ## The portal (owner's story: the heroes and the robots come through it)
-Plays where the portal is drawn (stage 1 now; every stage's start when art's portal between levels lands).
+Every stage: out of one at the start, into the next after the final fight (fight's portal moment).
 | id | when | pick | backup | notes |
 |---|---|---|---|---|
-| `portalopen` | the portal opens at the start of the stage | `fantasy\teleport_whoosh__fs375972.ogg` | `8bit\warp_dark__pono.ogg` | layered low under `ui\whoosh_a__1796.ogg`; a rising whoosh, a hum as it settles |
-| `portalstep` | the heroes step out of it | `fantasy\teleport_pop__fs361686.ogg` | `8bit\warp_back__pono.ogg` | short and bright; once, not per hero |
+| `portalopen` | a portal opens (every stage start, and after the final fight) | `fantasy\teleport_whoosh__fs375972.ogg` | `8bit\warp_dark__pono.ogg` | layered low under `ui\whoosh_a__1796.ogg`; a rising whoosh, a hum as it settles |
+| `portalhum` | while it's open (a low hum, every half second) | `fantasy\icy_magic_cast__fs691005.ogg` tail, looped low | `8bit\warp_dark__pono.ogg` tail | real one should be a seamless loop |
+| `portalclose` | it closes behind them | `fantasy\teleport_whoosh__fs375972.ogg` reversed | `8bit\warp_back__pono.ogg` | a short suck and a soft thump |
+| `portalstep` | each hero steps out of it, or into it | `fantasy\teleport_pop__fs361686.ogg` | `8bit\warp_back__pono.ogg` | short and bright; once per hero |
 
 ## Falling: pits, drops and water (owner, 2026-12-06)
 Anyone who goes into a pit or off a long drop is gone (heroes lose a life). Locals flash away there too;
