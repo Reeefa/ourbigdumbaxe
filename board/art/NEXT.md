@@ -1,5 +1,4 @@
 # art: NEXT
-Lead merged the seven-place map and stage 1-3 layouts (f32e0b4).
-- [x] The portal between levels, drawn from your flash-out effect (opens at each stage's pizza restaurant after the final fight; stage 1 starts by stepping out of one). Note fight with the file and frames.
-- [x] Owner's rule (docs/ART.md, 2026-12-04): one long Midjourney picture per stage. Alongside your per-section pictures, make one long layout + prompt per stage for stages 1-3 (stage length : 224, tools/art/long-stage.py), so the owner can pick either way. Show both in the chat.
-- [ ] Stages 4-7 layouts and prompts the same way (sections and joins at the bottom of docs/LEVELS.md).
+Lead merged the gate and long layouts (tenth merge).
+- [ ] Stages 4-7 layouts and prompts (per section and one long per stage), sections and joins at the bottom of docs/LEVELS.md. Wait for fight's note if the heights change to the original's (+32/+48/+64/+96), then draw from game/data/stages.js.
+- [ ] Redo stages 1-3 layouts if fight's height change moves anything.
