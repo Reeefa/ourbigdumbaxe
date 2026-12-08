@@ -1,4 +1,4 @@
 # art: NEXT
-Lead merged the gate and long layouts (tenth merge).
-- [ ] Stages 4-7 layouts and prompts (per section and one long per stage), sections and joins at the bottom of docs/LEVELS.md. Wait for fight's note if the heights change to the original's (+32/+48/+64/+96), then draw from game/data/stages.js.
-- [ ] Redo stages 1-3 layouts if fight's height change moves anything.
+Lead merged fight's height change (eleventh merge: raised +32/+48/+64, sunken -32, stairs only where walkUp). The owner wants backgrounds redesigned now, not after play testing.
+- [ ] Redo stages 1-3 layouts (per section and long) from game/data/stages.js at the new heights; update PROMPTS.md and the owner's page.
+- [ ] Stages 4-7 layouts and prompts the same way (sections and joins at the bottom of docs/LEVELS.md). Show them in the chat.
