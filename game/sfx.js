@@ -7,6 +7,7 @@
 // soundEvents(prev, now) is the plain part (tests use it): it returns [{ id, pitch }] to play.
 // Ids are game/sound.js's (docs/SOUND-LIST.md); stand-ins until the real sounds come from the PC.
 
+import { ANIM } from "./art/portal.js";
 import { play } from "./sound.js";
 import { tallyAt, mapAt } from "./screens/scenes.js";
 
@@ -32,13 +33,15 @@ export function snapshot(w) {
   return {
     frame: w.frame, actors,
     spell: sp ? { id: sp.casterId + ":" + sp.level, level: sp.level, t: sp.t, damageAt: sp.damageAt } : null,
-    go: w.go ?? 0, stageDone: !!w.stageDone, robotsHere: !!w.robotsHere,
+    stageId: w.stageId ?? null, go: w.go ?? 0, stageDone: !!w.stageDone, robotsHere: !!w.robotsHere,
     bossOut: w.actors.some((a) => a.boss && !a.gone),
   };
 }
 
 const robot = (a) => a.kind === "enemy" && a.group !== "local" && ROBOTS.has(a.type);
 const alien = (a) => a.kind === "enemy" && a.group !== "local" && a.type !== "thief" && !ROBOTS.has(a.type);
+export const PORTAL_STAGES = new Set([1]);
+const PORTAL_OPEN = ANIM.open.frames.length * ANIM.open.each;
 const LOCAL_GONE = new Set(["flash", "dazed"]);
 const voicePitch = (id) => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 0.85 + (h % 7) * 0.05; };
 const KNOCKED = new Set(["knocked", "fly", "thrown"]);
@@ -48,6 +51,13 @@ export function soundEvents(prev, now) {
   if (!prev || !now) return [];
   const out = [];
   const add = (id, pitch = 1) => { if (!out.some((e) => e.id === id)) out.push({ id, pitch }); }; // once per frame each
+
+  // The portal (art's game/art/portal.js: opens over its first 40 frames, then the heroes come out): only where
+  // it's drawn, stage 1 for now; more stages join PORTAL_STAGES when the portal between levels lands.
+  if (PORTAL_STAGES.has(now.stageId) && now.stageId === prev.stageId) {
+    if (prev.frame < 2 && now.frame >= 2) add("portalopen");
+    if (prev.frame < PORTAL_OPEN && now.frame >= PORTAL_OPEN) add("portalstep");
+  }
 
   for (const [id, a] of Object.entries(now.actors)) {
     const b = prev.actors[id];

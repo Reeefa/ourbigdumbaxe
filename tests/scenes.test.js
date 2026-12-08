@@ -267,3 +267,14 @@ test("stand-in sound for the rest: thieves, throws, enemy attacks, ridden steps,
   assert.ok(sceneSounds({ map: typedAt, mapFrom: 1 }).includes("tally"));
   assert.ok(sceneSounds({ map: M.walk, mapFrom: 1 }).includes("go"));
 });
+
+test("the portal: a whoosh as it opens on stage 1, a pop as the heroes step out", () => {
+  const [w] = scene();
+  w.stageId = 1; w.frame = 1;
+  let prev = snapshot(w); w.frame = 2;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalopen"]);
+  w.frame = 39; prev = snapshot(w); w.frame = 40;
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), ["portalstep"]);
+  w.stageId = 2; w.frame = 1; prev = snapshot(w); w.frame = 2; // no portal drawn on stage 2 yet
+  assert.deepEqual(ids(soundEvents(prev, snapshot(w))), []);
+});

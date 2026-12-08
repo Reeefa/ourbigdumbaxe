@@ -330,6 +330,12 @@ export const SCENES = [
   { name: "stage3-stoops", about: "Harlem, brownstone row: one hero up on a stoop", run: onStage(3, 440, 120, { still: true, place: [{ dx: 175, z: 4 }, { dx: 120, z: 50 }] }) },
   { name: "stage3-trenches", about: "Harlem, the roadworks: two trenches at the front corners, the giants", run: onStage(3, 840, 160, { place: [{ dx: 120, z: 40 }, { dx: 160, z: 30 }] }) },
   { name: "stage3-viaduct", about: "Harlem, up on the elevated platform under the viaduct", run: onStage(3, 1260, 120, { still: true, place: [{ dx: 100, z: 4 }, { dx: 150, z: 24 }] }) },
+  { name: "stage4-harbour", about: "Prince George's County, the harbour: the broken railing's gap into the water", run: onStage(4, 220, 120, { place: [{ dx: 60, z: 40 }, { dx: 200, z: 30 }] }) },
+  { name: "stage4-platform", about: "Prince George's County, up on the train platform, the tracks below its edge", run: onStage(4, 1480, 120, { still: true, place: [{ dx: 100, z: 20 }, { dx: 170, z: 40 }] }) },
+  { name: "stage5-dam", about: "Randallstown, the dam road: narrow, a sheer drop off the near side", run: onStage(5, 1190, 120, { place: [{ dx: 80, z: 20 }, { dx: 140, z: 36 }] }) },
+  { name: "stage6-creek", about: "Olympia Fields, down the bank into the preserve, the creek at the bottom right", run: onStage(6, 1100, 120, { place: [{ dx: 80, z: 40 }, { dx: 130, z: 60 }] }) },
+  { name: "stage6-terrace", about: "Olympia Fields, the golf clubhouse terrace steps: a cramped fight", run: onStage(6, 1600, 120, { still: true, place: [{ dx: 160, z: 20 }, { dx: 60, z: 50 }] }) },
+  { name: "stage7", about: "Barrett, the overlord's pizza restaurant car park: one screen", run: onStage(7, 0, 120) },
   // HUD and touch buttons over height: the highest point (the platform's back edge) and the lowest (the front
   // edge, sinking into a trench), three players so the whole HUD is there.
   { name: "hud-high", about: "HUD check: three players, two up at the back of the elevated platform", run: onStage(3, 1260, 60, { players: 3, still: true, place: [{ dx: 100, z: 0 }, { dx: 160, z: 1 }, { dx: 220, z: 70 }] }) },
