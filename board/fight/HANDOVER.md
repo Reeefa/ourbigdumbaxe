@@ -1,6 +1,6 @@
 # fight handover
-Status: portal moment done (branch fight 1d928cd): out of one at every stage start, into the next after the final fight; NEXT 1 ticked.
-- game/sim/portal.js: arrive (world held while it opens, heroes out one by one, then walk-in), leave (opens after stageEndDelay, game walks heroes in, close, stageDone). Last stage: no portal.
-- Numbers: tuning.stage.portal, all ours. Stage data can override with portal: { start: [x, z], end: [x, z] }.
-- play.js draws w.portal (small edit, flagged to lead).
-- Next: stage 7 overlord's entrance and the ending; terrain numbers when research lands.
+Status: NEXT 1-3 done (branch fight eb6458c): terrain to the ROM numbers, art's gate on every stage, stage 7 overlord entrance and ending trigger.
+- Terrain: stepUp 0, edges stop walkers, fall-out wait 60 then come back at screen x 152; walkUp stairs flag for riders; heights per stage listed in my note to lead.
+- Gate: play.js drawPortal uses game/art/gate.js; tuning.stage.portal open 32 / close 24.
+- Stage 7: tuning.overlord.entrance {to 232, hold 90}, fallGravity 0.5; knights end with it; stageDone after it lands.
+- Open: the plain bot can't beat the overlord (not a test); easy's short ending untouched.
