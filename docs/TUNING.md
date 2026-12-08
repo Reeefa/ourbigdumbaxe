@@ -316,17 +316,21 @@ Research: modes.md "Duel, in full", numbers.json mode.duel, mode.duelLineups, mo
 
 ## terrain (fight)
 
-High ground, steps, drop edges, pits and water (research: terrain.md). Terrain pieces themselves are data in
-`game/data/stages.js`, not tuning. Guesses until research measures them from the ROM.
+High ground, steps, drop edges, pits and water (research: terrain.md "Measured from the ROM", numbers.json
+"terrain"). Terrain pieces themselves are data in `game/data/stages.js`, not tuning. Raised floors use the
+original's heights only: +32, +48, +64, +96 (sunken floors -32), one height per area.
 
 | Key | Value | Unit | From | Confidence |
 | --- | --- | --- | --- | --- |
-| stepUp | `8` | px | Ours: how high a body walks straight up without a jump; low steps only, anything higher needs a jump | guess |
-| pitFrames | `40` | frames | Ours: sinking out of sight in a pit or the water before it counts (the original has no death animation for it) | guess |
-| edgeAware | `["knight","overlord","thief"]` | enemy kinds | Kinds that stop short of pits and water on their own feet; the rest walk, rush and charge in (terrain.md: "skeletons avoid the gap"; which of ours match is a guess) | guess |
+| stepUp | `0` | px | Original: no walk-up steps; every raised area is ringed with walls, so you always jump up | confirmed |
+| pitFrames | `30` | frames | Original: plain gravity (0.25, cap 6) until the feet are 52 px below the screen, about 25-35 frames | likely |
+| pitHidden | `60` | frames | Original: a hero who fell out is hidden 60 frames, then loses a life | confirmed |
+| comeBackX | `152` | screen px | Original: comes back standing at screen x 152, in the middle of the floor there (8 px left at a time while there's none) | likely |
 | enemyJump | `{"up":6,"sideways":2,"wait":40,"reach":72,"landShort":20}` | px/frame, frames, px | Ours: a chaser within `reach` of a hero up on high ground jumps up at it, aiming to land `landShort` px short of it, then waits `wait` frames before another try | guess |
 
-- Drops off an edge use the hero's `gravity` and `maxFall` and do no harm (terrain.md: guides describe only harmless drops).
-- Grounded fighters on floors more than `stepUp` apart can't hit each other; enemies don't swing at a hero out of reach, and don't step down off a level their hero is on (knockback still sends them off).
+- Drops off an edge use the hero's `gravity` and `maxFall` and do no harm (original: landing only sets the height).
+- Nobody walks into a pit or the water: its edge stops every walker, hero, enemy or beast (original: no per-type flag). Only bodies in the air go in: knocked, thrown, jumping, dashing.
+- Grounded fighters on different floors can't hit each other; enemies don't swing at a hero out of reach, and don't step down off a level their hero is on (knockback still sends them off).
+- Enemies who fall out are gone at once, no body; the hero who sent them in gets the points. Locals are never killed (owner's rule): back on the edge, lying still.
 - Locals never sink: knocked into a pit or water, they're put back on its edge and lie still like a beaten local (stage.local).
-- A player who falls in loses a life and comes back where they last stood on safe ground, with the respawn blink.
+- A player who falls out: hidden `pitHidden` frames, a life lost, back standing at screen x `comeBackX` mid-floor with full health and `score.respawnInvincibleFrames` (120) safe.

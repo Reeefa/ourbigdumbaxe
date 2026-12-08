@@ -4,7 +4,9 @@
 //
 // Pieces are floor-space parallelograms: depth from z[0] to z[1], and at depth z the piece covers
 // x[0] + skew·(z - z[0]) up to x[1] + skew·(z - z[0]) (skew 0 = a plain box).
-//   platforms: [{ x: [x1, x2], z: [z1, z2], skew, h }]   raised floor h px up (h 0 = a bridge over a hole)
+//   platforms: [{ x: [x1, x2], z: [z1, z2], skew, h, walkUp }]   raised floor h px up (h 0 = a bridge over a
+//              hole); walkUp: stairs, no wall round it, so a body walks straight up onto it (the original's
+//              code snaps a body up to any higher floor where no wall stops it; every other raised area is a jump)
 //   holes:     [{ x, z, skew, kind: "pit" | "water" }]     feet over one on the ground = falls in
 //   walls:     [{ x, z, skew }]                             never walked or flown into
 // Platforms win over holes (a bridge over water), walls win over both.
@@ -25,13 +27,13 @@ const inside = (p, x, z) => {
   return x >= p.x[0] + s && x < p.x[1] + s;
 };
 
-// What's under (x, z): { h, hole, wall }. h is the floor height (0 off every platform).
+// What's under (x, z): { h, hole, wall, walkUp }. h is the floor height (0 off every platform).
 export function groundAt(terrain, x, z) {
   if (!terrain) return { h: 0, hole: null, wall: false };
   if ((terrain.walls ?? []).some((p) => inside(p, x, z))) return { h: Infinity, hole: null, wall: true };
-  let h = null;
-  for (const p of terrain.platforms ?? []) if (inside(p, x, z) && (h === null || p.h > h)) h = p.h;
-  if (h !== null) return { h, hole: null, wall: false };
+  let top = null;
+  for (const p of terrain.platforms ?? []) if (inside(p, x, z) && (top === null || p.h > top.h)) top = p;
+  if (top !== null) return { h: top.h, hole: null, wall: false, walkUp: !!top.walkUp };
   const hole = (terrain.holes ?? []).find((p) => inside(p, x, z));
   return { h: 0, hole: hole ? hole.kind ?? "pit" : null, wall: false };
 }
@@ -56,15 +58,18 @@ const BODIES = new Set(["hero", "enemy", "beast", "pickup"]);
 export function snapshot(w) {
   if (!w.terrain) return null;
   const at = new Map();
-  for (const a of w.actors) if (BODIES.has(a.kind)) at.set(a.id, [a.x, a.z]);
+  for (const a of w.actors) if (BODIES.has(a.kind)) at.set(a.id, [a.x, a.z, a.y > 0 || ownsAir(a)]);
   return at;
 }
 
-// Can a body with its feet at height f stand at (x, z)?
-function canStand(w, a, x, z, f) {
+// Can a body with its feet at height f stand at (x, z)? A hole's edge stops anyone on its own feet
+// (original: no per-type flag); only bodies in the air (knocked, thrown, jumping, dashing) go in.
+// `air`: the body was in the air at the start of the frame (it may have landed during its own step).
+function canStand(w, a, x, z, f, air = false) {
   const g = groundAt(w.terrain, x, z);
   if (g.wall) return false;
-  const tol = a.y > 0 ? 0 : TR().stepUp; // in the air: only over the top; on the ground: low steps
+  if (g.hole && !air && !(a.y > 0) && !ownsAir(a)) return false;
+  const tol = a.y > 0 ? 0 : g.walkUp ? Infinity : TR().stepUp; // in the air: only over the top; stairs: walk up
   return g.h <= f + tol;
 }
 
@@ -91,19 +96,20 @@ export function settle(w, before) {
   }
 }
 
-function settleOne(w, a, [px, pz]) {
+function settleOne(w, a, [px, pz, air]) {
   const f = feet(a);
+  const ok = (x, z) => canStand(w, a, x, z, f, air);
   // Blocked: try keeping the sideways move, then the depth move, else stay put.
   // Knocked and thrown bodies lose their speed against a face and slide down it; a jump keeps going.
   // Put somewhere it can't be (spawned or set down inside raised ground): onto the top, not stuck.
-  if (!canStand(w, a, a.x, a.z, f) && !canStand(w, a, px, pz, f) && !groundAt(w.terrain, a.x, a.z).wall) {
+  if (!ok(a.x, a.z) && !ok(px, pz) && !groundAt(w.terrain, a.x, a.z).wall) {
     a.gy = groundAt(w.terrain, a.x, a.z).h; a.y = 0;
     return;
   }
-  if (!canStand(w, a, a.x, a.z, f)) {
+  if (!ok(a.x, a.z)) {
     const stop = ["knocked", "thrown", "bounce"].includes(a.state);
-    if (canStand(w, a, a.x, pz, f)) { a.z = pz; if (stop) a.vz = 0; }
-    else if (canStand(w, a, px, a.z, f)) { a.x = px; if (stop) a.vx = 0; climb(w, a, px); }
+    if (ok(a.x, pz)) { a.z = pz; if (stop) a.vz = 0; }
+    else if (ok(px, a.z)) { a.x = px; if (stop) a.vx = 0; climb(w, a, px); }
     else { a.x = px; a.z = pz; if (stop) { a.vx = 0; a.vz = 0; } }
   }
   const g = groundAt(w.terrain, a.x, a.z);
@@ -143,6 +149,23 @@ function drop(a) {
   if (a.y <= 0) { a.y = 0; a.dropV = 0; }
 }
 
+// Where a hero who fell out comes back (original): screen x comeBackX, 8 px further left while that column
+// has no floor, standing in the middle of the longest run of floor (no hole, no wall) down that column.
+function comeBackSpot(w, a) {
+  const b = w.bounds ?? { zMin: 0, zMax: 72 }, cx = w.camera?.x ?? 0;
+  for (let x = cx + TR().comeBackX; x >= cx; x -= 8) {
+    let best = null, run = null;
+    for (let z = Math.ceil(b.zMin); z <= b.zMax; z++) {
+      const g = groundAt(w.terrain, x, z), ok = !g.hole && !g.wall;
+      if (ok && run && g.h === run.h) run.z2 = z;
+      else run = ok ? { z1: z, z2: z, h: g.h } : null;
+      if (run && (!best || run.z2 - run.z1 > best.z2 - best.z1)) best = { ...run };
+    }
+    if (best) return { x, z: Math.round((best.z1 + best.z2) / 2), gy: best.h };
+  }
+  return a.safe ?? { x: a.x, z: a.z, gy: 0 };
+}
+
 const clearOfHoles = (w, x, z) => [[-20, 0], [20, 0], [0, -12], [0, 12]].every(([dx, dz]) => !groundAt(w.terrain, x + dx, z + dz).hole);
 
 // The closest spot sideways that isn't a hole or a wall (for bodies that never stood anywhere safe).
@@ -173,18 +196,28 @@ export function startPit(w, a, kind = "pit") {
 }
 
 // One frame in the pit. Returns true while it lasts (hero and enemy steps treat it as a reaction).
+// Falls at plain gravity for pitFrames (out of sight), then: an enemy is gone at once; a hero stays hidden
+// (a.fellOut) for pitHidden frames, loses a life and comes back mid-floor at screen x comeBackX.
 export function stepPit(w, a) {
   const T = TR();
-  a.vy = Math.max(a.vy - tuning.hero.gravity, -tuning.hero.maxFall);
-  a.y += a.vy;
+  if (a.t < T.pitFrames) {
+    a.vy = Math.max(a.vy - tuning.hero.gravity, -tuning.hero.maxFall);
+    a.y += a.vy;
+  }
   if (++a.t < T.pitFrames) return true;
   if (a.kind === "hero") {
-    // A life lost; back on the last safe ground with the respawn blink (or out of lives).
-    a.lives--; a.deaths++;
-    const s = a.safe ?? nearestGround(w, a.x, a.z) ?? { x: a.x, z: a.z, gy: 0 };
-    a.x = s.x; a.z = s.z; a.gy = s.gy;
-    if (a.lives > 0) respawn(a);
-    else { a.state = "out"; a.t = 0; a.y = 0; a.vy = 0; }
+    a.fellOut = true;
+    if (a.t === T.pitFrames) { a.health = 0; a.deaths++; }
+    if (a.t < T.pitFrames + T.pitHidden) return true;
+    a.lives--; a.fellOut = false;
+    if (a.lives > 0) {
+      const s = comeBackSpot(w, a);
+      a.x = s.x; a.z = s.z; a.gy = s.gy;
+      respawn(a);
+    } else {
+      const s = a.safe ?? nearestGround(w, a.x, a.z) ?? { x: a.x, z: a.z, gy: 0 };
+      Object.assign(a, { x: s.x, z: s.z, gy: s.gy, state: "out", t: 0, y: 0, vy: 0 });
+    }
     return true;
   }
   // Enemies count as beaten by whoever sent them in; locals (never killed) just flash away.

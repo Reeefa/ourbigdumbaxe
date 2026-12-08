@@ -32,7 +32,21 @@ function onTerrain(w, h, inp, i) {
     return out;
   }
   if (g.wall) return { ...inp, up: h.z > w.bounds.zMin + 30 ? false : true, down: h.z > w.bounds.zMin + 30 };
-  if (g.h > feet(h) + tuning.terrain.stepUp && i % 2 === 0) return { ...inp, jump: true };
+  if (g.h > feet(h) + tuning.terrain.stepUp && !g.walkUp) {
+    // Riding (a beast can't jump that high): steer to a lane with stairs or no face ahead.
+    if (h.riding) {
+      let best = null;
+      for (let z = w.bounds.zMin + 2; z <= w.bounds.zMax - 2; z += 2) {
+        const here = groundAt(w.terrain, h.x, z), q = ahead(z, 4);
+        if (here.hole || here.wall || (here.h > feet(h) && !here.walkUp)) continue;
+        const top = Math.max(feet(h), here.h);
+        if (q.hole || q.wall || (q.h > top && !q.walkUp)) continue;
+        if (best === null || Math.abs(z - h.z) < Math.abs(best - h.z)) best = z;
+      }
+      if (best !== null) return { ...inp, up: best < h.z, down: best > h.z, [dir > 0 ? "right" : "left"]: Math.abs(best - h.z) <= 2 };
+    }
+    if (i % 2 === 0) return { ...inp, jump: true };
+  }
   return inp;
 }
 

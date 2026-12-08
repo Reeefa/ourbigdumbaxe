@@ -273,12 +273,12 @@ export const tuning = {
     closeUnder: 100,
     spell: {"damageAt":60,"after":60},
   },
-  // fight: terrain: high ground, steps, drops, pits and water (research: terrain.md). Guesses until research
-  // measures them from the ROM.
+  // fight: terrain: high ground, steps, drops, pits and water (research: terrain.md "Measured from the ROM").
   terrain: {
-    stepUp: 8,          // px a body walks straight up without a jump
-    pitFrames: 40,      // frames sinking out of sight before falling in counts
-    edgeAware: ["knight", "overlord", "thief"], // kinds that won't walk, rush or charge into a pit or water
+    stepUp: 0,          // px a body walks straight up without a jump: none, every raised area is a jump up
+    pitFrames: 30,      // frames falling in a pit or the water before the body is gone (feet 52 px below the screen)
+    pitHidden: 60,      // a hero who fell out: frames hidden before the life is lost and they come back
+    comeBackX: 152,     // screen x where that hero comes back, standing mid-floor (8 px further left while no floor)
     enemyJump: {"up":6,"sideways":2,"wait":40,"reach":72,"landShort":20}, // chasers jumping up at a hero on high ground
   },
 };

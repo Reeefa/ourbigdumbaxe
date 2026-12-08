@@ -12,7 +12,7 @@ const byVariant = (v, i) => (Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v
 
 // Heroes enemies can go after: on the field and not beaten.
 export const liveHeroes = (world) => world.actors.filter((a) => a.kind === "hero" && !a.gone && !beaten(a)
-  && a.state !== "dead" && a.state !== "out" && !a.inPortal);
+  && a.state !== "dead" && a.state !== "out" && !a.inPortal && a.state !== "pit");
 
 // Enemies the planner hands out: on the field, not busy being hit or thrown, not a local who has
 // stopped fighting, not riding (riders come with mounts).

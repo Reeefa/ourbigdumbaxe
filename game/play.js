@@ -321,7 +321,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     }
 
     if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
-    const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !a.inPortal && !(a.kind !== "beast" && a.riding));
+    const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !a.inPortal && !a.fellOut && !(a.kind !== "beast" && a.riding));
     list.sort((a, b) => a.z - b.z || (a.gy ?? 0) - (b.gy ?? 0));
     for (const a of list) {
       // Bodies stand on the floor under them (gy, terrain) and jump above it (y).

@@ -175,25 +175,26 @@ export function stepEnemy(world, e) {
   return e;
 }
 
-// Edge-aware kinds (tuning.terrain.edgeAware) stop short of pits and water on their own feet; everyone
-// else walks, rushes and charges straight in. Knockback and throws aren't theirs to stop.
-// Anyone fighting a hero up on its own level won't step down off it (that's for knockback).
+// Pits and the water stop every walker at the edge (terrain.js; original: no per-type flag): here an
+// enemy on its own feet is held back and goes round, and a charge into one ends there. Knockback and
+// throws aren't theirs to stop. Anyone fighting a hero up on its own level won't step down off it.
 function edgeGuard(world, e, x0, z0) {
   if (!world.terrain || e.y > 0) return;
   if (!["stand", "walk", "rush", "dash", "attack", "hop", "wait", "run", "wander"].includes(e.state)) return;
+  if (e.state === "dash" && (e.move?.leaping || e.move?.phase === "air")) return;
   const g = groundAt(world.terrain, e.x, e.z), floor = e.gy ?? 0, T = tuning.terrain;
   const h = world.actors.find((a) => a.id === e.targetId);
   const offEdge = !g.hole && g.h < floor - T.stepUp && h && (h.gy ?? 0) >= floor;
-  if (!offEdge && !(g.hole && T.edgeAware.includes(e.type))) return;
-  const bad = (x, z) => { const q = groundAt(world.terrain, x, z); return q.hole ? T.edgeAware.includes(e.type) || offEdge : q.h < floor - T.stepUp; };
+  if (!offEdge && !g.hole) return;
+  const bad = (x, z) => { const q = groundAt(world.terrain, x, z); return q.hole || (offEdge && q.h < floor - T.stepUp); };
   const zOk = !bad(x0, e.z), x1 = e.x;
   e.atEdge = world.frame;
   e.x = x0; if (!zOk) e.z = z0;
   // Held back in x: slide in depth toward the nearest lane it could walk on, to go round.
-  if (e.z === z0 && x1 !== x0) {
+  if (x1 !== x0) {
     for (let d = 2; d <= 72; d += 2) {
       const to = [z0 - d, z0 + d].find((z) => z >= (world.bounds?.zMin ?? 0) && z <= (world.bounds?.zMax ?? 72) && !bad(x1, z));
-      if (to !== undefined) { e.z += Math.sign(to - z0) * Math.min(d, speedOf(e).z); break; }
+      if (to !== undefined) { e.z = z0 + Math.sign(to - z0) * Math.min(d, speedOf(e).z); break; }
     }
   }
   if (e.state === "rush" || (e.state === "dash" && !e.move?.leaping && e.move?.phase !== "air")) { e.state = "stand"; e.t = 0; e.move = null; }

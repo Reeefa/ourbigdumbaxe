@@ -27,8 +27,8 @@ const TEST = {
   street: { top: 147, depth: 72 },
   terrain: {
     platforms: [
-      { x: [360, 520], z: [0, 72], h: 8 },              // a low step: walk straight up and down
-      { x: [640, 840], z: [0, 40], h: 32 },             // high ground at the back: jump up, fight from it
+      { x: [360, 520], z: [0, 72], h: 32 },             // a step right across: jump up, walk off the far side
+      { x: [640, 840], z: [0, 40], h: 48 },             // high ground at the back: jump up, fight from it
       { x: [940, 1160], z: [26, 50], h: 0 },            // the bridge over the water
     ],
     holes: [
@@ -72,11 +72,9 @@ export const STAGES = {
     street: { top: 147, depth: 72 },
     terrain: {
       platforms: [
-        { x: [400, 640], z: [0, 20], h: 8 },              // the jazz block's raised sidewalk: walk up
-        { x: [980, 1300], z: [0, 72], h: -24 },           // the old rail cut: drop in at 980, harmless
-        { x: [1236, 1256], z: [0, 26], h: -16 },          // stairs back up to the street, at the back
-        { x: [1256, 1276], z: [0, 26], h: -8 },
-        { x: [1276, 1300], z: [0, 26], h: 0 },
+        { x: [400, 640], z: [0, 20], h: 32 },             // the jazz block's raised sidewalk: jump up
+        { x: [980, 1300], z: [0, 72], h: -32 },           // the old rail cut: drop in at 980, harmless; jump out at 1300
+        { x: [1236, 1300], z: [0, 26], h: 0, walkUp: true }, // or the stairs back up to the street, at the back
       ],
       holes: [
         { x: [1320, 1540], z: [58, 72], kind: "pit" },    // the overpass's open front edge
@@ -141,8 +139,8 @@ export const STAGES = {
     street: { top: 147, depth: 72 },
     terrain: {
       platforms: [
-        { x: [460, 560], z: [0, 22], h: 8 },              // the church's front steps
-        { x: [1200, 1540], z: [0, 26], h: 24 },           // the service road up the embankment
+        { x: [460, 560], z: [0, 22], h: 32 },             // the church's front steps: jump up
+        { x: [1200, 1540], z: [0, 26], h: 32 },           // the service road up the embankment
       ],
       holes: [
         { x: [780, 1140], z: [58, 72], kind: "water" },   // the lake along the boardwalk's front edge
@@ -219,18 +217,10 @@ export const STAGES = {
     street: { top: 147, depth: 72 },
     terrain: {
       platforms: [
-        // Three stoops at the back: step, step, top.
-        ...[470, 600, 730].flatMap((x) => [
-          { x: [x, x + 52], z: [18, 26], h: 8 },
-          { x: [x, x + 52], z: [10, 18], h: 16 },
-          { x: [x, x + 52], z: [0, 10], h: 24 },
-        ]),
-        // Stairs up to the elevated platform, then the platform.
-        { x: [1210, 1222], z: [0, 30], h: 8 },
-        { x: [1222, 1234], z: [0, 30], h: 16 },
-        { x: [1234, 1246], z: [0, 30], h: 24 },
-        { x: [1246, 1258], z: [0, 30], h: 32 },
-        { x: [1258, 1580], z: [0, 30], h: 40 },
+        // Three stoops at the back: jump up.
+        ...[470, 600, 730].map((x) => ({ x: [x, x + 52], z: [0, 26], h: 32 })),
+        // The elevated platform: jump up.
+        { x: [1210, 1580], z: [0, 30], h: 48 },
       ],
       holes: [
         { x: [860, 920], z: [52, 72], kind: "pit" },      // the roadworks trenches
@@ -295,13 +285,10 @@ export const STAGES = {
     street: { top: 147, depth: 72 },
     terrain: {
       platforms: [
-        { x: [620, 760], z: [0, 14], h: 24 },             // the planter wall (food on top)
-        { x: [1100, 1130], z: [0, 24], h: 8 },            // the garage ramp
-        { x: [1130, 1160], z: [0, 24], h: 16 },
-        { x: [1160, 1400], z: [0, 24], h: 24 },           // the garage's first deck
-        { x: [1480, 1496], z: [0, 44], h: 8 },            // steps up to the train platform
-        { x: [1496, 1512], z: [0, 44], h: 16 },
-        { x: [1512, 1840], z: [0, 44], h: 24 },           // the platform
+        { x: [620, 760], z: [0, 14], h: 32 },             // the planter wall (food on top)
+        { x: [1100, 1400], z: [0, 24], h: 32 },           // the garage's first deck: jump up
+        { x: [1480, 1512], z: [0, 44], h: 64, walkUp: true }, // stairs up to the train platform
+        { x: [1512, 1840], z: [0, 44], h: 64 },           // the platform: jump up, or the stairs
       ],
       holes: [
         { x: [300, 380], z: [54, 72], kind: "water" },    // the broken railing at the harbour
@@ -445,15 +432,11 @@ export const STAGES = {
     street: { top: 147, depth: 72 },
     terrain: {
       platforms: [
-        { x: [0, 360], z: [0, 30], h: 32 },               // the station platform
-        { x: [360, 372], z: [0, 30], h: 24 },             // its stairs down
-        { x: [372, 384], z: [0, 30], h: 16 },
-        { x: [384, 396], z: [0, 30], h: 8 },
-        { x: [1040, 1400], z: [0, 72], h: -16 },          // down the bank into the preserve
-        { x: [1380, 1400], z: [0, 24], h: -8 },           // a step back up at the far end
-        { x: [1680, 1700], z: [0, 36], h: 8 },            // the clubhouse terrace steps
-        { x: [1700, 1720], z: [0, 36], h: 16 },
-        { x: [1720, 1860], z: [0, 36], h: 24 },           // the terrace
+        { x: [0, 396], z: [0, 30], h: 32 },               // the station platform: walk off its end
+        { x: [1040, 1400], z: [0, 72], h: -32 },          // down the bank into the preserve; jump out at 1400
+        { x: [1370, 1400], z: [0, 24], h: 0, walkUp: true }, // or the steps back up at the far end
+        { x: [1680, 1720], z: [0, 36], h: 32 },           // the clubhouse terrace: a step, then the top
+        { x: [1720, 1860], z: [0, 36], h: 64 },
       ],
       holes: [
         { x: [1300, 1390], z: [50, 72], kind: "water" },  // the creek, bottom-right corner
