@@ -25,7 +25,7 @@ export function createBeast(world, { type, x, z = 40, facing = 1 }) {
 }
 
 const beastOf = (world, a) => (a.riding ? world.actors.find((b) => b.id === a.riding) : null);
-const canMount = (a) => ["stand", "walk", "run"].includes(a.state) && !a.riding && a.y === 0 && !a.calm;
+const canMount = (a) => ["stand", "walk", "run"].includes(a.state) && !a.riding && a.y === 0 && !a.calm && !a.inPortal;
 
 // Off the beast: the rider is knocked down, the beast is free again and starts its wait over.
 export function knockOff(world, rider, dir = -rider.facing || 1) {

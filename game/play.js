@@ -18,6 +18,7 @@ import { openHud, hudView } from "./screens/hud.js";
 import { openPause, openGameOver, openDuelLadder, openDuelResult, continueQueue } from "./screens/overlays.js";
 import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, drawMap, drawRoundStart, drawRoundWon, endingAt, endingSkip } from "./screens/scenes.js";
 import { nextStage } from "./sim/stage.js";
+import { groundAt } from "./sim/terrain.js";
 import { createDuel, nextRound } from "./sim/duel.js";
 import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
@@ -187,7 +188,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     ? createDuel({ heroes: settings.heroes.map((h) => ({ role: h.role })), versus: !!settings.versus, difficulty: settings.difficulty, seed })
     : createWorld({
       heroes: settings.heroes.map((h, i) => ({ role: h.role, x: 50 + i * 28, z: 24 + i * 16 })),
-      stageId: 1, walkIn: true, difficulty: settings.difficulty, life: settings.bars, seed,
+      stageId: 1, portal: true, difficulty: settings.difficulty, life: settings.bars, seed,
     });
   // Play testing: "Start at stage" in the options skips straight to that stage (walk-in and title card as usual).
   if (!duel && settings.start !== 1 && STAGES[settings.start]) { w.stageId = settings.start - 1; w.walkIn = null; nextStage(w); showStage(w.stageId); }
@@ -314,12 +315,13 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     else {
       let x0 = 0;
       for (const img of bg) { if (img.complete && img.naturalWidth) { g.drawImage(img, x0 - cx, 0); x0 += img.naturalWidth; } else x0 += 640; }
-      if (!duel && shownStage === 1 && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx);
+      if (!duel && w.portal && !w.camp) drawPortal(cx, top);
+      else if (!duel && shownStage === 1 && !w.camp && cx < PORTAL_SIZE.w + PORTAL_AT.x) drawPortal(cx, top);
       if (!duel && w.terrain && !bg.length) drawTerrain(cx, top);
     }
 
     if (shownStage !== (w.camp ? shownStage : w.stageId)) showStage(w.stageId);
-    const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !(a.kind !== "beast" && a.riding));
+    const list = w.actors.filter((a) => !a.gone && a.state !== "out" && !a.inPortal && !(a.kind !== "beast" && a.riding));
     list.sort((a, b) => a.z - b.z || (a.gy ?? 0) - (b.gy ?? 0));
     for (const a of list) {
       // Bodies stand on the floor under them (gy, terrain) and jump above it (y).
@@ -422,12 +424,23 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
     g.drawImage(c, sx - fx, sy - THIEF_FOOT.y);
   }
 
-  // The portal the heroes and robots came through (art): opens at the start, then keeps turning.
-  function drawPortal(cx) {
-    const t = w.frame ?? 0, o = PORTAL_ANIM.open, open = o.frames.length * o.each;
-    const a = t < open ? o : PORTAL_ANIM.swirl, f = a.frames[Math.floor((t < open ? t : t - open) / a.each) % a.frames.length];
+  // The portals (fight's w.portal, art's swirl): out of one at every stage start, into the next after the
+  // final fight. Stage 1's portal (painted on its picture) keeps turning after the heroes are out.
+  function drawPortal(cx, top) {
+    const p = w.portal, A = PORTAL_ANIM, at = (an, t) => an.frames[Math.min(Math.floor(t / an.each), an.frames.length - 1)];
+    const loop = (an, t) => an.frames[Math.floor(t / an.each) % an.frames.length];
+    let f, x, y;
+    if (!p) { f = loop(A.swirl, w.frame ?? 0); x = PORTAL_AT.x; y = PORTAL_AT.y; }
+    else {
+      const spit = p.spit >= 0 && w.frame - p.spit < A.spit.frames.length * A.spit.each;
+      const keep = p.kind === "arrive" && shownStage === 1; // stage 1's stays open behind them
+      f = p.state === "open" ? at(A.open, p.t) : p.state === "close" && !keep ? at(A.close, p.t)
+        : spit ? loop(A.spit, w.frame - p.spit) : loop(A.swirl, p.t);
+      if (p.kind === "arrive" && shownStage === 1) { x = PORTAL_AT.x; y = PORTAL_AT.y; } // over the painted one
+      else { x = p.x; y = top + p.z - groundAt(w.terrain, p.x, p.z).h - (PORTAL_SIZE.h - PORTAL_CENTRE.y) + 6; }
+    }
     const fr = PORTAL_FRAMES[f];
-    g.drawImage(paint(`portal/${f}`, PORTAL_PAL, fr.rows, PORTAL_SIZE, fr), PORTAL_AT.x - PORTAL_CENTRE.x - cx, PORTAL_AT.y - PORTAL_CENTRE.y);
+    g.drawImage(paint(`portal/${f}`, PORTAL_PAL, fr.rows, PORTAL_SIZE, fr), Math.round(x - PORTAL_CENTRE.x - cx), Math.round(y - PORTAL_CENTRE.y));
   }
 
   function drawBeast(b, sx, sy) {

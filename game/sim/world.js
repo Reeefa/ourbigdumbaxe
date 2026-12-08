@@ -15,11 +15,12 @@ import { stepCamp } from "./thief.js";
 import { stepOrb } from "./boss.js";
 import { stepDuel } from "./duel.js";
 import { snapshot, settle } from "./terrain.js";
+import { startArrive, stepPortal, portalHolds, leaveInputs } from "./portal.js";
 
 // Default walkable area until stages bring their own (ours, rule 2). Depth band is the floor strip.
 export const DEFAULT_BOUNDS = { xMin: 0, xMax: 100000, zMin: 0, zMax: 80 };
 
-export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default, stageId = null, walkIn = false } = {}) {
+export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed = 1, bounds = DEFAULT_BOUNDS, stage = 1, difficulty = "normal", life = tuning.score.lifeOption.default, stageId = null, walkIn = false, portal = false } = {}) {
   const w = {
     frame: 0,
     rng: seed >>> 0,
@@ -30,7 +31,8 @@ export function createWorld({ heroes = [{ role: "fighter" }], enemies = [], seed
     spell: null,
   };
   if (stageId !== null) { w.stage = stage === 1 ? stageId : stage; startStage(w, stageId); }
-  if (stageId !== null && walkIn) startWalkIn(w); // heroes walk in on their own, as at every stage start
+  if (stageId !== null && portal) startArrive(w); // heroes step out of the portal, then walk in (portal.js)
+  else if (stageId !== null && walkIn) startWalkIn(w); // heroes walk in on their own, as at every stage start
   for (const e of enemies) addEnemy(w, e);
   return w;
 }
@@ -47,6 +49,15 @@ export const heroesOf = (w) => w.actors.filter((a) => a.kind === "hero");
 
 // One frame. `inputs[i]` is the held buttons of hero i ({ left, right, up, down, attack, jump, magic }).
 export function stepWorld(w, inputs = []) {
+  if (portalHolds(w)) {
+    // Stepping out of the portal: everything else waits; each hero walks clear as they come out.
+    const at = snapshot(w);
+    stepPortal(w, (h) => stepHero(w, h, h.x < w.portal.x + tuning.stage.portal.clear ? { right: true } : {}));
+    settle(w, at);
+    w.frame++;
+    return w;
+  }
+  if (w.portal?.kind === "leave") inputs = leaveInputs(w, inputs);
   if (w.walkIn) inputs = walkInInputs(w, heroesOf(w).map((_, i) => inputs[i] ?? {}));
   if (w.spell) {
     // A spell is playing: everyone else is frozen; only the buttons are remembered.
@@ -60,7 +71,7 @@ export function stepWorld(w, inputs = []) {
     return w;
   }
   const before = snapshot(w);
-  heroesOf(w).forEach((h, i) => stepHero(w, h, inputs[i]));
+  heroesOf(w).forEach((h, i) => { if (!h.inPortal) stepHero(w, h, inputs[i]); });
   if (w.spell) { settle(w, before); w.frame++; return w; } // a spell just started
   plan(w);
   for (const e of w.actors.slice()) {
@@ -72,6 +83,7 @@ export function stepWorld(w, inputs = []) {
   for (const b of w.actors.slice()) if (b.kind === "beast") stepBeast(w, b);
   if (w.camp) stepCamp(w, addEnemy); else if (!w.duel) stepStage(w, addEnemy);
   if (w.duel) stepDuel(w);
+  if (w.portal) stepPortal(w, () => {});
   settle(w, before);
   w.actors = w.actors.filter((a) => !(a.gone && a.kind !== "hero"));
   w.frame++;

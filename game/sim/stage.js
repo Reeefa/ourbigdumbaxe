@@ -11,6 +11,7 @@ import { STAGES } from "../data/stages.js";
 import { beaten } from "./combat.js";
 import { createBeast } from "./mount.js";
 import { dropPickup } from "./magic.js";
+import { startArrive, startLeave } from "./portal.js";
 
 const ST = () => tuning.stage;
 const FLAG_OK = {
@@ -30,7 +31,7 @@ export function startStage(w, stageId) {
   w.locks = S.locks.map((l) => ({ at: l.at, final: !!l.final, waves: (l.waves ?? []).map((g) => g.filter(ok)), wave: -1, state: "ahead" }));
   w.lock = null;                        // index of the lock holding the screen
   w.go = 0;                             // frames left of the "go on" marker
-  w.stageDone = false; w.endIn = -1;
+  w.stageDone = false; w.endIn = -1; w.portal = null;
   for (const h of w.actors) if (h.kind === "hero") {
     h.z = Math.min(h.z, S.street.depth);
     if (stageId === 1) h.pots = Math.max(h.pots, tuning.magic.stage1StartPots);
@@ -39,8 +40,9 @@ export function startStage(w, stageId) {
 }
 
 // On to the next stage (after the camp, or straight on after a stage with no camp). Heroes keep their points,
-// lives, health and pots; beasts, enemies and anything left on the ground stay behind. The heroes walk in
-// on their own (startWalkIn). Returns false when there is no next stage yet.
+// lives, health and pots; beasts, enemies and anything left on the ground stay behind. The heroes step out
+// of the portal, then walk in on their own (portal.js startArrive, then startWalkIn). Returns false when
+// there is no next stage yet.
 export function nextStage(w) {
   const id = (w.camp?.after ?? w.stageId) + 1;
   if (!STAGES[id]) return false;
@@ -53,7 +55,7 @@ export function nextStage(w) {
     h.x = x; h.z = Math.min(z, w.bounds.zMax); h.facing = 1;
     if (h.state !== "out" && h.state !== "dead") { h.state = "stand"; h.t = 0; }
   });
-  startWalkIn(w);
+  startArrive(w);
   return true;
 }
 
@@ -108,6 +110,7 @@ const slotFree = (w, r) => r.item || r.runner || (r.beast && !r.kind)
 // One frame of the stage, after everyone has moved.
 export function stepStage(w, addEnemy) {
   if (!w.camera || w.stageDone) return;
+  if (w.portal?.kind === "leave") { keepOnScreen(w); return; }
   const C = w.camera, T = ST();
   const heroes = w.actors.filter((a) => a.kind === "hero" && a.state !== "out");
 
@@ -144,8 +147,18 @@ export function stepStage(w, addEnemy) {
       }
     }
   }
-  if (w.endIn > 0 && --w.endIn === 0) w.stageDone = true;
+  // The final fight's end: order is back and the next portal opens (portal.js); the last stage just ends.
+  if (w.endIn > 0 && --w.endIn === 0) {
+    if (STAGES[w.stageId + 1]) startLeave(w);
+    else w.stageDone = true;
+  }
 
+  keepOnScreen(w);
+}
+
+function keepOnScreen(w) {
+  const C = w.camera, T = ST();
+  const heroes = w.actors.filter((a) => a.kind === "hero" && a.state !== "out");
   // Keep heroes on the screen (research: modes.md, heroes held between the screen's edges; a ridden beast between
   // 48 and 272), whatever they're doing: riding, getting on, held by a giant.
   w.bounds.xMin = C.x + 8; w.bounds.xMax = C.x + C.width - 8;

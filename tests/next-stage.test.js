@@ -59,6 +59,7 @@ test("12: stage start: heroes walk in by themselves; play starts 10 frames after
     nextStage(w);
     const [a] = heroesOf(w);
     let n = 0;
+    while (!w.walkIn) { stepWorld(w, [{ left: true }, {}]); n++; assert.ok(n < 200, "out of the portal"); }
     while (Math.max(...heroesOf(w).map((h) => h.x)) < ST.walkInUntil) { stepWorld(w, [{ left: true, attack: true }, {}]); n++; assert.ok(n < 200); }
     assert.ok(w.walkIn, "still locked");
     const x = a.x;
