@@ -65,6 +65,13 @@ Dropped 2026-12-06 (owner): `dazed` and `friendly`; locals flash away now and ne
 | `localgone` | a beaten local flashes away (owner: the flash-away sound is a dying cry, as in the old brawlers) | `fantasy\male_death_groan__fs345456.ogg` | `fantasy\female_pain_grunt_a__fs464675.ogg` slowed and pitched down | a big, comic arcade death cry, not grim; pitch up or down a little per local; men's and women's voices by the local's picture (request 4) |
 | `robotdown` | an animatronic is beaten | `fantasy\electric_zap__fs136542.ogg` | `8bit\poof__pono.ogg` | sparks and a fizzle |
 
+## The portal (owner's story: the heroes and the robots come through it)
+Plays where the portal is drawn (stage 1 now; every stage's start when art's portal between levels lands).
+| id | when | pick | backup | notes |
+|---|---|---|---|---|
+| `portalopen` | the portal opens at the start of the stage | `fantasy\teleport_whoosh__fs375972.ogg` | `8bit\warp_dark__pono.ogg` | layered low under `ui\whoosh_a__1796.ogg`; a rising whoosh, a hum as it settles |
+| `portalstep` | the heroes step out of it | `fantasy\teleport_pop__fs361686.ogg` | `8bit\warp_back__pono.ogg` | short and bright; once, not per hero |
+
 ## Falling: pits, drops and water (owner, 2026-12-06)
 Anyone who goes into a pit or off a long drop is gone (heroes lose a life). Locals flash away there too;
 the fall sound plays instead of `localgone`, so nobody gets two.

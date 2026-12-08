@@ -53,6 +53,9 @@ export const STANDINS = {
   fallpit: { wave: "sawtooth", f: 700, to: 140, dur: 0.85, gain: 0.1, then: { wave: "sine", f: 70, to: 40, dur: 0.12, gain: 0.25 } },
   fallrobot: { wave: "square", f: 900, to: 90, dur: 0.85, gain: 0.07, then: { noise: true, f: 2500, dur: 0.1, gain: 0.1 } },
   splash: { noise: true, f: 2600, to: 500, dur: 0.45, gain: 0.35, then: { noise: true, f: 900, to: 300, dur: 0.25, gain: 0.15 } },
+  // the portal: opening (a rising whoosh), then a pop as the heroes step through
+  portalopen: { wave: "sine", f: 70, to: 420, dur: 0.7, gain: 0.18, then: { noise: true, f: 1800, to: 600, dur: 0.35, gain: 0.12 } },
+  portalstep: { wave: "square", f: 260, to: 880, dur: 0.12, gain: 0.08, then: { noise: true, f: 3000, dur: 0.08, gain: 0.12 } },
   // magic
   charge: { wave: "sine", f: 440, to: 880, dur: 0.15, gain: 0.12 },
   cast: { wave: "triangle", f: 220, to: 1760, dur: 0.4, gain: 0.15 },
