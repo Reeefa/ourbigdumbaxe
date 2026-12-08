@@ -4438,5 +4438,143 @@
    "source": "ROM 006C9A",
    "confidence": "confirmed (power 0: likely)"
   }
+ },
+ "terrain": {
+  "floorHeight": {
+   "value": 163,
+   "unit": "px height of the plain floor",
+   "source": "ROM table 0746BA",
+   "confidence": "confirmed"
+  },
+  "cellHeights": {
+   "value": {
+    "1": 163,
+    "2": 179,
+    "3": 195,
+    "A": 211,
+    "B": 227,
+    "F": 259,
+    "7 (front edge)": 163,
+    "0": "no floor"
+   },
+   "unit": "px by floor-map cell type",
+   "source": "ROM 0746BA, lookup 004BA8",
+   "confidence": "confirmed"
+  },
+  "raisedFloorsUsed": {
+   "value": [
+    32,
+    48,
+    64,
+    96
+   ],
+   "unit": "px above the plain floor (one raised height per area; steps in 16 px units)",
+   "source": "floor maps 07471E, stages 1-7",
+   "confidence": "confirmed"
+  },
+  "cellSize": {
+   "value": 8,
+   "unit": "px; floor map looked up at x and (depth - height)",
+   "source": "ROM 004BA8, 0049DA",
+   "confidence": "confirmed"
+  },
+  "stepUp": {
+   "value": 0,
+   "unit": "px: every raised edge is walled, nobody walks up a step; the engine snaps a body up to any higher floor it is over when no wall stops it",
+   "source": "ROM 004C80, 004E18; maps 07471E",
+   "confidence": "confirmed"
+  },
+  "walkOffEdges": {
+   "value": "allowed only where the edge has no wall facing that way; the front and back edges always block walking",
+   "source": "ROM 004C80, 004D7A",
+   "confidence": "likely"
+  },
+  "dropDamage": {
+   "value": 0,
+   "unit": "landing on lower floor only sets height and stops the fall",
+   "source": "ROM 004F48",
+   "confidence": "confirmed"
+  },
+  "fallOutBelowScreen": {
+   "value": 52,
+   "unit": "px below the screen's bottom edge (feet at screen y 276) before a falling body is removed",
+   "source": "ROM 004AC8, 004B64",
+   "confidence": "confirmed"
+  },
+  "heroFallOut": {
+   "value": {
+    "hiddenFrames": 60,
+    "lives": -1,
+    "respawnScreenX": 152,
+    "respawnHealth": "Life option + 3 bars",
+    "invincibleFrames": 120
+   },
+   "unit": "frames, px",
+   "source": "ROM 00057E-0005FA, 001032, 0012A2",
+   "confidence": "confirmed (respawn spot: likely)"
+  },
+  "enemyFallOut": {
+   "value": "removed at once, no body; score credited",
+   "source": "ROM 004B76, 0065B8",
+   "confidence": "likely"
+  },
+  "edgeAware": {
+   "value": "no per-type flag: walls stop every walker; only airborne bodies (knocked, thrown, jumping, dashing) cross into a pit",
+   "source": "ROM 004C80-004E16",
+   "confidence": "likely"
+  },
+  "jumpReach": {
+   "value": {
+    "standing (no run)": {
+     "amazon": {
+      "0": 73,
+      "32": 66,
+      "48": 60,
+      "64": 51,
+      "96": null
+     },
+     "fighter": {
+      "0": 81,
+      "32": 72,
+      "48": 67,
+      "64": 61,
+      "96": null
+     },
+     "dwarf": {
+      "0": 73,
+      "32": 66,
+      "48": 60,
+      "64": 51,
+      "96": null
+     }
+    },
+    "running": {
+     "amazon": {
+      "0": 288,
+      "32": 264,
+      "48": 256,
+      "64": 244,
+      "96": 224
+     },
+     "fighter": {
+      "0": 268,
+      "32": 248,
+      "48": 236,
+      "64": 224,
+      "96": 200
+     },
+     "dwarf": {
+      "0": 301,
+      "32": 279,
+      "48": 265,
+      "64": 252,
+      "96": 225
+     }
+    }
+   },
+   "unit": "px sideways covered before falling back through that height (null = can't reach it)",
+   "source": "derived from hero speeds 00133C, gravity 001D04",
+   "confidence": "likely"
+  }
  }
 }
