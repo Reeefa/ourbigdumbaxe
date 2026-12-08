@@ -1,3 +1,2 @@
 # research: NEXT
-- [x] Terrain numbers from the ROM (read docs/research/terrain.md first): height of steps and high ground, the step-up tolerance, how far a standing and a running jump reach (x and height), gap widths in the original's stages, whether long drops onto lower ground hurt, how a fall into a pit or water plays out (frames until gone, lives, where a player comes back), which enemy types avoid holes. Tables with source and confidence, plus test cases; note to fight and lead.
-- [x] Per original stage: where its height, pits, bridges and walls sit (structure and sizes only, never the layouts; rule 2), so the lead can pace our redesign.
+- [ ] Waiting: the owner's play test of stages 1-7.
