@@ -9,6 +9,7 @@
 #     pit / water   a hole at the terrain's spot
 #     sign    a sign's words repainted (Midjourney misspells)
 #     copy    a patch moved (clone stamp)
+#     water   "fill": [r,g,b] paints water where the picture has none (ripples, "shine")
 #     src     a patch of the unwarped picture pasted 1:1 (no stretch)
 # Then 128 colours, no dithering, cut in 640 px pieces: game/art/stages/<stage>-<n>.png, whole: docs/art/stage<n>.png.
 # Run: python3 tools/art/fit-stage.py <stage n> [--check]   (settings: tools/art/fit-stages.json)
@@ -54,6 +55,19 @@ for op in CFG.get("ops", []):
         tread, riser = avg(op["from"]), mix(avg(op["from"]), (0, 0, 0), 0.45)
         sw, sh = (x1 - x0) / nst, (yl - yh) / nst
         tex = op.get("tex")                                                     # a stone patch: textured steps
+        if op.get("depth"):                                                     # seen from the front: each step a tread
+            dep, ttex = op["depth"], op.get("treadTex", tex)                    # band `depth` deep, its side face below
+            for i in range(nst):
+                sx, ex = int(x0 + i * sw), (int(x0 + (i + 1) * sw) if i < nst - 1 else x1)
+                ty = int(round(yh + (nst - 1 - i) * (yl - dep - yh) / nst)); fy = ty + dep  # tread back, front edge
+                tile_box((sx, fy, ex, yl + 1), tex, op.get("texShade", 0.8))    # the side face, down to the floor
+                tile_box((sx, ty, ex, fy), ttex, op.get("treadShade", 1.0))
+                d.line([(sx, ty), (ex - 1, ty)], fill=mix(tread, (0, 0, 0), 0.5))         # the riser's shadow behind
+                d.line([(sx, fy), (ex - 1, fy)], fill=mix(tread, (255, 255, 255), 0.35))  # the nosing catches light
+                d.line([(sx, fy + 1), (ex - 1, fy + 1)], fill=mix(tread, (0, 0, 0), 0.2))
+                if i: tile_box((sx, ty, sx + 2, fy + 1), ttex, 0.7)             # the riser, edge on
+            d.line([(x0, yl), (x1 - 1, yl)], fill=mix(riser, (0, 0, 0), 0.4))
+            continue
         for i in range(nst):
             sx, sy = int(x0 + i * sw), int(yl - (i + 1) * sh)
             if tex:
@@ -125,6 +139,15 @@ for op in CFG.get("ops", []):
             if op.get("wall"): tile_box((x0, y0, x1, y0 + op.get("wallH", 6)), op["wall"], 0.45)
             if rim: d.line([(x0, y0), (x1 - 1, y0)], fill=mix(rim, (255, 255, 255), 0.25))
             for sx in (x0, x1 - 1): d.line([(sx, y0), (sx, y1)], fill=(20, 18, 20))
+        elif op.get("fill"):                                                     # no water in the picture: paint it
+            import random; rnd = random.Random(x0 * 13 + y0); deep, lite = op["fill"], op.get("shine", (170, 200, 210))
+            for y in range(y0, y1):                                             # darker under the bank, lighter out front
+                t = (y - y0) / max(1, y1 - y0); d.line([(x0, y), (x1 - 1, y)], fill=mix(mix(deep, (0, 0, 0), 0.35), deep, min(1, t * 1.6)))
+            for _ in range((x1 - x0) * (y1 - y0) // 40):                         # ripples: short light dashes
+                rx, ry = rnd.randrange(x0 + 2, x1 - 6), rnd.randrange(y0 + 3, y1); rl = rnd.choice((2, 3, 4, 5))
+                d.line([(rx, ry), (rx + rl, ry)], fill=mix(deep, lite, 0.35 + 0.4 * (ry - y0) / max(1, y1 - y0)))
+            d.line([(x0, y0), (x1 - 1, y0)], fill=mix(deep, (0, 0, 0), 0.55))
+            d.line([(x0, y0 + 1), (x1 - 1, y0 + 1)], fill=mix(deep, lite, 0.5))
         else:
             tile_box((x0, y0, x1, y1), op["from"], op.get("shade", 0.9))
             d.line([(x0, y0), (x1 - 1, y0)], fill=mix(avg(op["from"]), (0, 0, 0), 0.45))
