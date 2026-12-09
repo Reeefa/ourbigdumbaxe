@@ -1,2 +1,1 @@
-# research: NEXT
-- [ ] Waiting: the owner's play test of stages 1-7.
+- [ ] Wait: the owner's play test.
