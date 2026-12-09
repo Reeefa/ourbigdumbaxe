@@ -1,1 +1,3 @@
-- [ ] Wait: the owner's Midjourney pictures and which way (full, halves, sections) works best; then fit them to the stages.
+- [ ] Stage 4 harbour: a smeared, stretched patch low right (red brick and water) in the fitted picture; tidy it.
+- [ ] Stages 1 and 6: grey and brown step blocks still draw over the painted picture at the stairs; paint them in or hide the blocks where the picture already has steps.
+- [ ] Then wait: the owner's play test.
