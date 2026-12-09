@@ -1,3 +1,3 @@
-- [x] Stage 4 harbour: a smeared, stretched patch low right (red brick and water) in the fitted picture; tidy it.
-- [x] Stages 1 and 6: grey and brown step blocks still draw over the painted picture at the stairs; paint them in or hide the blocks where the picture already has steps.
+- [ ] Stage 6: paint water into the front water hole (x 1300-1390) so players can see it.
+- [ ] Stage 1: the stairs still read as stacked blocks; blend them into the picture's concrete steps.
 - [ ] Then wait: the owner's play test.
