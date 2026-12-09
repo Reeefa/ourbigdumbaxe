@@ -2,6 +2,10 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-08: Easy ends at stage 5
+Live: not yet
+- On easy, the run ends after stage 5 without opening a portal to stage 6.
+
 ## 2026-12-07: Jump up, get knocked in
 Live: not yet
 - Raised ground now always takes a jump to get up; nobody walks into a pit or the water any more, they get knocked in. Fall in and you're back a moment later in the middle of the screen.

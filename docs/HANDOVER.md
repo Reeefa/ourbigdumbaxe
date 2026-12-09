@@ -3,9 +3,11 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-07 (eleventh merge): fight's terrain on research's ROM numbers (always jump up; heights +32/+48/+64, sunken -32; walkUp stairs only where needed; every walker stops at a hole's edge; fall-out: hidden 60 frames, a life lost, back at screen x 152 with 120 frames safe), art's gate wired on every stage, stage 7's overlord entrance and fall into the ending; ui's portal sounds on every stage. 404 tests, 124 screens clean.
-All 7 stages play start to finish in plain blocks: ready for the owner's play test. Art redoes the layouts for the new heights and draws 4-7.
-Open: the plain bot can't beat the overlord with its knights (stage 7 not in playthrough tests); easy's short ending untouched.
+2026-12-08 (twelfth merge): art's stage layouts for Midjourney at the new heights, three ways each (full, halves, sections), on the owner's page; fight's stage 7 playthrough (the bot beats the overlord and knights) and easy ending after stage 5. 407 tests, 124 screens clean.
+All 7 stages play start to finish in plain blocks: ready for the owner's play test.
+Waiting on the owner: play test; Midjourney pictures and which way (full, halves, sections) works best; LEVELS.md drafts and the map/ending story lines.
+For the play test: in stage 7 the knights pin heroes against the screen edge and hit them as they get up.
+Blocked: `Games\GAMES.md` and `Games\_library\INBOX.md` on Drive can't be edited from here (Drive refuses changes to files the connector didn't make); the master Games project adds Axe and the INBOX-PENDING lines.
 
 ## Story (owner, 2026-12-06; replaces the Africa story)
 Today's Paradise Valley, Detroit, then Eatonville, Florida, then Harlem, New York: each stage ends at the robots' pizza restaurant, the final fight restores order and the next portal opens. Still 7 stages; 4-7 are Prince George's County MD, Randallstown MD, Olympia Fields IL, Barrett TX (overlord); the funfair is dropped; the pizza-restaurant duel arena stays. Kept: portal, locals fight by mistake, biological aliens, no children as enemies. Locals lie still 10 s then fade out when beaten or knocked into a pit or water; they no longer turn friendly. Briefs: `docs/LEVELS.md`.
@@ -17,7 +19,7 @@ Today's Paradise Valley, Detroit, then Eatonville, Florida, then Harlem, New Yor
 - Grade names: the six middle ones are stand-ins for the owner.
 
 ## Sessions
-Fight: terrain engine, then locals flash away, then stages 1-3 to LEVELS.md. Research: terrain numbers. Art: new stage plans for Midjourney once layouts exist. UI: sound and music moods for the new places.
+Fight: knights' pinning at the screen edge, for the owner to judge in the play test. Research: done until the play test. Art: waits for the owner's Midjourney pictures. UI: waiting.
 
 ## Spec points
 - The original has no down-stab on fallen enemies; the owner wants one added (2026-12-03).
