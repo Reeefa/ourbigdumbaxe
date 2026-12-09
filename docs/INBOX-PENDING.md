@@ -8,3 +8,4 @@ One line each (what, where, one sentence). The lead passes them to `Games\_libra
 - Brawler enemy planner: `game/sim/ai.js` (fight). Two attackers per hero, one each side, the rest hover; spacing per kind; any number of heroes; plain JSON, seeded.
 - Axe: vanish in a column of light (game/art/flashout.js, tools/art/flashout.mjs)
 - Axe: pixel flame, lightning bolt, summoning circle, shock ring, stone spike helpers (top of game/art/spells.js)
+- Stage fitter: `tools/art/fit-stage.py` (art). Fits one long Midjourney picture to a side-on stage's terrain; any belt-scroll game.

@@ -40,7 +40,7 @@ A box is ticked when it's on `main` and tested.
 ## Enemies and stages
 - [x] Enemies with their own patterns
 - [x] Bosses with their own patterns
-- [x] The stage list, each with our own layout (all 7 laid out with terrain in the new places, 2026-12-07; plain blocks until the new pictures)
+- [x] The stage list, each with our own layout (all 7 laid out with terrain in the new places, 2026-12-07; painted backgrounds 2026-12-09)
 - [x] A map between stages with a short story note (in the original; research 2026-12-04; notes are a draft for the owner)
 - [x] An ending, and easy mode stopping after stage 5 (in the original; stage 7's overlord fall starts the ending, easy ends after stage 5, both in the playthrough tests 2026-12-08)
 
@@ -52,7 +52,7 @@ Notes: `docs/research/terrain.md`.
 - [x] Knockback, throws and dashes carry bodies over edges and into holes
 - [x] Some enemy types avoid holes (edge-aware); enemies jump up at a player on high ground
 - [x] Running jumps clear gaps (our guesses until research measures)
-- [ ] Every stage redesigned start to finish in the new setting (all 7 laid out 2026-12-07, plain blocks; pictures next; briefs in `docs/LEVELS.md`); duel arena (pizza restaurant) stays and stays flat; the funfair is dropped
+- [ ] Every stage redesigned start to finish in the new setting (all 7 laid out 2026-12-07; the owner's Midjourney backgrounds fitted to all 7, 2026-12-09; briefs in `docs/LEVELS.md`); duel arena (pizza restaurant) stays and stays flat; the funfair is dropped
 - [x] Original's terrain numbers measured (heights, step, gap widths, jump reach) (research, merged 2026-12-07)
 - [x] A terrain test stage for play testing (plain blocks: step, high ground, bridge over water, two-pit arena)
 - [x] Stages 4-7 in the new places: Prince George's County MD, Randallstown (Baltimore) MD, Olympia Fields (Chicago) IL, Barrett (Houston) TX, the overlord's place (owner, 2026-12-06)

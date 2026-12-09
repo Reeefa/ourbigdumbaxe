@@ -2,6 +2,10 @@
 
 Player wording, newest first. Each entry says `Live: not yet` until it's uploaded.
 
+## 2026-12-09: Painted backgrounds
+Live: not yet
+- Every stage has its own painted background now: downtown Detroit, a small Florida town, Harlem at dusk, a Maryland harbour, a Baltimore reservoir, a leafy Chicago village and the robots' headquarters in Texas.
+
 ## 2026-12-08: Easy ends at stage 5
 Live: not yet
 - On easy, the run ends after stage 5 without opening a portal to stage 6.
