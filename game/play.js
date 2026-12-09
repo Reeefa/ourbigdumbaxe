@@ -19,6 +19,7 @@ import { openPause, openGameOver, openDuelLadder, openDuelResult, continueQueue 
 import { drawGo, drawTitleCard, drawStageClear, drawCampHints, drawCampEnd, drawEnding, drawEasyEnd, drawMap, drawRoundStart, drawRoundWon, endingAt, endingSkip } from "./screens/scenes.js";
 import { nextStage } from "./sim/stage.js";
 import { groundAt } from "./sim/terrain.js";
+import { STAGE_ART } from "./art/stage-art.js";
 import { createDuel, nextRound } from "./sim/duel.js";
 import { cleanOptions } from "./screens/menus.js";
 import { heroById } from "./screens/roster.js";
@@ -176,7 +177,7 @@ export function startPlay({ root = document.body, input, prefs, settings, onQuit
   const duel = settings.mode === "duel";
   function showStage(id) {
     shownStage = id; S = duel ? ARENA : STAGES[id];
-    bg = (S.art ?? []).map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
+    bg = (S.art ?? (duel ? [] : STAGE_ART[id]) ?? []).map((f) => { const i = new Image(); i.src = `art/stages/${f}`; return i; });
   }
   showStage(1);
   const LAST = Math.max(...Object.keys(STAGES).map(Number));

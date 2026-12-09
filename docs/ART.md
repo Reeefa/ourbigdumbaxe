@@ -355,3 +355,14 @@ Long pictures too (art, 2026-12-07): `python3 tools/art/long-layout.py 1 2 3` jo
 ## Stage layouts, all seven stages, three ways (art, 2026-12-07)
 Owner (2026-12-07): blur each layout well so Midjourney does the work instead of copying it; make each stage as the full stage, two halves and section by section to see which is better; the joins on stages 1 and 2 were questionable, 3 best but a bit funky.
 `python3 tools/art/levels-layout.py` draws all seven from `game/data/stages.js` (the original's heights) and writes, in `docs/art/requests/levels/`, `stage<n>-<k>-`, `stage<n>-half<1|2>-` and `stage<n>-full-layout-blurred.png` / `-guide.png`, and `PROMPTS.md` (every prompt, built from one section list in the tool). Blur 30 at 3x (about 10 game px). Joins: the sky and a far skyline or treeline run unbroken along the stage, the floor fades between sections over 26 px either side, and the join's plain scenery is drawn across it. Halves split at the join nearest the middle; stage 7 is one picture. The old long-layout tool and sheets are gone. Owner's page: "Axe stage backgrounds".
+
+## All seven stages in the game, from the owner's full pictures (owner, 2026-12-08)
+The owner chose one full picture per stage (halves sharper but drift in style and angle), stage 1's half 1 as the style
+reference. Originals in `docs/art/requests/mj/` (stage 2 and 4: picture b of two). "Fix the mistakes in post":
+`tools/art/fit-stage.py <n>` scales each to the stage's length x 224, slides and stretches pieces sideways so the
+buildings sit over their terrain (`warp`; stage 6's houses and stage 4's garage use one piece twice; stage 4's
+townhouses and stage 5's and 6's extra shopfronts are left out), then paints the terrain in with patches of the picture
+itself: raised sidewalk, garage deck and station platform (`ledge`), the rail cut and the creek (`dip`), pits, water,
+tracks, a shop row lifted onto its sidewalk, and signs re-lettered (MJ's misspellings, and the repeated garage shops
+renamed). Settings: `tools/art/fit-stages.json`. `tools/art/fit-check.py` draws a stage's terrain over a picture.
+Pieces: `game/art/stages/stage<n>-<k>.png`, listed in `game/art/stage-art.js`; whole stages `docs/art/stage<n>.png`.
