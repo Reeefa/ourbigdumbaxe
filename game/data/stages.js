@@ -8,12 +8,12 @@
 // `runner`: a fleeing villager (a local running across the screen from `side`; can't be hit, never fights).
 // `boss` / `extra`: takes one of the two extra slots (tuning stage.bossSlots) instead of a regular one; `boss`
 // also brings the end fight's health bar and music, `extra` doesn't.
-// Stages 1-3 were re-laid for the new setting (owner, 2026-12-06) and have no art yet: they show plain terrain
-// blocks. The old setting's pictures (game/art/stages/stage1-3) are no longer used; art redraws after play testing.
+// Stages 1-3 were re-laid for the new setting (owner, 2026-12-06). Every stage's background is the owner's
+// painted picture fitted to its terrain (game/art/stage-art.js); art redesigns them after play testing.
 
 // `terrain` (game/sim/terrain.js): floor-space pieces, x from-to and depth z from-to (0 = far edge), `skew` px
 // sideways per px of depth. platforms have height `h` (0 = a bridge over a hole); holes are "pit" or "water";
-// walls block. Drawn as plain blocks until a stage has art for them.
+// walls block. Drawn as plain blocks only where a stage has no art (the terrain test).
 //
 // Stage 0, "Terrain test" (play testing only, from Options "Start at stage"): a step, high ground, a bridge
 // over water and a two-pit arena, in plain blocks. After it comes stage 1. Kept out of Object.keys(STAGES)
