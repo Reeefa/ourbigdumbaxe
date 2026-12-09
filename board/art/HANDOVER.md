@@ -1,7 +1,6 @@
 # art handover
-Status: all 7 stages' layouts and prompts done three ways (full, halves, sections) at the new heights (branch art 8353d37), on the owner's page; next: wait for the owner's Midjourney pictures and which way works best.
-- tools/art/levels-layout.py draws all stages from game/data/stages.js; section list, prompts, floors and join kinds are at its top. Blur 30 at 3x.
-- Owner's page "Axe stage backgrounds" (claude.ai artifact MxfJtXPLvFrJNWYdNiCADu), built from PROMPTS.md.
-- When pictures come: cut with tools/art/long-stage.py cut (full/halves) or cut-stage.py (sections), soften joins with blend-joins.py.
-- Gate between levels: tools/art/gate.mjs -> game/art/gate.js (wired by fight).
-- Dazed pictures still in enemies.js; fight no longer uses them, so they can go.
+Status: owner chose one full picture per stage (2026-12-08), with stage 1 half 1 as the style reference; stage 1 tries saved (branch art 2743c05); waiting for the owner's full pictures for stages 2-7.
+- Full prompts now say 'flat side view, everything seen straight on from the side' (stage 1 full turned the sunken path and stairs to face away).
+- Full pictures have enough pixels: 384 px tall vs 224 in the game.
+- Owner's tries: docs/art/requests/mj/stage1-*-try*.png; comparison docs/art/stage1-full-vs-halves.png.
+- When pictures come: tools/art/long-stage.py cut <picture> <floor y> <length> <name>.
