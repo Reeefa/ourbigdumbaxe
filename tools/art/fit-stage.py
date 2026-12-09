@@ -9,6 +9,7 @@
 #     pit / water   a hole at the terrain's spot
 #     sign    a sign's words repainted (Midjourney misspells)
 #     copy    a patch moved (clone stamp)
+#     src     a patch of the unwarped picture pasted 1:1 (no stretch)
 # Then 128 colours, no dithering, cut in 640 px pieces: game/art/stages/<stage>-<n>.png, whole: docs/art/stage<n>.png.
 # Run: python3 tools/art/fit-stage.py <stage n> [--check]   (settings: tools/art/fit-stages.json)
 import json, os, subprocess, sys
@@ -52,11 +53,18 @@ for op in CFG.get("ops", []):
         x0, x1, yl, yh, nst = op["x"][0], op["x"][1], op["low"], op["high"], op["n"]
         tread, riser = avg(op["from"]), mix(avg(op["from"]), (0, 0, 0), 0.45)
         sw, sh = (x1 - x0) / nst, (yl - yh) / nst
+        tex = op.get("tex")                                                     # a stone patch: textured steps
         for i in range(nst):
             sx, sy = int(x0 + i * sw), int(yl - (i + 1) * sh)
-            d.rectangle([sx, sy, x1 - 1, yl], fill=mix(tread, (0, 0, 0), 0.1 * (nst - i) / nst))
+            if tex:
+                tile_box((sx, sy, x1, yl + 1), tex, op.get("texShade", 1.0) * (1 - 0.18 * (nst - i) / nst))
+                tile_box((sx, sy + 2, sx + 2, yl + 1), tex, 0.55)              # the step's riser end, in shadow
+            else:
+                d.rectangle([sx, sy, x1 - 1, yl], fill=mix(tread, (0, 0, 0), 0.1 * (nst - i) / nst))
             d.line([(sx, sy), (x1 - 1, sy)], fill=mix(tread, (255, 255, 255), 0.3))
+            d.line([(sx, sy + 1), (x1 - 1, sy + 1)], fill=mix(tread, (255, 255, 255), 0.12))
             d.line([(sx, sy), (sx, yl)], fill=riser)
+        d.line([(x0, yl), (x1 - 1, yl)], fill=mix(riser, (0, 0, 0), 0.4))       # the foot
     elif k == "tracks":           # railway tracks sunk below a platform: ballast, sleepers, two rails
         x0, y0, x1, y1 = op["box"]
         for y in range(y0, y1): d.line([(x0, y), (x1 - 1, y)], fill=mix((40, 36, 34), (70, 64, 58), (y - y0) / max(1, y1 - y0)))
@@ -74,6 +82,8 @@ for op in CFG.get("ops", []):
                 c = rnd.choice(pal); pic.putpixel((x, y), tuple(int(v * sh * dk) for v in c))
     elif k == "rect":             # a plain line or block of colour (a platform's yellow edge)
         d.rectangle(op["box"], fill=tuple(op["fill"]))
+    elif k == "src":              # a patch of the unwarped picture pasted 1:1 (rebuild a stretched spot)
+        x, y, x1, y1 = op["from"]; pic.paste(src.crop((x, y, x1, y1)), tuple(op["to"]))
     elif k == "copy":
         x, y, x1, y1 = op["from"]; pic.paste(base.crop((x, y, x1, y1)), tuple(op["to"]))
     elif k == "ledge":            # a raised block: top tiled with `top`, front face with `face`
@@ -115,18 +125,18 @@ for op in CFG.get("ops", []):
             if op.get("wall"): tile_box((x0, y0, x1, y0 + op.get("wallH", 6)), op["wall"], 0.45)
             if rim: d.line([(x0, y0), (x1 - 1, y0)], fill=mix(rim, (255, 255, 255), 0.25))
             for sx in (x0, x1 - 1): d.line([(sx, y0), (sx, y1)], fill=(20, 18, 20))
-            if op.get("ragged"):                                                # broken edges: the street bites in
-                import random; rnd = random.Random(x0 * 7 + y0); road = op["ragged"]
-                for x in range(x0, x1, 2):
-                    k = rnd.choice((0, 1, 1, 2, 3)); pic.paste(base.crop((road[0] + (x - x0) % 30, road[1], road[0] + (x - x0) % 30 + 2, road[1] + k)), (x, y0))
-                for y in range(y0, y1, 2):
-                    for sx, dr in ((x0, 1), (x1 - 3, -1)):
-                        k = rnd.choice((0, 1, 2, 3)); 
-                        if k: pic.paste(base.crop((road[0], road[1], road[0] + k, road[1] + 2)), (sx if dr > 0 else x1 - k, y))
         else:
             tile_box((x0, y0, x1, y1), op["from"], op.get("shade", 0.9))
             d.line([(x0, y0), (x1 - 1, y0)], fill=mix(avg(op["from"]), (0, 0, 0), 0.45))
             d.line([(x0, y0 + 1), (x1 - 1, y0 + 1)], fill=mix(avg(op["from"]), (255, 255, 255), 0.4))
+        if op.get("ragged"):                                                    # broken edges: the street bites in
+            import random; rnd = random.Random(x0 * 7 + y0); road = op["ragged"]; bite = op.get("bite", 3)
+            for x in range(x0, x1, 2):
+                k = rnd.choice([0, 1, 1] + list(range(2, bite + 1))); pic.paste(base.crop((road[0] + (x - x0) % 30, road[1], road[0] + (x - x0) % 30 + 2, road[1] + k)), (x, y0))
+            for y in range(y0, y1, 2):
+                for sx, dr in ((x0, 1), (x1 - 3, -1)):
+                    k = rnd.choice([0] + list(range(1, bite + 1)))
+                    if k: pic.paste(base.crop((road[0], road[1], road[0] + k, road[1] + 2)), (sx if dr > 0 else x1 - k, y))
     elif k == "sign":             # repaint a sign: plain board, then the words in a hard-edged bold face
         x0, y0, x1, y1 = op["box"]
         d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=tuple(op["bg"]))
@@ -152,7 +162,7 @@ for op in CFG.get("ops", []):
 
 out = pic.quantize(128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
 if check:
-    path = f"/tmp/claude-0/s/324508549507/scratchpad/fit/stage{n}-fitted.png"
+    path = f"/tmp/claude-0/s/231172811789/scratchpad/fit/stage{n}-fitted.png"
     out.save(path); print(path)
 else:
     os.makedirs("game/art/stages", exist_ok=True)
