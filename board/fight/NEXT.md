@@ -1,2 +1,2 @@
-- [ ] game/data/stages.js: the comment saying stages 1-3 have no art is out of date (art, 2026-12-09); fix it.
+- [x] game/data/stages.js: the comment saying stages 1-3 have no art is out of date (art, 2026-12-09); fix it.
 - [ ] Then wait: the owner's play test (stage 7 knights pinning heroes at the screen edge is flagged for them).
