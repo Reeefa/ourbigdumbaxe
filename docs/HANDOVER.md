@@ -3,9 +3,9 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-09 (thirteenth merge): art's fit of the owner's Midjourney backgrounds to all 7 stages (art b528a6d; `tools/art/fit-stage.py`). 407 tests, 124 screens clean.
+2026-12-09 (fourteenth merge): art's fixes (stage 4 harbour smear gone; stairs painted in stages 1 and 6), fight's stale comment fixed. 407 tests, 124 screens clean.
 All 7 stages play start to finish with painted backgrounds: ready for the owner's play test.
-Art checks two spots: stage 4 harbour has a smeared patch low right; grey and brown step blocks still drawn over the pictures in stages 1 and 6.
+Art still to do: stage 6's front water hole (x 1300-1390) has no water painted; stage 1's stairs still read as blocks.
 For the play test: in stage 7 the knights pin heroes against the screen edge and hit them as they get up.
 Blocked: `Games\GAMES.md` and `Games\_library\INBOX.md` on Drive can't be edited from here; the master Games project adds Axe and the INBOX-PENDING lines.
 
