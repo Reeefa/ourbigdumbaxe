@@ -3,9 +3,8 @@
 Where things stand, for the next session. Keep it short and current: replace, don't append.
 
 ## State
-2026-12-09 (fourteenth merge): art's fixes (stage 4 harbour smear gone; stairs painted in stages 1 and 6), fight's stale comment fixed. 407 tests, 124 screens clean.
-All 7 stages play start to finish with painted backgrounds: ready for the owner's play test.
-Art still to do: stage 6's front water hole (x 1300-1390) has no water painted; stage 1's stairs still read as blocks.
+2026-12-10 (fifteenth merge): art's stage 6 creek water and stage 1 concrete stairs (art 83b6f3c). 407 tests, screens clean.
+All 7 stages play start to finish with painted backgrounds. Every session waits on the owner's play test.
 For the play test: in stage 7 the knights pin heroes against the screen edge and hit them as they get up.
 Blocked: `Games\GAMES.md` and `Games\_library\INBOX.md` on Drive can't be edited from here; the master Games project adds Axe and the INBOX-PENDING lines.
 
