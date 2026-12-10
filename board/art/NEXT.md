@@ -1,3 +1,1 @@
-- [x] Stage 6: paint water into the front water hole (x 1300-1390) so players can see it.
-- [x] Stage 1: the stairs still read as stacked blocks; blend them into the picture's concrete steps.
-- [ ] Then wait: the owner's play test.
+- [ ] Wait: the owner's play test.
